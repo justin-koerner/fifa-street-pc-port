@@ -32,6 +32,27 @@ def relocs(d):
             return {struct.unpack_from('<I', d, s[4] + 8 * j)[0]: struct.unpack_from('<I', d, 0x40 + struct.unpack_from('<I', d, s[4] + 8 * j)[0])[0] for j in range(s[5] // 8)}
     return {}
 
+def group_shapes(d):
+    """{group number: texture name} from each __RM object's relocation to its TAR symbol (SHAPENAME=<name>,1) - the texture slot the game binds for that group."""
+    shoff, = struct.unpack_from('<I', d, 0x20)
+    shnum, shstr = struct.unpack_from('<HH', d, 0x30)
+    secs = [struct.unpack_from('<10I', d, shoff + i * 40) for i in range(shnum)]
+    ss = secs[shstr]; names = d[ss[4]:ss[4] + ss[5]]
+    sec = {names[s[0]:names.index(b'\0', s[0])].decode(): s for s in secs}
+    st, stt = sec['.symtab'], sec['.strtab']
+    sy = [(d[stt[4] + n:d.index(b'\0', stt[4] + n)].decode() if n else '', val, shn) for n, val, _, _, _, shn in (struct.unpack_from('<IIIBBH', d, st[4] + i * 16) for i in range(st[5] // 16))]
+    rd = next(x for x in secs if x[1] == 9)
+    ents = [struct.unpack_from('<II', d, rd[4] + 8 * j) for j in range(rd[5] // 8)]
+    out = {}
+    for name, val, shn in sy:
+        if shn == 1 and name.startswith('__RM:::'):
+            for off, info in ents:
+                t = sy[info >> 8][0]
+                if val <= off < val + 0x60 and sy[info >> 8][2] == 0 and 'SHAPENAME=' in t:
+                    out[int(name.rsplit('_', 1)[1])] = t.split('SHAPENAME=')[1].split(',')[0]
+    return out
+
+
 def draw_indices(d, rm, nverts):
     """(index list, count) of a __RM symbol. The RM object is {cmd list ptr, n, pairs...}; op 14 reads a u16 strip index list through a
     relocated pointer, and the draw count (op 2) is the u32 0x20 bytes before the list (seen in star0001/star0007/tops files;
