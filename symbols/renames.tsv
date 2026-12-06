@@ -111,7 +111,6 @@ address	name	basis
 00033f50	entity_fill_from_roster_record	virtual method, caller of object_init_from_db_record (unverified semantics)
 0001b9a0	entity_fill_from_id_tables	Method of the class with vtable 0x0027a898 
 000e7ae0	db_table_get_000e7ae0	Lazy static table object 
-000e8060	db_table_get_000e8060	Same pattern as db_table_get_000e7ae0
 000ea8c0	db_table_get_000ea8c0	Same pattern
 00156c30	db_table_select_field	Selects field n of a table row: 2-bit type per field decides which data pointer 
 00033a50	vt27a898_get_float_0x39c	Returns float at this+0x39c+index*4 
@@ -874,3 +873,4 @@ address	name	basis
 000a6f40	apt_cmd_editavatar_execute	vtable slot 1 of the Apt command class "EditAvatar" (vtable listed in apt_cmd_EditAvatar); dispatches on djb2("sub") verb hashes
 000a7990	apt_cmd_navto_execute	vtable slot 1 of the Apt command class "NavTo" (vtable listed in apt_cmd_NavTo); dispatches on djb2("sub") verb hashes
 000a7a20	apt_cmd_thumb_execute	vtable slot 1 of the Apt command class "thumb" (vtable listed in apt_cmd_thumb); dispatches on djb2("sub") verb hashes
+000e8060	db_table_get_xdbplrst	lazy xdbplrst row view (261 real players: name, team, position, speed, strength, ...): table object DAT_002e37c4 is bound by database_load_xdbplrst; read by apt_playerinfo_details

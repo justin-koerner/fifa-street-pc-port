@@ -33,6 +33,7 @@ def cell(d, t, v, pool2, pool3, strings):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 3 or sys.argv[1] not in ("info", "dump"):
         raise SystemExit(__doc__)
     d, cols, rows, pool2, pool3, strings, rows_at, types = load(sys.argv[2])
