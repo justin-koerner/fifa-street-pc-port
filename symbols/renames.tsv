@@ -628,3 +628,8 @@ address	name
 000ff4e0	fe_image_rect_by_name
 00195570	xsh_texture_setup_from_entry
 00194750	xsh_entry_d3d_format
+0016aacd	shpx_entry_name
+0016a9f8	shpx_find_entry_by_name
+000ff3d0	fe_image_slot_create_texture
+00195cb0	xsh_texture_ctor
+00195d20	xsh_texture_set_entry
