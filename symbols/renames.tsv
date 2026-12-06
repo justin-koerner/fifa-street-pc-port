@@ -90,3 +90,16 @@ address	name	basis
 00161d1d	heap_free	Frees a block: heap table lookup via header (ptr-0x10), coalesces neighbours (tag 0x424f 'BO'), optional lock and alloc/free hooks DAT_002f1b44/48
 00164a6f	io_job_wait	Polls job state until done
 00164e41	io_job_alloc	Allocates a job record from queue slot (0xb8-byte slots at DAT_002f1c98), assigns id
+0016551f	vfile_get_size	Looks up virtual-file handle 
+0016539f	vfile_open	Resolves path 
+00165554	vfile_read	Seeks 
+0016575c	vfile_write	Seeks, WriteFile, updates position and size in the handle table entry
+0016580c	vfile_close	CloseHandle 
+001652a7	vfile_alloc_slot	Returns a free slot index in the handle table 
+001652f4	vfile_open_subrange	Allocates a slot that shares the parent's OS handle with a given offset/size 
+0015b6fd	file_delete_by_path	NtOpenFile then NtSetInformationFile class 0xD 
+00165877	vfile_delete	Prefixes root path 
+00166e82	thread_create	CreateThread suspended, sets priority via FUN_00166d4a, ResumeThread, waits until the thread signals start
+00164d3f	io_queue_start	Initialises one of 32 I/O queues 
+00164b9a	io_job_set_callback	Sets job flags 
+0016492e	io_job_get_result	Switch on job type 
