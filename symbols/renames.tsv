@@ -562,3 +562,6 @@ address	name
 00056520	cPlayerPhysics_ctor
 00156960	cDebugMenuSystem_ctor
 001564c0	letterboxtest_get_instance
+0004a0e0	per_team_object_ctor
+0004a650	per_team_create_player_objects
+00046c60	player_slot_object_ctor
