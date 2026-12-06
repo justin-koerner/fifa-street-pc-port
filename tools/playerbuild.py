@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble one real player from the database as a posed, textured .glb.
 
-Usage: playerbuild.py ROW OUT.glb [--assets DIR]... [--work DIR] [--anim NAME] [--bank DEF_BANK.ord] [--db xdbplayr.adf]
+Usage: playerbuild.py ROW OUT.glb [--assets DIR]... [--work DIR] [--anim NAME] [--bank DEF_BANK.ord] [--db xdbplayr.adf] [--datafile DIR]
 
 ROW = row of xdbplayr (the same index the game keeps in the entity at +0x3e4; the roster name is in xdbplrst field 1).
 Column -> asset id, from entity_fill_from_id_tables (0x0001b9e0) and the loaders FUN_000b0200/000b3090/000b2cf0/000b3180/0009f830:
@@ -69,7 +69,7 @@ def compose(work, out, base, layers):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('row', type=int); ap.add_argument('out')
     ap.add_argument('--assets', action='append', required=True); ap.add_argument('--work', default=tempfile.gettempdir() + '/playerbuild')
-    ap.add_argument('--anim', default='bd_handonknee_stfwd_e'); ap.add_argument('--bank', default='DEF_BANK.ord'); ap.add_argument('--db', default='xdbplayr.adf')
+    ap.add_argument('--anim', default='bd_handonknee_stfwd_e'); ap.add_argument('--bank', default='DEF_BANK.ord'); ap.add_argument('--db', default='xdbplayr.adf'); ap.add_argument('--datafile', help='decoded datafile text dir: per-clip data_rate (default 30 fps)')
     a = ap.parse_args()
     idx = index(a.assets); os.makedirs(a.work, exist_ok=True)
     d, cols, rows, pool2, pool3, strings, rows_at, types = adf.load(idx[a.db])
@@ -111,7 +111,7 @@ def main():
         ordf = os.path.join(unpack(idx, m + '.big', w), m + suffix + '.ord')
         if not os.path.exists(ordf): print('skip', m + suffix); continue  # e.g. bald heads have no -hair.ord
         parts.append(ordf + spec)
-    gltfplayer.build(idx['skel0000.ord'], idx[a.bank], a.anim.split(','), parts, a.out)
+    gltfplayer.build(idx['skel0000.ord'], idx[a.bank], a.anim.split(','), parts, a.out, gltfplayer.clip_rates(a.datafile) if a.datafile else None)
 
 
 if __name__ == '__main__':
