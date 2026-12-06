@@ -561,3 +561,4 @@ address	name
 000c3840	MusicManager_ctor
 00056520	cPlayerPhysics_ctor
 00156960	cDebugMenuSystem_ctor
+001564c0	letterboxtest_get_instance
