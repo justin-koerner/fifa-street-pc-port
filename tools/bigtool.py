@@ -24,11 +24,12 @@ def entries(data):
     if data[:3] != b"BIG":
         raise SystemExit("not a BIG archive")
     count, header_size = struct.unpack(">II", data[8:16])
+    n = 3 if data[3:4] == b"3" else 4  # BIG3: u24 offset/size, BIGF/BIG4: u32
     pos, out = 16, []
     for _ in range(count):
-        offset, size = struct.unpack(">II", data[pos:pos + 8])
-        end = data.index(b"\0", pos + 8)
-        out.append((data[pos + 8:end].decode("latin-1"), offset, size))
+        offset, size = (int.from_bytes(data[pos + i * n:pos + i * n + n], "big") for i in (0, 1))
+        end = data.index(b"\0", pos + 2 * n)
+        out.append((data[pos + 2 * n:end].decode("latin-1"), offset, size))
         pos = end + 1
     if pos > header_size:
         raise SystemExit("directory runs past the header size")
