@@ -108,3 +108,4 @@ address	name
 000e1a30	db_record_get_field
 0001c990	object_init_from_db_record
 0010bd30	text_record_parse_by_type
+00033f50	entity_fill_from_roster_record
