@@ -1,7 +1,7 @@
 """Decode an EA 'SCHl' stream (.ast, Xbox) to WAV: schl.py <in.ast> <out.wav> [rate].
 Layout (verified on fe_sfx/cctrl/eng_pl headers): 'SCHl' u32 size (LE), 'PT' 07 00 platform tag, then tag/len/value elements
 (0x82 channels, 0x84 sample rate, 0x85 sample count?; others unknown), then 'SCCl', then 'SCDl' blocks {tag, u32 size, u32 samples, s16 c1, s16 c2, pieces}.
-Pieces are EA-XA ADPCM (15 bytes = 28 mono samples; stereo pieces 30 bytes, unverified). Rate defaults to 22050 when the header has none (unverified)."""
+Pieces are EA-XA ADPCM: 15 bytes = 1 header byte (high nibble = filter index, low nibble = 20 - shift) + 14 nibble bytes = 28 samples, one piece per channel in turn. Chosen by smoothness against the alternatives (speech streams roughness 0.27 vs 0.44-0.49 for the other layouts, stereo channels symmetric); not compared with a reference decoder. Rate defaults to 22050 when the header has none (unverified)."""
 import struct, sys, wave
 
 T = [0, 240, 460, 392, 0, 0, -208, -220, 0, 1, 3, 4, 7, 8, 10, 11, 0, -1, -3, -4]
@@ -32,29 +32,29 @@ def decode(d):
             for c in range(ch):
                 cur[c], prev[c] = struct.unpack_from('<hh', d, q); q += 4
             for _ in range((n + 27) // 28):
-                if ch == 1:
+                for c in range(ch):  # one 15-byte EA-XA piece per channel and 28 samples
                     b = d[q]; q += 1
-                    # ponytail: mono piece layout is the best-fitting guess (smoothest output), not proven; upgrade by checking against a known-good decode
-                    c1, c2, sh = T[b & 15], T[(b & 15) + 4], 12 + (b >> 4)
+                    c1, c2, sh = T[b >> 4], T[(b >> 4) + 4], 20 - (b & 15)
                     for i in range(28):
                         v = d[q + i // 2]; v = s4(v >> 4 if i % 2 == 0 else v & 15)
-                        s = clip(((v << sh) + cur[0] * c1 + prev[0] * c2 + 0x80) >> 8)
-                        prev[0], cur[0] = cur[0], s; out[0].append(s)
+                        s = clip(((v << sh) + cur[c] * c1 + prev[c] * c2 + 0x80) >> 8)
+                        prev[c], cur[c] = cur[c], s; out[c].append(s)
                     q += 14
-                else:
-                    b, sb = d[q], d[q + 1]; q += 2
-                    co = [(T[b >> 4], T[(b >> 4) + 4]), (T[b & 15], T[(b & 15) + 4])]
-                    sh = [20 - (sb >> 4), 20 - (sb & 15)]
-                    for i in range(28):
-                        v = d[q + i]
-                        for c, nib in ((0, v >> 4), (1, v & 15)):
-                            s = clip(((s4(nib) << sh[c]) + cur[c] * co[c][0] + prev[c] * co[c][1] + 0x80) >> 8)
-                            prev[c], cur[c] = cur[c], s; out[c].append(s)
-                    q += 28
         p += size
     return h, out
 
+def split(d):
+    """An .ast file concatenates several streams; yield the byte range of each (they start with 'SCHl' at 0x40-aligned... offsets found by scanning for the tag + 'PT')."""
+    at = [i for i in range(0, len(d) - 10, 4) if d[i:i + 4] == b'SCHl' and d[i + 8:i + 10] == b'PT']
+    return [d[a:b] for a, b in zip(at, at[1:] + [len(d)])]
+
 if __name__ == '__main__':
+    if len(sys.argv) > 3 and sys.argv[3] == 'split':  # schl.py in.ast outprefix split -> outprefix_NNN.wav per stream
+        for n, sd in enumerate(split(open(sys.argv[1], 'rb').read())):
+            h, out = decode(sd)
+            w = wave.open('%s_%03d.wav' % (sys.argv[2], n), 'wb'); w.setnchannels(len(out)); w.setsampwidth(2); w.setframerate(h.get(0x84, 22050))
+            w.writeframes(b''.join(struct.pack('<' + 'h' * len(out), *fr) for fr in zip(*out))); w.close()
+        sys.exit()
     d = open(sys.argv[1], 'rb').read()
     h, out = decode(d)
     rate = int(sys.argv[3]) if len(sys.argv) > 3 else h.get(0x84, 22050)
