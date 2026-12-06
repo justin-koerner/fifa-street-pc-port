@@ -109,3 +109,12 @@ address	name
 0001c990	object_init_from_db_record
 0010bd30	text_record_parse_by_type
 00033f50	entity_fill_from_roster_record
+0001b9a0	entity_fill_from_id_tables
+000e7ae0	db_table_get_000e7ae0
+000e8060	db_table_get_000e8060
+000ea8c0	db_table_get_000ea8c0
+00156c30	db_table_select_field
+00033a50	vt27a898_get_float_0x39c
+00033a60	vt27a898_set_float_0x39c
+00014c60	vt27a898_set_vec3_0x60_from_ptr
+0002d5a0	vt27a898_set_vec3_0x60
