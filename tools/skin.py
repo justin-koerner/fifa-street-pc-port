@@ -26,7 +26,7 @@ def _records(d, o):
     while o + 16 <= len(d) - 0x40:
         w0, w1, w2, idf = struct.unpack_from('<4f', d, 0x40 + o)
         u = int(idf) if 0 <= idf < 4e9 else -1
-        if u != idf or u & 0xff or min(w0, w1, w2) < 0 or abs(w0 + w1 + w2 - 1) > 0.02 and (w0, w1, w2, u) != (0, 0, 0, 0): break
+        if u != idf or min(w0, w1, w2) < 0 or abs(w0 + w1 + w2 - 1) > 0.02 and (w0, w1, w2, u) != (0, 0, 0, 0): break
         out.append(((w0, w1, w2), ((u >> 24) & 255, (u >> 16) & 255, (u >> 8) & 255)))
         o += 16
     while out and out[-1][0] == (0, 0, 0): out.pop()
