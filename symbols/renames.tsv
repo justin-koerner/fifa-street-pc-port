@@ -638,3 +638,7 @@ address	name	basis
 000ff250	fe_load_dynamic_images	loads hudflags.xsh (sheet 0) and, for slots with flag 1 (team_, team_r_), builds the name "%s%d" and loads that image
 00107600	fe_unload_shape_sheets	releases the slot textures and frees the loaded sheets in 0x002e41dc; sets mode 0
 0010e730	fe_init_mode	mode 1: loads the static images and sets the FE state; mode 2: loads hudart.xsh and the dynamic images (in game); other: mode 0; callers game_world_ctor and MAIN_InitFE (FUN_0011d9c0)
+000a3180	fe_resolve_screen_id	looks up a screen row by id, sets gametype at base+0x4c/0xac and the startAt* UI variables, recurses to the fallback id (field 9); strings GAMEON/FRIENDLY/RTS*/BOOT/INGAME
+0022b900	uivar_set_string	stores a string value under a key in a variable map; used with keys startAtSection, startAtSubSection, startAtContext, startAtBackground, startAtScreen
+0022b980	uivar_set_int	formats the int with "%d" and calls uivar_set_string; used with forceReload and gametype
+0022bb20	uivar_get_int	looks up a key (called with currentId) and returns the first int of its value
