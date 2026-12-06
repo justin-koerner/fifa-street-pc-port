@@ -1,25 +1,31 @@
 """Character skin blend tables of EAGL models. Every character __RM object carries a table of 16-byte records
 (float w0, w1, w2, float packed ids = b0<<24 | b1<<16 | b2<<8); vertex stream 16 (s16 = 4*slot - 96) selects a record and the
 VS blends the bone matrices: M(slot) = w0*bone[b0] + w1*bone[b1] + w2*bone[b2] (engine: FUN_001a0440, 3 bones max, weights sum to 1).
-The table starts right after the RM's pointer/count pair chain; the engine gets it from the RM command list (op 0x1f).
+The table is found through the RM's (pointer, count) pair chain; the engine gets it from the RM command list (op 0x1f).
 Usage: skin.py <model.ord> [<model.orl>]   (bone names come from skel0000 when ../workspace/extract/sk/models exists)"""
 import struct, sys
 import eagl
 
-def blend_table(d, rm, rel=None):
+def blend_table(d, rm, rel=None, need=8):
     """List of (weights(3), bone ids(3)) for the __RM symbol at .data offset `rm`; slot index = list index.
-    The table follows the RM's (pointer, count) pair array: its first record starts 4 bytes after the last relocated pointer of the pair chain."""
+    The RM object holds (relocated pointer, count) pairs; the blend table is the last pair whose pointer leads to exactly `count` valid
+    records (verified: RM 0 points to the model's table at .data 0, every other RM to the table embedded behind the previous RM)."""
     rel = rel or eagl.relocs(d)
-    ks = sorted(k - rm for k in rel if rm <= k < rm + 0x100)
-    chain = [k for k in ks if k >= 0x30]
-    end = chain[0]
-    for k in chain[1:]:
-        if k - end != 8: break
-        end = k
-    for gap in (4, 8, 12, 16):  # 0..3 padding words between the last pointer and the first record
-        out = _records(d, rm + end + gap)
-        if len(out) > 1: return out
-    return out
+    best = []
+    for o in range(rm + 0x38, rm + 0x100, 4):
+        if o not in rel: continue
+        cnt, = struct.unpack_from('<I', d, 0x40 + o + 4)
+        t = _records(d, rel[o])
+        # smallest count that covers the slots the vertices use, last pair among equals (a hand piece lists (table 0, 11) next to (previous RM's table, 32); unverified)
+        if need <= cnt <= 64 and len(t) >= cnt and (not best or cnt <= len(best)): best = t[:cnt]
+    return best
+
+def slots_needed(d, model, group):
+    """Table records addressed by the vertex slots of a group (stream 16 = 4*slot-96, slots 14.. shifted by one; padding vertices are ignored)."""
+    vb = {n.split(':::')[1]: v for v, _, n, sh in eagl.symbols(d) if sh == 1 and n.startswith('__VB:::')}
+    n, stride, data = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + vb['__GPvb_16_%d_%s' % (group, model)]); n //= stride
+    b = [(struct.unpack_from('<h', d, 0x40 + data + 2 * i)[0] + 96) // 4 for i in range(n)]
+    return max(x if x < 14 else x - 1 for x in b if 0 <= x <= 32) + 1
 
 def _records(d, o):
     out = []
@@ -36,6 +42,7 @@ if __name__ == '__main__':
     d = eagl.load(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else sys.argv[1][:-4] + '.orl')
     for v, _, n, sh in eagl.symbols(d):
         if sh == 1 and n.startswith('__RM:::__GP_RM_'):
-            t = blend_table(d, v)
+            g = n.split(':::')[1][len('__GP_RM_'):].rsplit('_', 1)
+            t = blend_table(d, v, need=slots_needed(d, g[0], int(g[1])))
             print(n.split(':::')[1], len(t), 'slots')
             for i, (w, b) in enumerate(t): print('  %2d %s %s' % (i, tuple(round(x, 2) for x in w), b))
