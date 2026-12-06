@@ -18,7 +18,7 @@ class Buf:
         if mn is not None: a['min'], a['max'] = mn, mx
         self.acc.append(a); return len(self.acc) - 1
 
-def part_mesh(d, bones):
+def part_mesh(d, bones, inset=0.0):
     """glTF primitives (dict lists) of one part: one per skinned group."""
     rel = eagl.relocs(d)
     rms = {n.split(':::')[1][len('__GP_RM_'):]: v for v, _, n, sh in eagl.symbols(d) if sh == 1 and n.startswith('__RM:::')}
@@ -33,12 +33,16 @@ def part_mesh(d, bones):
         n = min(n, n2 // s2)
         uv = vb.get('__GPvb_13_%s_%s' % (g, model))
         udata = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + uv)[2] if uv else None
+        nv = vb.get('__GPvb_15_%s_%s' % (g, model)) if inset else None
+        ndata = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + nv)[2] if nv else None
         pos, jw, tex = [], [], []
         for i in range(n):
             b = (struct.unpack_from('<h', d, 0x40 + data + 2 * i)[0] + 96) // 4
             ti = b if b < 14 else b - 1
             w, ids = t[ti] if 0 <= ti < len(t) else ((1, 0, 0), (0, 0, 0))
-            pos.append(struct.unpack_from('<3f', d, 0x40 + pdata + 12 * i))
+            p3 = struct.unpack_from('<3f', d, 0x40 + pdata + 12 * i)
+            if ndata is not None: p3 = tuple(c - inset * k for c, k in zip(p3, struct.unpack_from('<3f', d, 0x40 + ndata + 12 * i)))
+            pos.append(p3)
             jw.append((ids, w))
             tex.append(struct.unpack_from('<2f', d, 0x40 + udata + 8 * i) if udata else (0, 0))
         ix, _ = eagl.draw_indices(d, '__RM:::__GP_RM_%s_%s' % (model, g), n)
@@ -61,13 +65,13 @@ def build(skel, bank, names, parts, out):
     mesh_nodes = []
     images, textures, materials = [], [], []
     for pf in parts:
-        pf, _, png = pf.partition('+'); mat = None
+        pf, _, inset = pf.partition('@'); pf, _, png = pf.partition('+'); mat = None  # part.ord[+texture.png][@inset]: inset = push vertices inward along the normal (layers under a kit)
         if png:  # part.ord+texture.png: one base-colour material for the whole part
             raw = open(png, 'rb').read(); vi = len(B.views); B.add(raw, 5121, len(raw), 'SCALAR'); B.acc.pop()
             images.append(dict(bufferView=vi, mimeType='image/png')); textures.append(dict(source=len(images) - 1))
             materials.append(dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(textures) - 1), metallicFactor=0, roughnessFactor=1), alphaMode='MASK', alphaCutoff=0.5, doubleSided=True)); mat = len(materials) - 1
         d = eagl.load(pf, pf[:-4] + '.orl'); prims = []
-        for name, pos, jw, tex, tri in part_mesh(d, bones):
+        for name, pos, jw, tex, tri in part_mesh(d, bones, float(inset or 0)):
             if not tri: continue
             J = struct.pack('<%dH' % (4 * len(jw)), *[x for ids, w in jw for x in (list(ids) + [0])[:4]])
             W = struct.pack('<%df' % (4 * len(jw)), *[x for ids, w in jw for x in (list(w) + [0])[:4]])

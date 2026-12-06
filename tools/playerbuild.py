@@ -13,6 +13,7 @@ id 7000 (special/placeholder) parts are skipped; no cloth, no detail textures.
 import argparse, os, sys, tempfile
 import adf, bigtool, xsh, gltfplayer
 
+INSET = 0.5  # ponytail: our own workaround, the game does not do this (pixel shader/alpha semantics undecoded); bare torso is pushed under the kit by this many model units (z-fight fix)
 COL = dict(star=12, tops=16, bott=21, shoe=26, hdlg=25, skin=49)
 
 
@@ -68,9 +69,9 @@ def main():
     skin = png(idx, 'skin%04d.xsh' % ids['skin'], 'hdlg', a.work)
     parts = []
 
-    def add(name, ordfile, tex):
+    def add(name, ordfile, tex, inset=0):
         if not ordfile or not os.path.exists(ordfile): return print('skip', name)  # e.g. bald heads have no -hair.ord
-        parts.append(ordfile + ('+' + tex if tex else ''))
+        parts.append(ordfile + ('+' + tex if tex else '') + ('@%s' % inset if inset else ''))
 
     for kind, base in (('star', 'star'), ('tops', 'tops'), ('bott', 'bott'), ('shoe', 'shoe')):
         n = ids[kind]; nm = '%s%04d' % (base, n)
@@ -84,7 +85,7 @@ def main():
             add(nm, os.path.join(folder, model + '.ord'), png(idx, nm + '.xsh', {'tops': 'tops', 'bott': 'bott', 'shoe': 'shoe'}[kind], a.work))
     hd = png(idx, 'hdlg%04d.xsh' % ids['hdlg'], 'hdlg', a.work) if ids['hdlg'] else skin
     base = png(idx, 'skin%04d.xsh' % ids['skin'], 'tops', a.work)  # bare torso/arms: skin shows through the kit's alpha holes
-    add('tops0001', os.path.join(unpack(idx, 'tops0001.big', a.work), 'tops0001.ord'), base)
+    add('tops0001', os.path.join(unpack(idx, 'tops0001.big', a.work), 'tops0001.ord'), base, INSET)
     for nm in ('hand0001', 'bott0001'):
         add(nm, os.path.join(unpack(idx, nm + '.big', a.work), nm + '.ord'), hd or skin)
     gltfplayer.build(idx['skel0000.ord'], idx[a.bank], [a.anim], parts, a.out)
