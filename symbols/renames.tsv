@@ -90,3 +90,16 @@ address	name
 00161d1d	heap_free
 00164a6f	io_job_wait
 00164e41	io_job_alloc
+0016551f	vfile_get_size
+0016539f	vfile_open
+00165554	vfile_read
+0016575c	vfile_write
+0016580c	vfile_close
+001652a7	vfile_alloc_slot
+001652f4	vfile_open_subrange
+0015b6fd	file_delete_by_path
+00165877	vfile_delete
+00166e82	thread_create
+00164d3f	io_queue_start
+00164b9a	io_job_set_callback
+0016492e	io_job_get_result
