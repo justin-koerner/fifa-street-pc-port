@@ -72,13 +72,6 @@ def part_vertices(d, sm, quats=None):
         res[(model, int(g))] = pts
     return res
 
-def sane(c, k):
-    """ponytail: stopgap, NOT the game's method. In every 0x14 chunk with >= 3 channels (DEF_BANK: 34 of 34) channel index 2 has garbage record
-    parameters (base ~1e22 / scale ~1e19; it lands on bone 19/17/65 translation x). The game evaluator (FUN_001aced0, init FUN_001acd20) has no
-    special case and no mask on this path, so the game most likely poses those bones at ~1e19 too (eye/face mesh clipped away; unverified).
-    We keep the rest translation instead so viewers do not show a spike. Upgrade: drop this to reproduce the game, or find the real handling."""
-    return all(abs(f[k]) < 1e4 for f in c['values'])
-
 def _key(times, t):
     """(i, j, u): key indices around time t and the blend factor (clamped to the first/last key)."""
     if t <= times[0]: return 0, 0, 0.0
@@ -107,7 +100,7 @@ def anim_pose(bank, names, time):
             elif c['type'] in (0x14, 0x15):
                 for k, slot in enumerate(c['slots']):
                     b, fld = divmod(slot, 12)
-                    if 8 <= fld <= 10 and sane(c, k): t.setdefault(b, {})[fld - 8] = c['values'][i][k] * (1 - u) + c['values'][j][k] * u
+                    if 8 <= fld <= 10: t.setdefault(b, {})[fld - 8] = c['values'][i][k] * (1 - u) + c['values'][j][k] * u
     return q, t
 
 

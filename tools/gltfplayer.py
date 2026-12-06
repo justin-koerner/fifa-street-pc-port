@@ -100,7 +100,7 @@ def build(skel, bank, names, parts, out):
                 per = {}
                 for k, slot in enumerate(c['slots']):
                     b, fld = divmod(slot, 12)
-                    if 8 <= fld <= 10 and sp.sane(c, k): per.setdefault(b, {})[fld - 8] = k
+                    if 8 <= fld <= 10: per.setdefault(b, {})[fld - 8] = k
                 for b, comp in per.items():
                     tr = [tuple(c['values'][f][comp[i]] if i in comp else bones[b]['pos'][i] for i in range(3)) for f in range(len(c['times']))]
                     samplers.append(dict(input=tm, output=B.add(struct.pack('<%df' % (3 * len(tr)), *[x for v in tr for x in v]), 5126, len(tr), 'VEC3'), interpolation='LINEAR'))
