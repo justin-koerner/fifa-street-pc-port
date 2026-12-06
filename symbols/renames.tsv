@@ -552,3 +552,5 @@ address	name
 00151cf0	system_group_register
 001524e0	system_objects_run_slot8_all
 00152470	system_objects_run_slot13_ordered
+00088f30	object_tail_call_slot4
+00157e60	return_minus_one
