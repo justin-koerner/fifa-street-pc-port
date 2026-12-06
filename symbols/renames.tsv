@@ -1,0 +1,78 @@
+address	name	basis
+0022ff60	pathlist_0022ff60	assert string: fifast/libraries/gamelib/source/animlib/animation/pathlist.cpp
+00230230	pathlist_00230230	assert string: fifast/libraries/gamelib/source/animlib/animation/pathlist.cpp
+0022c680	offlinetablemanager_0022c680	assert string: fifast/libraries/gamelib/source/animlib/offline/offlinetablemanager.cpp
+0022b1b0	tokenizedcommandfactory_0022b1b0	assert string: fifast/libraries/gamelib/source/corelib/common/utils/tokenizer/tokenizedcommandfactory.cpp
+0008a580	aptaux_fifast_0008a580	assert string: fifast/source/common/apt/aptaux_fifast.cpp
+0008b160	aptaux_fifast_0008b160	assert string: fifast/source/common/apt/aptaux_fifast.cpp
+000a6720	aptaux_fifast_000a6720	assert string: fifast/source/common/apt/aptaux_fifast.cpp
+000a72e0	componentmanager_000a72e0	assert string: fifast/source/common/apt/components/componentmanager.cpp
+00093c10	thumbnailviewer_00093c10	assert string: fifast/source/common/apt/components/thumbnailviewer.cpp
+00094150	thumbnailviewer_00094150	assert string: fifast/source/common/apt/components/thumbnailviewer.cpp
+000941f0	thumbnailviewer_000941f0	assert string: fifast/source/common/apt/components/thumbnailviewer.cpp
+000b1ac0	assetmanager_000b1ac0	assert string: fifast/source/common/assetmanager/assetmanager.cpp
+000b4050	assetmanager_000b4050	assert string: fifast/source/common/assetmanager/assetmanager.cpp
+000ef170	conetocone_000ef170	assert string: fifast/source/common/geomlib/conetocone.cpp
+000f4c90	conetocone_000f4c90	assert string: fifast/source/common/geomlib/conetocone.cpp
+000f4e70	conetocone_000f4e70	assert string: fifast/source/common/geomlib/conetocone.cpp
+000ef0b0	constraintgroup_000ef0b0	assert string: fifast/source/common/geomlib/constraintgroup.cpp
+000ecfc0	constraintgroup_h_000ecfc0	assert string: fifast/source/common/geomlib/constraintgroup.h
+000f46a0	findintersection_000f46a0	assert string: fifast/source/common/geomlib/findintersection.cpp
+000f4350	geomcone_000f4350	assert string: fifast/source/common/geomlib/geomcone.cpp
+000f43b0	geomcone_000f43b0	assert string: fifast/source/common/geomlib/geomcone.cpp
+000ee7c0	geomgroup_000ee7c0	assert string: fifast/source/common/geomlib/geomgroup.cpp
+000ee830	geomgroup_000ee830	assert string: fifast/source/common/geomlib/geomgroup.cpp
+000f4150	geomgroup_000f4150	assert string: fifast/source/common/geomlib/geomgroup.cpp
+000f4040	geomlib_000f4040	assert string: fifast/source/common/geomlib/geomlib.cpp
+000f6360	geomlib_000f6360	assert string: fifast/source/common/geomlib/geomlib.cpp
+000f6f30	geomlib_000f6f30	assert string: fifast/source/common/geomlib/geomlib.cpp
+000ed0a0	geomlib_h_000ed0a0	assert string: fifast/source/common/geomlib/geomlib.h
+000ed140	geomlib_h_000ed140	assert string: fifast/source/common/geomlib/geomlib.h
+000ed1a0	geomlib_h_000ed1a0	assert string: fifast/source/common/geomlib/geomlib.h
+000ee730	geomlib_h_000ee730	assert string: fifast/source/common/geomlib/geomlib.h
+000ee660	geommesh_000ee660	assert string: fifast/source/common/geomlib/geommesh.cpp
+000f3f50	geommesh_000f3f50	assert string: fifast/source/common/geomlib/geommesh.cpp
+000f6cb0	geommesh_000f6cb0	assert string: fifast/source/common/geomlib/geommesh.cpp
+000f6d30	geommesh_000f6d30	assert string: fifast/source/common/geomlib/geommesh.cpp
+000ee2f0	geomobb_000ee2f0	assert string: fifast/source/common/geomlib/geomobb.cpp
+000f3cf0	geomobb_000f3cf0	assert string: fifast/source/common/geomlib/geomobb.cpp
+000f3b70	geomray_000f3b70	assert string: fifast/source/common/geomlib/geomray.cpp
+000edfd0	geomskeleton_000edfd0	assert string: fifast/source/common/geomlib/geomskeleton.cpp
+000ee030	geomskeleton_000ee030	assert string: fifast/source/common/geomlib/geomskeleton.cpp
+000f3960	geomskeleton_000f3960	assert string: fifast/source/common/geomlib/geomskeleton.cpp
+000f3a00	geomskeleton_000f3a00	assert string: fifast/source/common/geomlib/geomskeleton.cpp
+000f3a90	geomskeleton_000f3a90	assert string: fifast/source/common/geomlib/geomskeleton.cpp
+000edbe0	geomsphere_000edbe0	assert string: fifast/source/common/geomlib/geomsphere.cpp
+000f3520	geomspheregroup_000f3520	assert string: fifast/source/common/geomlib/geomspheregroup.cpp
+000f3620	geomspheregroup_000f3620	assert string: fifast/source/common/geomlib/geomspheregroup.cpp
+000f5d30	geomspheregroup_000f5d30	assert string: fifast/source/common/geomlib/geomspheregroup.cpp
+000eda30	geomspheremesh_000eda30	assert string: fifast/source/common/geomlib/geomspheremesh.cpp
+000f0fe0	raytocone_000f0fe0	assert string: fifast/source/common/geomlib/raytocone.cpp
+000f5370	raytocone_000f5370	assert string: fifast/source/common/geomlib/raytocone.cpp
+000f5090	raytomesh_000f5090	assert string: fifast/source/common/geomlib/raytomesh.cpp
+000f01a0	raytoobb_000f01a0	assert string: fifast/source/common/geomlib/raytoobb.cpp
+000ed210	spheretocone_000ed210	assert string: fifast/source/common/geomlib/spheretocone.cpp
+00116c20	main_00116c20	assert string: fifast/source/common/main/main.cpp
+0013d4e0	actorscriptconditional_0013d4e0	assert string: fifast/source/common/script/actorscriptconditional.cpp
+00142a70	generalscriptconditional_00142a70	assert string: fifast/source/common/script/generalscriptconditional.cpp
+0013e530	gosubrandom_0013e530	assert string: fifast/source/common/script/gosubrandom.cpp
+00142eb0	playanimation_00142eb0	assert string: fifast/source/common/script/playanimation.cpp
+0013c740	scriptmanager_0013c740	assert string: fifast/source/common/script/scriptmanager.cpp
+001407e0	scriptmanager_001407e0	assert string: fifast/source/common/script/scriptmanager.cpp
+0013f440	scriptrungoal_0013f440	assert string: fifast/source/common/script/scriptrungoal.cpp
+001478e0	spawnsubrandom_001478e0	assert string: fifast/source/common/script/spawnsubrandom.cpp
+0013fd00	teleportactor_0013fd00	assert string: fifast/source/common/script/teleportactor.cpp
+0011e080	main_loop	log strings MAIN_Init/MAIN_Game/...
+00228a10	debug_printf	vsprintf + log hook
+000b1490	asset_load_file_logged	"*** Loading %s"
+0022ce50	datafile_manager_get	opens data/datafile.big
+00165af2	bigfile_find_entry	BIG directory scan
+001659d2	bigfile_detect_type	'BIG' magic check
+00165a0b	bigfile_header_size	BIG header size
+00165a40	bigfile_parse_trailer	letter+3 digit trailer (unverified meaning)
+00165940	read_be_uint	big-endian 1..4 byte read
+0016598c	bigfile_read_field	entry field read
+00162c66	bigfile_lookup_by_name	wrapper, 27 callers
+00117120	debug_menu_register_gameplay_options	option name strings (role from strings)
+0011ca80	debug_menu_build_root	menu strings
+001e36b0	apt_as_register_builtin_names	ActionScript names (unverified)
