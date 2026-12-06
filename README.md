@@ -22,7 +22,7 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 | Binary analysis (`default.xbe`) | `██░░░░░░░░` ~15% | 1,268 of 11,109 functions named, ~390 vtables grouped, XDK/D3D calls identified |
 | Textures and UI art | `███████░░░` ~70% | SHPX `.xsh` sheets decoded; fonts `.xfn` decoded (6 glyph bytes open) |
 | 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on 63 models: heads, hair, tops) |
-| Animations | `███████░░░` ~70% | All 4 curve types decoded and exported (18 banks, 2644 animations), bone ids match the skeleton; skin weights and playback not done |
+| Animations | `████████░░` ~80% | All 4 curve types decoded and exported (18 banks, 2644 animations); skinning solved (3-bone blend tables, palette = inverse bind x pose, `skinpose` poses torso/head/legs from a bank key frame); timing/blending between keys and hair not done |
 | Game data (database, strings, scripts) | `█████░░░░░` ~50% | `.adf` database, `.loc` strings and datafile commands parsed, many columns still unnamed |
 | Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
 | Audio | `█████░░░░░` ~45% | EA-XA streams decode (mono/stereo/4-ch, split into streams), bank directory names listed (partial); not yet checked by ear, bank-to-stream mapping open |
