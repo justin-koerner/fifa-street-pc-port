@@ -164,3 +164,12 @@ address	name	basis
 0027e4c0	cTrapBall_vtbl	vtable whose slot 2 returns "cTrapBall" (constructor around 0x00080317 is not a Ghidra function yet)
 00289688	cPathAllocator_vtbl	vtable stored by cPathAllocator_ctor
 002896b0	cMVPCsisAllocator_vtbl	vtable stored by cMVPCsisAllocator_ctor
+0029b970	system_object_vtbl	vtable stored by system_object_ctor (base of all layer-registered objects)
+0029c000	letterboxtest_vtbl	vtable stored by letterboxtest_get_instance
+00295b78	cRender2D_vtbl	vtable stored by cRender2D_ctor
+0027aaf0	game_world_vtbl	vtable stored by game_world_ctor
+00289a90	MusicManager_vtbl	vtable stored by MusicManager_ctor into the object start
+00289a80	MusicManager_sub_vtbl	second vtable stored by MusicManager_ctor at +0x4c
+0029c0c0	cDebugMenuSystem_vtbl	final vtable stored by cDebugMenuSystem_ctor into the object start
+0029c090	cDebugMenuSystem_sub_vtbl	vtable stored by cDebugMenuSystem_ctor at +0x4c
+00279de0	pathfinderdebugger_vtbl	vtable of the static instance built by pathfinderdebugger_get_instance
