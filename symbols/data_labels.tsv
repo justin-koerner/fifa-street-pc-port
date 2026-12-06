@@ -164,3 +164,12 @@ address	name
 0027e4c0	cTrapBall_vtbl
 00289688	cPathAllocator_vtbl
 002896b0	cMVPCsisAllocator_vtbl
+0029b970	system_object_vtbl
+0029c000	letterboxtest_vtbl
+00295b78	cRender2D_vtbl
+0027aaf0	game_world_vtbl
+00289a90	MusicManager_vtbl
+00289a80	MusicManager_sub_vtbl
+0029c0c0	cDebugMenuSystem_vtbl
+0029c090	cDebugMenuSystem_sub_vtbl
+00279de0	pathfinderdebugger_vtbl
