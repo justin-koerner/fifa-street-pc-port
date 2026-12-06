@@ -875,3 +875,6 @@ address	name	basis
 000a7a20	apt_cmd_thumb_execute	vtable slot 1 of the Apt command class "thumb" (vtable listed in apt_cmd_thumb); dispatches on djb2("sub") verb hashes
 000e8060	db_table_get_xdbplrst	lazy xdbplrst row view (261 real players: name, team, position, speed, strength, ...): table object DAT_002e37c4 is bound by database_load_xdbplrst; read by apt_playerinfo_details
 001a4f70	eagl_skeleton_build_palette	loops over skeleton bones (0x70 B records, parent at +0x1c), writes one 4x4 matrix (64 B) per bone into the output array, scaled, parent-multiplied; called with DAT_002ea950 (EAGLAnimationBuffer) from FUN_00231120
+001a0440	eagl_build_skin_palette	blends up to 3 bone matrices per table record (weights w0..w2, ids packed in a float) from eagl_animation_buffer into the shader constant array; called by RM op 0x1d
+0019ffb0	eagl_cmd_set_skin_table	RM op 0x1f (vtable 0x002d63c0 slot 31): stores blend table pointer and count in DAT_002f3de4/8
+001a02f0	eagl_cmd_upload_skin_palette	RM op 0x1d (vtable slot 29): calls eagl_build_skin_palette with the two register ranges from the command stream
