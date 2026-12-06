@@ -39,9 +39,46 @@ def decode(d, obj):
     consts = [f32(q + 4 * i) for i in range(flag)]
     return vals, slots, list(zip(cslots, consts))
 
+def decode13(d, obj):
+    """Type 0x13 (class FUN_001aeec0, evaluator FUN_001af220, init FUN_001b0fa0): single-axis bone rotations stored as (axis component, w) of a unit quaternion.
+    Layout: +4 u16 frames, +6 u8 channels, +7 u8 block shift, +8 ptr u16 key times or 0, +0xc ptr u8 bone id per channel,
+    +0x10 14-byte record per channel {u16 x2 unknown, u16 axisBase, u16 wBase, u16 axisScale, u16 wScale, u16 axis(0 x,1 y,2 z)},
+    then blocks of (2^shift+1)*nch bytes (padded to even): 2 u8 absolute values per channel (v/127.5-1), then one u8 delta per channel and frame (hi nibble axis, lo nibble w).
+    Returns (bones, axes, frames) with frames[f][c] = (axis component, w) normalised; a rotation about `axis` by angle 2*atan2(component, w). The engine multiplies in a rest rotation (unverified here)."""
+    w16 = lambda o: struct.unpack_from('<H', d, 0x40 + o)[0]
+    frames, nch, shift = w16(obj + 4), d[0x40 + obj + 6], d[0x40 + obj + 7]
+    ids = struct.unpack_from('<I', d, 0x40 + obj + 0xc)[0]
+    bones = list(d[0x40 + ids:0x40 + ids + nch])
+    k = 1 / 32767
+    rec = [(w16(obj + 0x10 + 14 * c + 4) * k - 1, w16(obj + 0x10 + 14 * c + 6) * k - 1, w16(obj + 0x10 + 14 * c + 8) * k / 15,
+            w16(obj + 0x10 + 14 * c + 10) * k / 15, w16(obj + 0x10 + 14 * c + 12)) for c in range(nch)]
+    p = obj + 0x10 + 14 * nch
+    blk = (((1 << shift) + 1) * nch + 1) & ~1
+    out = []
+    for j0 in range(0, frames, 1 << shift):
+        b = 0x40 + p
+        a = [d[b + 2 * c] / 127.5 - 1 for c in range(nch)]
+        w = [d[b + 2 * c + 1] / 127.5 - 1 for c in range(nch)]
+        for f in range(min(1 << shift, frames - j0)):
+            if f:
+                for c in range(nch):
+                    v = d[b + (f + 1) * nch + c]
+                    a[c] += (v >> 4) * rec[c][2] + rec[c][0]
+                    w[c] += (v & 15) * rec[c][3] + rec[c][1]
+            out.append([(a[c], w[c]) for c in range(nch)])
+        p += blk
+    return bones, [r[4] for r in rec], out
+
 if __name__ == '__main__':
     d = load(*sys.argv[1:3]); rel = relocs(d)
     n = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+    import math
+    for o in range(0, len(d) - 0x40, 4):  # type 0x13 has no relocation at +4, so scan for the tag
+        if struct.unpack_from('<I', d, 0x40 + o)[0] == 0x27040013:
+            bones, axes, fr = decode13(d, o)
+            print(hex(o), 'rot13 frames', len(fr), 'bones', bones, 'axes', axes)
+            for f in fr[:2]: print('  deg', [round(math.degrees(2 * math.atan2(a, w)), 1) for a, w in f])
+            break
     for r in sorted(rel):
         o = r - 4
         w = lambda x: struct.unpack_from('<I', d, 0x40 + x)[0]
