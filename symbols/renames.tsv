@@ -672,3 +672,4 @@ address	name	basis
 00089ba0	apt_fscommand_handler	logs "external command: %s(%s)" and forwards to the handler object returned by FUN_0022bca0; stored in the Apt host callback table at 0x002fb0e8
 0008b210	apt_movie_open_files	copies the movie name into a slot (DAT_002de41c, 0x2c bytes each), appends ".apt" and ".const" and loads both through FUN_00162d34; returns the slot
 001e2ec0	apt_getURL_action	Apt runtime action: handles URLs starting with "FSCommand:" by calling the host callback at 0x002fb0e8, otherwise "fws." / level loading paths (string FSCommand: at 0x002b5fb4)
+0022bce0	apt_command_register	called 34 times by componentmanager_000a72e0 with (command name string pointer, handler code address)

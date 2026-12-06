@@ -1,0 +1,35 @@
+address	name	basis
+0008de80	apt_cmd_controller	command handler registered by componentmanager_000a72e0 for the Apt command "controller"
+0008bce0	apt_cmd_gamestats	command handler registered by componentmanager_000a72e0 for the Apt command "gamestats"
+0008d4e0	apt_cmd_getConsole	command handler registered by componentmanager_000a72e0 for the Apt command "getConsole"
+0008c0f0	apt_cmd_getRandom	command handler registered by componentmanager_000a72e0 for the Apt command "getRandom"
+0008c170	apt_cmd_getRunLevel	command handler registered by componentmanager_000a72e0 for the Apt command "getRunLevel"
+0008c1d0	apt_cmd_ingame	command handler registered by componentmanager_000a72e0 for the Apt command "ingame"
+0008ce50	apt_cmd_NavTo	command handler registered by componentmanager_000a72e0 for the Apt command "NavTo"
+0008cfd0	apt_cmd_onFocusGain	command handler registered by componentmanager_000a72e0 for the Apt command "onFocusGain"
+0008d010	apt_cmd_OnInitScreen	command handler registered by componentmanager_000a72e0 for the Apt command "OnInitScreen"
+0008d050	apt_cmd_options	command handler registered by componentmanager_000a72e0 for the Apt command "options"
+0008d340	apt_cmd_pause	command handler registered by componentmanager_000a72e0 for the Apt command "pause"
+0008d410	apt_cmd_PlayVideo	command handler registered by componentmanager_000a72e0 for the Apt command "PlayVideo"
+0008d570	apt_cmd_Playgame	command handler registered by componentmanager_000a72e0 for the Apt command "Playgame"
+0008e150	apt_cmd_profile	command handler registered by componentmanager_000a72e0 for the Apt command "profile"
+0008e680	apt_cmd_rules	command handler registered by componentmanager_000a72e0 for the Apt command "rules"
+0008d490	apt_cmd_setGameVars	command handler registered by componentmanager_000a72e0 for the Apt command "setGameVars"
+0008d740	apt_cmd_teaminfo	command handler registered by componentmanager_000a72e0 for the Apt command "teaminfo"
+0008d600	apt_cmd_thumb	command handler registered by componentmanager_000a72e0 for the Apt command "thumb"
+0008e910	apt_cmd_stadium	command handler registered by componentmanager_000a72e0 for the Apt command "stadium"
+0008eca0	apt_cmd_SetLang	command handler registered by componentmanager_000a72e0 for the Apt command "SetLang"
+0008ed60	apt_cmd_playerinfo	command handler registered by componentmanager_000a72e0 for the Apt command "playerinfo"
+0008f8a0	apt_cmd_EditAvatar	command handler registered by componentmanager_000a72e0 for the Apt command "EditAvatar"
+0008d6b0	apt_cmd_mc	command handler registered by componentmanager_000a72e0 for the Apt command "mc"
+0008f8e0	apt_cmd_createteam	command handler registered by componentmanager_000a72e0 for the Apt command "createteam"
+00090080	apt_cmd_teamlogo	command handler registered by componentmanager_000a72e0 for the Apt command "teamlogo"
+00090450	apt_cmd_visualoptions	command handler registered by componentmanager_000a72e0 for the Apt command "visualoptions"
+0008d5c0	apt_cmd_audiosfx	command handler registered by componentmanager_000a72e0 for the Apt command "audiosfx"
+00090610	apt_cmd_rts	command handler registered by componentmanager_000a72e0 for the Apt command "rts"
+00092310	apt_cmd_matchup	command handler registered by componentmanager_000a72e0 for the Apt command "matchup"
+000924b0	apt_cmd_audiooptions	command handler registered by componentmanager_000a72e0 for the Apt command "audiooptions"
+00092960	apt_cmd_tournament	command handler registered by componentmanager_000a72e0 for the Apt command "tournament"
+000929a0	apt_cmd_eatrax	command handler registered by componentmanager_000a72e0 for the Apt command "eatrax"
+00092e00	apt_cmd_gameplay	command handler registered by componentmanager_000a72e0 for the Apt command "gameplay"
+00092f50	apt_cmd_starteam	command handler registered by componentmanager_000a72e0 for the Apt command "starteam"
