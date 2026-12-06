@@ -562,3 +562,6 @@ address	name	basis
 00056520	cPlayerPhysics_ctor	constructor: passes "cPlayerPhysics" to system_object_ctor
 00156960	cDebugMenuSystem_ctor	constructor: passes "cDebugMenuSystem" to system_object_ctor
 001564c0	letterboxtest_get_instance	Function-local static: builds a system object named "letterboxtest" on layer 0x1a on first use and returns it
+0004a0e0	per_team_object_ctor	Huge (about 0x17e00 bytes) object built per team: three 0x29ba0 pools (index 0..2), 0x2fcb0 and 0x40d20 members, and a 0x30-byte helper; its +0x2c is used as a team index (unverified)
+0004a650	per_team_create_player_objects	For slot 0..3 fetches the player pointer at world+0x59c+(slot+team*4)*4 and creates a 0xbd4-byte object with FUN_00046c60 if missing
+00046c60	player_slot_object_ctor	Constructor (slot, world, team object, player) of the 0xbd4-byte per-player object created by per_team_create_player_objects
