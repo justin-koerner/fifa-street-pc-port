@@ -672,3 +672,4 @@ address	name
 00089ba0	apt_fscommand_handler
 0008b210	apt_movie_open_files
 001e2ec0	apt_getURL_action
+0022bce0	apt_command_register
