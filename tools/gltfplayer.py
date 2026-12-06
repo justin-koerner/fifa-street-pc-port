@@ -1,12 +1,24 @@
 """Export skinned character parts + skeleton + a bank animation as one glTF 2.0 binary (.glb).
 Every vertex gets its palette slot's blend as JOINTS_0/WEIGHTS_0 (tools/skin.py: up to 3 bones), joints = the 67 skel0000 bones with the file's inverse
 bind matrices (our row-vector 4x4 floats are exactly glTF's column-major layout), node TRS = bind local pose, so a glTF viewer skins like the engine.
-Animation: 0x12/0x13 chunks -> rotation channels, 0x14/0x15 translation slots (bone*12+8..10) -> translation channels; key time unit assumed to be frames
-at 30 fps (unverified).  Usage: gltfplayer.py skel0000.ord bank.ord anim[,anim2] out.glb part.ord[+texture.png] ...  (PNG from tools/xsh.py export)"""
+Animation: 0x12/0x13 chunks -> rotation channels, 0x14/0x15 translation slots (bone*12+8..10) -> translation channels; key times are frame indices; seconds = frames / data_rate of the clip's cAnimInfo
+(FUN_002351a0 divides the advanced frames by AnimInfo+4 = `data_rate`, registered in FUN_0022e2f0; default 30).  Usage: gltfplayer.py skel0000.ord bank.ord anim[,anim2] out.glb part.ord[+texture.png] ...  (PNG from tools/xsh.py export)"""
 import json, struct, sys
 import eagl, skin, skinpose as sp
 
-FPS = 30.0
+FPS = 30.0  # data_rate default; most cAnimInfo entries (2532 of ~2700) use it
+
+def clip_rates(datafile_dir):
+    """{clip name: data_rate} from the decoded datafile text (`<tree>.<clip>.AnimInfo>;...;3 <rate>;`). A clip used by several trees can carry different
+    rates (13 do); the first one found wins. shortcut: pick the rate of the tree that plays the clip when it matters."""
+    import glob, re
+    out = {}
+    for f in sorted(glob.glob(datafile_dir + '/*.txt')):
+        for l in open(f, errors='replace'):
+            m = re.match(r'0x[0-9a-f]+ \d+<([^>]*)\.AnimInfo>;(.*)', l)
+            r = m and re.search(r';3 ([0-9.]+);', ';' + m.group(2))
+            if r: out.setdefault(m.group(1).split('.')[-1], float(r.group(1)))
+    return out
 
 class Buf:
     def __init__(self): self.data = bytearray(); self.views = []; self.acc = []
@@ -48,7 +60,7 @@ def part_mesh(d, bones):
         out.append((model + '_' + g, pos, jw, tex, tri))
     return out
 
-def build(skel, bank, names, parts, out):
+def build(skel, bank, names, parts, out, rates=None):
     bones = sp.load_skeleton(skel)
     B = Buf(); nodes, meshes = [], []
     for i, b in enumerate(bones):
@@ -89,8 +101,9 @@ def build(skel, bank, names, parts, out):
     import animexport
     anim = animexport.export(eagl.load(bank, bank[:-4] + '.orl'))
     for nm in names:
+        fps = (rates or {}).get(nm[:-2] if nm[-2:] in ('_e', '_r') else nm, FPS)
         for c in anim[nm]['chunks']:
-            tm = B.add(struct.pack('<%df' % len(c['times']), *[x / FPS for x in c['times']]), 5126, len(c['times']), 'SCALAR', None, [c['times'][0] / FPS], [c['times'][-1] / FPS])
+            tm = B.add(struct.pack('<%df' % len(c['times']), *[x / fps for x in c['times']]), 5126, len(c['times']), 'SCALAR', None, [c['times'][0] / fps], [c['times'][-1] / fps])
             if c['type'] in (0x12, 0x13):
                 for k, b in enumerate(c['bones']):
                     q = [tuple(c['quat'][f][k]) for f in range(len(c['times']))]
