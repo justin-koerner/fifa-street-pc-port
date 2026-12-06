@@ -200,3 +200,4 @@ address	name
 0028fd70	fe_layer_TS_vtbl
 0028efa0	fe_layer_FC_vtbl
 002e4200	fe_image_slots
+002d63c0	eagl_command_vtbl

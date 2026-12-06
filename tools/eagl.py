@@ -44,7 +44,22 @@ def to_obj(d, out):
                 out.write('f ' + ' '.join(f'{vbase + x + 1}/{vbase + x + 1}' for x in t) + chr(10))
         vbase += n
 
+def rm_commands(d, name):
+    """Yield (opcode, args) of a __RM symbol's command list: u16 length (words), u16 opcode (slot of the engine's eagl_command_vtbl)."""
+    sym = {n: v for v, _, n, sh in symbols(d) if sh == 1}[name]
+    p = 0x40 + struct.unpack_from('<I', d, 0x40 + sym)[0]
+    while (w := struct.unpack_from('<I', d, p)[0]):
+        n, op = w & 0xffff, w >> 16
+        yield op, struct.unpack_from('<%dI' % (n - 1), d, p + 4)
+        p += 4 * n
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'rm':
+        d = load(*sys.argv[2:4])
+        for n in sorted(n for _, _, n, sh in symbols(d) if sh == 1 and n.startswith('__RM')):
+            print(n)
+            for op, args in rm_commands(d, n): print('  op %2d' % op, ' '.join('%x' % a for a in args))
+        sys.exit()
     if sys.argv[1] == 'obj':
         to_obj(load(*sys.argv[2:4]), sys.stdout); sys.exit()
     d = load(*sys.argv[1:3])

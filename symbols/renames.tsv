@@ -680,3 +680,6 @@ address	name
 00190620	eagl_object_link
 001a08f0	d3d_draw_vertices
 001a0930	d3d_draw_indexed_vertices
+0019fe70	eagl_cmd_draw_vertices
+0019feb0	eagl_cmd_draw_indexed
+0018e6a0	eagl_run_commands
