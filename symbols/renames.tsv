@@ -608,3 +608,17 @@ address	name	basis
 00100030	fe_layout_parse_text	called only by 001078e0; splits text on newline and parses each line
 0010dfd0	fe_layout_parse_line	parses TAG:args lines (SF/SC/FR/GR/...); SC dispatches to 0010acb0, SF loads a nested screen via 001078e0
 0010acb0	fe_layout_parse_layer_record	only caller of fe_layer_create_by_name (0x10ae09); called for SC lines
+00102970	fe_layer_BU_ctor	layout element constructor for tag BU (type 1); allocated and called in text_record_parse_by_type; calls fe_layer_base_ctor
+00108a70	fe_layer_SH_ctor	layout element constructor for tag SH (type 2); allocated and called in text_record_parse_by_type; calls fe_layer_base_ctor
+000fc280	fe_layer_GR_ctor	layout element constructor for tag GR (type 3); allocated and called in text_record_parse_by_type; calls fe_layer_base_ctor
+0010b880	fe_layer_TX_ctor	layout element constructor for tag TX (type 4); allocated and called in text_record_parse_by_type; calls fe_layer_base_ctor
+0010ba60	fe_layer_TB_ctor	layout element constructor for tag TB; first call is the constructor of tag TX; allocated in text_record_parse_by_type
+00104570	fe_layer_HS_ctor	layout element constructor for tag HS (type 6); calls 000fcbd0 with that type; allocated in text_record_parse_by_type
+000fe050	fe_layer_VS_ctor	layout element constructor for tag VS (type 7); calls 000fcbd0 with that type; allocated in text_record_parse_by_type
+00103070	fe_layer_GG_ctor	layout element constructor for tag GG; calls fe_layer_base_ctor with type 3; allocated in text_record_parse_by_type
+00109380	fe_layer_SL_ctor	layout element constructor for tag SL; first call is the constructor of tag SH; allocated in text_record_parse_by_type
+0010bbc0	fe_layer_TL_ctor	layout element constructor for tag TL; first call is the constructor of tag TB; allocated in text_record_parse_by_type
+000fd470	fe_layer_SG_ctor	layout element constructor for tag SG; calls fe_layer_base_ctor with type 3; allocated in text_record_parse_by_type
+00109720	fe_layer_SS_ctor	layout element constructor for tag SS; first call is the constructor of tag SL; allocated in text_record_parse_by_type
+00108890	fe_layer_TS_ctor	layout element constructor for tag TS (type 13); allocated and called in text_record_parse_by_type; calls fe_layer_base_ctor
+00102b90	fe_layer_FC_ctor	layout element constructor for tag FC; calls fe_layer_base_ctor with type 3; allocated in text_record_parse_by_type

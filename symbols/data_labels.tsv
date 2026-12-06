@@ -185,3 +185,17 @@ address	name	basis
 0028f3d8	fe_layer_overlay_vtbl	vtable stored by the matching fe_layer constructor
 0028d930	fe_layer_base_vtbl	vtable stored by the matching fe_layer constructor
 0028e3c0	fe_layer_mid_vtbl	vtable stored by the matching fe_layer constructor
+0028dcb0	fe_layer_BU_vtbl	vtable stored by fe_layer_BU_ctor
+0028fe00	fe_layer_SH_vtbl	vtable stored by fe_layer_SH_ctor
+0028ddc0	fe_layer_GR_vtbl	vtable stored by fe_layer_GR_ctor
+0028e050	fe_layer_TX_vtbl	vtable stored by fe_layer_TX_ctor
+00290480	fe_layer_TB_vtbl	vtable stored by fe_layer_TB_ctor
+0028f278	fe_layer_HS_vtbl	vtable stored by fe_layer_HS_ctor
+0028e128	fe_layer_VS_vtbl	vtable stored by fe_layer_VS_ctor
+0028f058	fe_layer_GG_vtbl	vtable stored by fe_layer_GG_ctor
+0028fee0	fe_layer_SL_vtbl	vtable stored by fe_layer_SL_ctor
+00290598	fe_layer_TL_vtbl	vtable stored by fe_layer_TL_ctor
+0028df70	fe_layer_SG_vtbl	vtable stored by fe_layer_SG_ctor
+0028ffc0	fe_layer_SS_vtbl	vtable stored by fe_layer_SS_ctor
+0028fd70	fe_layer_TS_vtbl	vtable stored by fe_layer_TS_ctor
+0028efa0	fe_layer_FC_vtbl	vtable stored by fe_layer_FC_ctor
