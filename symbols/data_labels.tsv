@@ -148,3 +148,4 @@ address	name	basis
 002b8068	cAnimation_vtbl	vtable whose slot 2 returns "cAnimation"
 002b80d8	cState_vtbl	vtable whose slot 2 returns "cState"
 002b7ff0	cSubContainer_vtbl	vtable whose slot 2 returns "cSubContainer"
+002962b0	cMovingManager_vtbl	last vtable stored by cMovingManager_ctor (earlier stores 0x002789e0 and 0x002962c0 are base-class vtables); overrides slots 8, 13, 14
