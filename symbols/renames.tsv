@@ -638,3 +638,7 @@ address	name
 000ff250	fe_load_dynamic_images
 00107600	fe_unload_shape_sheets
 0010e730	fe_init_mode
+000a3180	fe_resolve_screen_id
+0022b900	uivar_set_string
+0022b980	uivar_set_int
+0022bb20	uivar_get_int
