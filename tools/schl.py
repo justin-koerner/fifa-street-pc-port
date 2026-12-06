@@ -1,4 +1,4 @@
-"""Decode an EA 'SCHl' stream (.ast, Xbox) to WAV: ast.py <in.ast> <out.wav> [rate].
+"""Decode an EA 'SCHl' stream (.ast, Xbox) to WAV: schl.py <in.ast> <out.wav> [rate].
 Layout (verified on fe_sfx/cctrl/eng_pl headers): 'SCHl' u32 size (LE), 'PT' 07 00 platform tag, then tag/len/value elements
 (0x82 channels, 0x84 sample rate, 0x85 sample count?; others unknown), then 'SCCl', then 'SCDl' blocks {tag, u32 size, u32 samples, s16 c1, s16 c2, pieces}.
 Pieces are EA-XA ADPCM (15 bytes = 28 mono samples; stereo pieces 30 bytes, unverified). Rate defaults to 22050 when the header has none (unverified)."""
