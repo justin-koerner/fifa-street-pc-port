@@ -52,7 +52,7 @@ address	name	basis
 000f5090	raytomesh_000f5090	assert string: fifast/source/common/geomlib/raytomesh.cpp
 000f01a0	raytoobb_000f01a0	assert string: fifast/source/common/geomlib/raytoobb.cpp
 000ed210	spheretocone_000ed210	assert string: fifast/source/common/geomlib/spheretocone.cpp
-00116c20	main_00116c20	assert string: fifast/source/common/main/main.cpp
+00116c20	main_00116c20	assert string: fifast/source/common/main/main.cpp; startup stage: allocates cDebugText (layer 15) and an anonymous system object, then loads the datafile
 0013d4e0	actorscriptconditional_0013d4e0	assert string: fifast/source/common/script/actorscriptconditional.cpp
 00142a70	generalscriptconditional_00142a70	assert string: fifast/source/common/script/generalscriptconditional.cpp
 0013e530	gosubrandom_0013e530	assert string: fifast/source/common/script/gosubrandom.cpp
@@ -554,3 +554,10 @@ address	name	basis
 00152470	system_objects_run_slot13_ordered	Calls vtable slot 13 (+0x34) of every object, layer by layer in the order of table 0x002c67c0 (21 entries), for all groups
 00088f30	object_tail_call_slot4	Default vtable slot 5 of the manager classes: jumps to vtable slot 4 (+0x10) of the same object
 00157e60	return_minus_one	Default vtable slot 15: returns 0xffffffff
+00120250	c3DCrowdRender_ctor	constructor: passes "c3DCrowdRender" to system_object_ctor
+00137950	cRender2D_ctor	constructor: passes "cRender2D" to system_object_ctor
+0010ffd0	cGenericInterfaces_ctor	constructor: passes "cGenericInterfaces" to system_object_ctor_default
+00037af0	pathfinderdebugger_ctor	constructor: passes "pathfinderdebugger" to system_object_ctor_default
+000c3840	MusicManager_ctor	constructor: passes "MusicManager" to system_object_ctor_default
+00056520	cPlayerPhysics_ctor	constructor: passes "cPlayerPhysics" to system_object_ctor
+00156960	cDebugMenuSystem_ctor	constructor: passes "cDebugMenuSystem" to system_object_ctor
