@@ -153,3 +153,14 @@ address	name	basis
 00290928	cGenericInterfaces_vtbl	vtable stored by the cGenericInterfaces constructor call
 002799e8	cPlayerPhysics_vtbl	vtable stored by the cPlayerPhysics constructor call
 00291338	cDebugText_vtbl	vtable stored by the cDebugText constructor call
+00295bf0	cBeastScalability_vtbl	vtable stored by cBeastScalability_ctor
+0027c98c	cConduit_vtbl	vtable stored by cConduit_ctor
+0027c950	cConnection_vtbl	vtable stored by cConnection_ctor
+0027c9c8	cTransition_vtbl	vtable stored by cTransition_ctor
+0027dc40	cEventChooser_vtbl	vtable stored by cEventChooser_ctor
+00298f78	cScriptSceneEditor_vtbl	vtable stored by cScriptSceneEditor_ctor
+0027ca1c	cCycleTimeWarp_vtbl	vtable stored by cCycleTimeWarp_ctor
+0027dd88	cFitnessChooser_vtbl	vtable stored by cFitnessChooser_ctor
+0027e4c0	cTrapBall_vtbl	vtable whose slot 2 returns "cTrapBall" (constructor around 0x00080317 is not a Ghidra function yet)
+00289688	cPathAllocator_vtbl	vtable stored by cPathAllocator_ctor
+002896b0	cMVPCsisAllocator_vtbl	vtable stored by cMVPCsisAllocator_ctor

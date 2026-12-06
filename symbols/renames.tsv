@@ -566,3 +566,31 @@ address	name	basis
 0004a650	per_team_create_player_objects	For slot 0..3 fetches the player pointer at world+0x59c+(slot+team*4)*4 and creates a 0xbd4-byte object with FUN_00046c60 if missing
 00046c60	player_slot_object_ctor	Constructor (slot, world, team object, player) of the 0xbd4-byte per-player object created by per_team_create_player_objects
 00053b60	game_teams_ctor	Constructor of the member created by game_world_ctor that owns two per_team_object_ctor objects (team index 0 and 1, at +0x20c and +0x210)
+001261b0	cBeastScalability_ctor	constructor: stores vtable 00295bf0 and uses the class name "cBeastScalability"
+00126220	cBeastScalability_get_name	returns the string "cBeastScalability"
+00233470	cConduit_ctor	constructor: stores vtable 0027c98c and uses the class name "cConduit"
+0007c060	cConduit_get_name	returns the string "cConduit"
+00233330	cConnection_ctor	constructor: stores vtable 0027c950 and uses the class name "cConnection"
+0007c050	cConnection_get_name	returns the string "cConnection"
+0022fc50	cTransition_ctor	constructor: stores vtable 0027c9c8 and uses the class name "cTransition"
+0007c070	cTransition_get_name	returns the string "cTransition"
+000754f0	cEventChooser_ctor	constructor: stores vtable 0027dc40 and uses the class name "cEventChooser"
+00070450	cEventChooser_get_name	returns the string "cEventChooser"
+00144410	cScriptSceneEditor_ctor	constructor: stores vtable 00298f78 and uses the class name "cScriptSceneEditor"
+0013d410	cScriptSceneEditor_get_name	returns the string "cScriptSceneEditor"
+00072320	cCycleTimeWarp_ctor	constructor: stores vtable 0027ca1c and uses the class name "cCycleTimeWarp"
+00072110	cCycleTimeWarp_get_name	returns the string "cCycleTimeWarp"
+000776e0	cFitnessChooser_ctor	constructor: stores vtable 0027dd88 and uses the class name "cFitnessChooser"
+00070a30	cFitnessChooser_get_name	returns the string "cFitnessChooser"
+00073140	cTrapBall_get_name	returns the string "cTrapBall"
+000bf700	cPathAllocator_ctor	constructor: stores vtable 00289688 and uses the class name "cPathAllocator"
+000bf750	cMVPCsisAllocator_ctor	constructor: stores vtable 002896b0 and uses the class name "cMVPCsisAllocator"
+002328b0	cAnimInfo_ctor	constructor: stores cAnimInfo_vtbl after the base constructor
+002335f0	cAnimation_ctor	constructor: stores cAnimation_vtbl after the base constructor
+00233d30	cState_ctor	constructor: stores cState_vtbl (two vtables, multiple inheritance)
+00230560	cSubContainer_ctor	constructor: stores cSubContainer_vtbl after the base constructor
+0013dbe0	cDepthOfFieldParameters_ctor	in-place constructor: passes the class-name pointer to named_object_ctor
+0013ddd0	cDepthOfFieldParameters_create	allocating wrapper (0x1c bytes) of cDepthOfFieldParameters_ctor
+00075100	cPlayerID_ctor	constructor: passes the class-name pointer to named_object_ctor
+0012d9e0	cBeastIrradBlock_ctor	in-place constructor: passes the class-name pointer to named_object_ctor
+0012da50	cBeastIrradBlock_create	allocating wrapper (0x80 bytes) of cBeastIrradBlock_ctor
