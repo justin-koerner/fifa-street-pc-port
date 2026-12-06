@@ -628,3 +628,8 @@ address	name	basis
 000ff4e0	fe_image_rect_by_name	same slot scan as fe_image_lookup_by_name; returns the four floats at slot +0xc..+0x18, else FUN_000a8020; used by fe_layer_SH_ctor
 00195570	xsh_texture_setup_from_entry	walks the entry chain for the 0x2a palette attachment, builds a D3DPalette (XGSetPaletteHeader/D3DResource_Register), stores width/height (+4/+6 of the entry); string "D3DPalette"
 00194750	xsh_entry_d3d_format	maps entry code byte (0x60..0x7e) to a D3D format; word at entry+12 bit 0x2000 selects the swizzled or the linear (LIN_) set
+0016aacd	shpx_entry_name	walks the block chain of an entry to the attachment with code 0x70 (p) and returns the name string after its 4-byte header
+0016a9f8	shpx_find_entry_by_name	loops over the directory (count at +8, entries at +0x10, 8 bytes each), compares the name with the 0x70 attachment (else the 4-char directory name), returns sheet + offset
+000ff3d0	fe_image_slot_create_texture	creates the texture object (xsh_texture_ctor) for slot N of fe_image_slots, sets four address modes to 3 and fills the slot rect floats from the texture size
+00195cb0	xsh_texture_ctor	initialises a texture wrapper (state fields, address modes) and calls xsh_texture_setup_from_entry with the entry pointer; many callers
+00195d20	xsh_texture_set_entry	releases the old texture (D3DDevice_SetTexture(i,0), refcount) and sets up a new one from an entry, then xsh_texture_setup_from_entry
