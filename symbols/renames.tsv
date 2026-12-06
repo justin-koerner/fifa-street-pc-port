@@ -995,4 +995,8 @@ address	name	basis
 00112d80	game_frame	per-frame step called in a loop by game_session_loop: QueryPerformanceCounter delta, fixed sim steps, per-slot updates (vtable +0x4c/+0x50), render/flip calls; fixed 60 Hz sim tick inside
 00111d00	game_sim_step	one fixed simulation step: decrements session +0x24, bumps DAT_002e4660, polls pending frames via FUN_000d95f0, calls FUN_000dced0, then FUN_00151fd0(0)
 00111da0	frame_delta_seconds	QPC delta divided by the frequency constant; clamped to 0.05 (_DAT_002797ec), first call returns _DAT_0028e124 (1/30)
-0014e4d0	get_nth_active_slot	n-th non-null entry of the 3-entry table at DAT_002edca4+4; 0 for n==0 or when fewer exist (role inferred)
+00239ea0	crt_ftol	compiler helper: FLD ST0; FISTP qword with truncation fix-up (rounds toward zero); 314 callers (float -> int conversion)
+0014e4d0	system_group_get_nth_active	n-th non-null entry of the 3-usable-entry table at DAT_002edca4 (index 1..3), filled by system_group_register; entries are group objects such as game_world (renamed from get_nth_active_slot)
+00027570	group_get_time	returns group->(+0x5c)->+0x4c float time unless a parent group is set (then FUN_00014c80); role inferred
+000275a0	group_step_is_pending	1 - ftol(...) <= group +0x78 (step counter); inferred
+000275e0	group_step_counter_inc	group +0x78 += 1
