@@ -673,3 +673,5 @@ address	name	basis
 0008b210	apt_movie_open_files	copies the movie name into a slot (DAT_002de41c, 0x2c bytes each), appends ".apt" and ".const" and loads both through FUN_00162d34; returns the slot
 001e2ec0	apt_getURL_action	Apt runtime action: handles URLs starting with "FSCommand:" by calling the host callback at 0x002fb0e8, otherwise "fws." / level loading paths (string FSCommand: at 0x002b5fb4)
 0022bce0	apt_command_register	called 34 times by componentmanager_000a72e0 with (command name string pointer, handler code address)
+000b0e90	character_part_load	builds the names "%s%04d.ord", ".orl" and "_morph.o" (or -head / -hair variants) for a character part type and loads them; prints "Resident file [%s] is [%d] bytes"
+000b0bf0	character_resident_models_load	references models/skel0000.ord/.orl and models/shdw0001.ord/.orl; loads the two resident skeleton and shadow models
