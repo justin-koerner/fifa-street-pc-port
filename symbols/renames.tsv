@@ -995,4 +995,8 @@ address	name
 00112d80	game_frame
 00111d00	game_sim_step
 00111da0	frame_delta_seconds
-0014e4d0	get_nth_active_slot
+00239ea0	crt_ftol
+0014e4d0	system_group_get_nth_active
+00027570	group_get_time
+000275a0	group_step_is_pending
+000275e0	group_step_counter_inc
