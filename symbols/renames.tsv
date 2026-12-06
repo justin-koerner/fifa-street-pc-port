@@ -695,3 +695,4 @@ address	name	basis
 001abb90	anim_chunk_fixup_signature	chunk type 0: replaces channel type ids 0/1/2 by decoder function pointers
 001ab550	anim_chunk_fixup_list	chunk type 0xf: fixes up each referenced chunk
 001a6980	anim_chunk_fixup_dispatch	switch on chunk type 0/0xf/0x16/0x17/0x19, slot 12 of the AnimationBank manager vtable
+000e7a70	db_players_row_view_ctor	initialises the static xdbplayr table object DAT_002e3794, sets vtable 0x0028cc18 and selects row param_2 (FUN_00156be0)
