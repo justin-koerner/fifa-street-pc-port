@@ -878,3 +878,4 @@ address	name	basis
 001a0440	eagl_build_skin_palette	blends up to 3 bone matrices per table record (weights w0..w2, ids packed in a float) from eagl_animation_buffer into the shader constant array; called by RM op 0x1d
 0019ffb0	eagl_cmd_set_skin_table	RM op 0x1f (vtable 0x002d63c0 slot 31): stores blend table pointer and count in DAT_002f3de4/8
 001a02f0	eagl_cmd_upload_skin_palette	RM op 0x1d (vtable slot 29): calls eagl_build_skin_palette with the two register ranges from the command stream
+001a5c20	eagl_skeleton_build_skin_matrices	eagl_skeleton_build_palette then multiplies every bone matrix by the 4x4 at skeleton record +0x30 (inverse bind matrix, verified on skel0000: Hips translation row -46.219) => skin matrix = world pose x inverse bind; caller FUN_00128ce0 fills eagl_animation_buffer
