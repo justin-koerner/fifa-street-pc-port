@@ -668,3 +668,7 @@ address	name	basis
 000a7990	fe_handle_ui_command	reads a UI command variable and dispatches: hash of "navTo" -> fe_nav_to_current_id; "initFIFAST" or "newContext" -> fe_nav_first_screen
 000a6870	fe_nav_to_current_id	hash_djb2(uivar_get_int("currentId")) passed to fe_resolve_screen_id; sets lastNavTo = NORECORDFOUND when no row
 000a6900	fe_nav_first_screen	picks one of the FIRSTSCREEN* names (ingame, progressive, postgame, _DEMO1/_DEMO2, _KA/_NC/_RTSQF/_RTSSF/_RTSFINAL), hashes it with djb2 and calls fe_resolve_screen_id
+000a63a0	apt_host_callbacks_init	fills the Apt host callback pointers DAT_002fb0b8..002fb15c (FSCommand handler at 002fb0e8, 002fb0f4 = FUN_00089ba0, load hooks, ...)
+00089ba0	apt_fscommand_handler	logs "external command: %s(%s)" and forwards to the handler object returned by FUN_0022bca0; stored in the Apt host callback table at 0x002fb0e8
+0008b210	apt_movie_open_files	copies the movie name into a slot (DAT_002de41c, 0x2c bytes each), appends ".apt" and ".const" and loads both through FUN_00162d34; returns the slot
+001e2ec0	apt_getURL_action	Apt runtime action: handles URLs starting with "FSCommand:" by calling the host callback at 0x002fb0e8, otherwise "fws." / level loading paths (string FSCommand: at 0x002b5fb4)
