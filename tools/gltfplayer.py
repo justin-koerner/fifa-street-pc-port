@@ -2,7 +2,7 @@
 Every vertex gets its palette slot's blend as JOINTS_0/WEIGHTS_0 (tools/skin.py: up to 3 bones), joints = the 67 skel0000 bones with the file's inverse
 bind matrices (our row-vector 4x4 floats are exactly glTF's column-major layout), node TRS = bind local pose, so a glTF viewer skins like the engine.
 Animation: 0x12/0x13 chunks -> rotation channels, 0x14/0x15 translation slots (bone*12+8..10) -> translation channels; key time unit assumed to be frames
-at 30 fps (unverified).  Usage: gltfplayer.py skel0000.ord bank.ord anim[,anim2] out.glb part.ord [part.ord ...]"""
+at 30 fps (unverified).  Usage: gltfplayer.py skel0000.ord bank.ord anim[,anim2] out.glb part.ord[+texture.png] ...  (PNG from tools/xsh.py export)"""
 import json, struct, sys
 import eagl, skin, skinpose as sp
 
@@ -59,7 +59,13 @@ def build(skel, bank, names, parts, out):
     ibm = B.add(struct.pack('<%df' % (16 * len(bones)), *[x for b in bones for x in b['inv']]), 5126, len(bones), 'MAT4')
     skins = [dict(joints=list(range(len(bones))), inverseBindMatrices=ibm, skeleton=roots[0])]
     mesh_nodes = []
+    images, textures, materials = [], [], []
     for pf in parts:
+        pf, _, png = pf.partition('+'); mat = None
+        if png:  # part.ord+texture.png: one base-colour material for the whole part
+            raw = open(png, 'rb').read(); vi = len(B.views); B.add(raw, 5121, len(raw), 'SCALAR'); B.acc.pop()
+            images.append(dict(bufferView=vi, mimeType='image/png')); textures.append(dict(source=len(images) - 1))
+            materials.append(dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(textures) - 1), metallicFactor=0, roughnessFactor=1), alphaMode='MASK', alphaCutoff=0.5, doubleSided=True)); mat = len(materials) - 1
         d = eagl.load(pf, pf[:-4] + '.orl'); prims = []
         for name, pos, jw, tex, tri in part_mesh(d, bones):
             if not tri: continue
@@ -70,7 +76,7 @@ def build(skel, bank, names, parts, out):
             prims.append(dict(attributes=dict(POSITION=B.add(P, 5126, len(pos), 'VEC3', 34962, mn, mx), JOINTS_0=B.add(J, 5123, len(jw), 'VEC4', 34962),
                                               WEIGHTS_0=B.add(W, 5126, len(jw), 'VEC4', 34962),
                                               TEXCOORD_0=B.add(struct.pack('<%df' % (2 * len(tex)), *[c for t in tex for c in t]), 5126, len(tex), 'VEC2', 34962)),
-                              indices=B.add(struct.pack('<%dI' % len(tri), *tri), 5125, len(tri), 'SCALAR', 34963)))
+                              indices=B.add(struct.pack('<%dI' % len(tri), *tri), 5125, len(tri), 'SCALAR', 34963), **({'material': mat} if mat is not None else {})))
         meshes.append(dict(name=pf.replace('\\', '/').split('/')[-1][:-4], primitives=prims))
         nodes.append(dict(name=meshes[-1]['name'], mesh=len(meshes) - 1, skin=0)); mesh_nodes.append(len(nodes) - 1)
     samplers, channels = [], []
@@ -94,7 +100,7 @@ def build(skel, bank, names, parts, out):
                     samplers.append(dict(input=tm, output=B.add(struct.pack('<%df' % (3 * len(tr)), *[x for v in tr for x in v]), 5126, len(tr), 'VEC3'), interpolation='LINEAR'))
                     channels.append(dict(sampler=len(samplers) - 1, target=dict(node=b, path='translation')))
     g = dict(asset=dict(version='2.0', generator='fifa-street-pc-port tools/gltfplayer.py'), scene=0, scenes=[dict(nodes=roots + mesh_nodes)], nodes=nodes,
-             meshes=meshes, skins=skins, buffers=[dict(byteLength=len(B.data))], bufferViews=B.views, accessors=B.acc,
+             meshes=meshes, skins=skins, **({'images': images, 'textures': textures, 'materials': materials} if images else {}), buffers=[dict(byteLength=len(B.data))], bufferViews=B.views, accessors=B.acc,
              animations=[dict(name=','.join(names), samplers=samplers, channels=channels)])
     js = json.dumps(g, separators=(',', ':')).encode()
     js += b' ' * (-len(js) % 4); bin_ = bytes(B.data) + b'\0' * (-len(B.data) % 4)
