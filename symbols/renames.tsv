@@ -633,3 +633,8 @@ address	name	basis
 000ff3d0	fe_image_slot_create_texture	creates the texture object (xsh_texture_ctor) for slot N of fe_image_slots, sets four address modes to 3 and fills the slot rect floats from the texture size
 00195cb0	xsh_texture_ctor	initialises a texture wrapper (state fields, address modes) and calls xsh_texture_setup_from_entry with the entry pointer; many callers
 00195d20	xsh_texture_set_entry	releases the old texture (D3DDevice_SetTexture(i,0), refcount) and sets up a new one from an entry, then xsh_texture_setup_from_entry
+000f70e0	fe_load_shape_sheet	debug string "Loading feman shape file: %d"; loads <name>.xsh, name from the table at 0x002c4d98 (hudflags, hudart, shared, rect), into the sheet array at 0x002e41dc
+001076c0	fe_load_static_images	loads shared.xsh (sheet 2) and fills the slots of fe_image_slots whose flag in 0x0028d824 is 0 (rect, chfrm); creates their textures
+000ff250	fe_load_dynamic_images	loads hudflags.xsh (sheet 0) and, for slots with flag 1 (team_, team_r_), builds the name "%s%d" and loads that image
+00107600	fe_unload_shape_sheets	releases the slot textures and frees the loaded sheets in 0x002e41dc; sets mode 0
+0010e730	fe_init_mode	mode 1: loads the static images and sets the FE state; mode 2: loads hudart.xsh and the dynamic images (in game); other: mode 0; callers game_world_ctor and MAIN_InitFE (FUN_0011d9c0)
