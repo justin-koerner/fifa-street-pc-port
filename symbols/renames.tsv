@@ -557,11 +557,12 @@ address	name	basis
 00120250	c3DCrowdRender_ctor	constructor: passes "c3DCrowdRender" to system_object_ctor
 00137950	cRender2D_ctor	constructor: passes "cRender2D" to system_object_ctor
 0010ffd0	cGenericInterfaces_ctor	constructor: passes "cGenericInterfaces" to system_object_ctor_default
-00037af0	pathfinderdebugger_ctor	constructor: passes "pathfinderdebugger" to system_object_ctor_default
+00037af0	pathfinderdebugger_get_instance	Function-local static: builds the "pathfinderdebugger" system object on first use and returns it
 000c3840	MusicManager_ctor	constructor: passes "MusicManager" to system_object_ctor_default
-00056520	cPlayerPhysics_ctor	constructor: passes "cPlayerPhysics" to system_object_ctor
+00056520	game_world_ctor	Constructor (this, a, mode, b) of the large game/scene object: builds c3DCrowdRender, cDecalMamager, cMovingManager, cBillboardRenderer, "defaultview" viewports and, via 00053b60, both teams; mode 1 builds the "createaplayer" scene; the cPlayerPhysics system object (0x2b4 bytes) is only a member created inline
 00156960	cDebugMenuSystem_ctor	constructor: passes "cDebugMenuSystem" to system_object_ctor
 001564c0	letterboxtest_get_instance	Function-local static: builds a system object named "letterboxtest" on layer 0x1a on first use and returns it
 0004a0e0	per_team_object_ctor	Huge (about 0x17e00 bytes) object built per team: three 0x29ba0 pools (index 0..2), 0x2fcb0 and 0x40d20 members, and a 0x30-byte helper; its +0x2c is used as a team index (unverified)
 0004a650	per_team_create_player_objects	For slot 0..3 fetches the player pointer at world+0x59c+(slot+team*4)*4 and creates a 0xbd4-byte object with FUN_00046c60 if missing
 00046c60	player_slot_object_ctor	Constructor (slot, world, team object, player) of the 0xbd4-byte per-player object created by per_team_create_player_objects
+00053b60	game_teams_ctor	Constructor of the member created by game_world_ctor that owns two per_team_object_ctor objects (team index 0 and 1, at +0x20c and +0x210)
