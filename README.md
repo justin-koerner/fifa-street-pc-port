@@ -22,10 +22,10 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 | Binary analysis (`default.xbe`) | `██░░░░░░░░` ~15% | 1,268 of 11,109 functions named, ~390 vtables grouped, XDK/D3D calls identified |
 | Textures and UI art | `███████░░░` ~70% | SHPX `.xsh` sheets decoded; fonts `.xfn` decoded (6 glyph bytes open) |
 | 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on 63 models: heads, hair, tops) |
-| Animations | `██░░░░░░░░` ~20% | Banks listed, chunk fixups and curve evaluator understood, not validated on data |
+| Animations | `███████░░░` ~70% | All 4 curve types decoded and exported (18 banks, 2644 animations), bone ids match the skeleton; skin weights and playback not done |
 | Game data (database, strings, scripts) | `█████░░░░░` ~50% | `.adf` database, `.loc` strings and datafile commands parsed, many columns still unnamed |
 | Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
-| Audio | `██░░░░░░░░` ~20% | Containers identified, stream headers parsed, ADPCM details unverified |
+| Audio | `███░░░░░░░` ~25% | Containers identified, stream headers parsed, bank directory names listed (partial), ADPCM details unverified |
 | Rendering layer (D3D8 → modern API) | `█░░░░░░░░░` ~10% | Engine command interpreter understood; no renderer code yet |
 | Game logic / gameplay | `░░░░░░░░░░` ~0% | not started |
 | Input, networking, save games | `░░░░░░░░░░` ~0% | not started |
@@ -37,7 +37,8 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 - [x] Archive and container formats (BIG family, RefPack, SHPX, EAGL ELF objects)
 - [x] Front-end layer classes, database, string and datafile formats
 - [x] Model geometry (vertices, UVs, triangle strips)
-- [ ] Skeletons and animation playback
+- [x] Skeleton and animation curve decoding
+- [ ] Skinning and animation playback
 - [ ] Audio decode (EA ADPCM streams, sound banks)
 - [ ] Apt UI player or re-implementation of the 100+ screens
 - [ ] Render abstraction layer and kernel shim
