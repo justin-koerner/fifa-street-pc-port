@@ -51,7 +51,7 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 |---|---|
 | `tools/` | Python tools for the original formats: `xiso`, `bigtool`, `xsh`, `xfn`, `eagl`, `animbank`, `ast`, `apt`, `aptconst`, `adf`, `loc`, `datafile`, plus Ghidra scripts in `tools/ghidra/` |
 | `symbols/` | Names and addresses recovered from the binary (functions, data labels, vtables) |
-| `docs/` | Hand-off notes and the AI policy |
+| `docs/` | AI policy |
 | `scripts/` | Build and headless-run helpers for Ghidra |
 | `src/` | Port source (empty so far) |
 
