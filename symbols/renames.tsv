@@ -315,3 +315,50 @@ address	name	basis
 00229480	parse_hex_token	Parses a hex number token, optional '0x' prefix, stops at a non-hex char 
 0022c9c0	datafile_set_field_from_text	Switch on field type 1..0x12 converts a value string (atol, float, djb2 hash, enum from comma list, "%d %d %d") and stores it at the field pointer
 0022c470	datafile_class_index_from_hash	Cached hash lookup (256 buckets, linear probe up to 0x200) returning the class index (<0xa5) for a class-name hash
+000bc220	cAmbientAudioMixer_register_fields	vtable slot 1 of cAmbientAudioMixer: calls datafile_register_field wrappers with property names and field offsets
+0013a800	cBlendCameras_register_fields	vtable slot 1 of cBlendCameras: calls datafile_register_field wrappers with property names and field offsets
+000d1da0	cCameraBasic_register_fields	vtable slot 1 of cCameraBasic: calls datafile_register_field wrappers with property names and field offsets
+000d3120	cCameraGroup_register_fields	vtable slot 1 of cCameraGroup: calls datafile_register_field wrappers with property names and field offsets
+000d21b0	cCameraPole_register_fields	vtable slot 1 of cCameraPole: calls datafile_register_field wrappers with property names and field offsets
+0006f560	cClothTunables_register_fields	vtable slot 1 of cClothTunables: calls datafile_register_field wrappers with property names and field offsets
+0013abd0	cDebugPrint_register_fields	vtable slot 1 of cDebugPrint: calls datafile_register_field wrappers with property names and field offsets
+001241c0	cFxSystem_register_fields	vtable slot 1 of cFxSystem: calls datafile_register_field wrappers with property names and field offsets
+0013cc20	cGameBreakerWaitForTimeout_register_fields	vtable slot 1 of cGameBreakerWaitForTimeout: calls datafile_register_field wrappers with property names and field offsets
+0013ad70	cGameplayCamera_register_fields	vtable slot 1 of cGameplayCamera: calls datafile_register_field wrappers with property names and field offsets
+00072ab0	cLaunchBall_register_fields	vtable slot 1 of cLaunchBall: calls datafile_register_field wrappers with property names and field offsets
+0013cc40	cLoadCameraSpline_register_fields	vtable slot 1 of cLoadCameraSpline: calls datafile_register_field wrappers with property names and field offsets
+0013b0e0	cLoop_register_fields	vtable slot 1 of cLoop: calls datafile_register_field wrappers with property names and field offsets
+0013b100	cPause_register_fields	vtable slot 1 of cPause: calls datafile_register_field wrappers with property names and field offsets
+0013c450	cPauseScriptViewport_register_fields	vtable slot 1 of cPauseScriptViewport: calls datafile_register_field wrappers with property names and field offsets
+0013b1b0	cPlayAnimation_register_fields	vtable slot 1 of cPlayAnimation: calls datafile_register_field wrappers with property names and field offsets
+0013b250	cPlayerAttributes_register_fields	vtable slot 1 of cPlayerAttributes: calls datafile_register_field wrappers with property names and field offsets
+0013c9c0	cPlayerText_register_fields	vtable slot 1 of cPlayerText: calls datafile_register_field wrappers with property names and field offsets
+0013b2b0	cPostProcessFX_register_fields	vtable slot 1 of cPostProcessFX: calls datafile_register_field wrappers with property names and field offsets
+0013cc70	cRenderProperties_register_fields	vtable slot 1 of cRenderProperties: calls datafile_register_field wrappers with property names and field offsets
+000d25c0	cRunnerCam_register_fields	vtable slot 1 of cRunnerCam: calls datafile_register_field wrappers with property names and field offsets
+0013b3e0	cScriptCatchGoal_register_fields	vtable slot 1 of cScriptCatchGoal: calls datafile_register_field wrappers with property names and field offsets
+0013c940	cScriptFireEvent_register_fields	vtable slot 1 of cScriptFireEvent: calls datafile_register_field wrappers with property names and field offsets
+0013c970	cScriptLaunchScript_register_fields	vtable slot 1 of cScriptLaunchScript: calls datafile_register_field wrappers with property names and field offsets
+0013c800	cScriptLoadAnimations_register_fields	vtable slot 1 of cScriptLoadAnimations: calls datafile_register_field wrappers with property names and field offsets
+0013b990	cScriptPIP_register_fields	vtable slot 1 of cScriptPIP: calls datafile_register_field wrappers with property names and field offsets
+0013c1b0	cScriptParticleEffect_register_fields	vtable slot 1 of cScriptParticleEffect: calls datafile_register_field wrappers with property names and field offsets
+0013b4b0	cScriptReplay_register_fields	vtable slot 1 of cScriptReplay: calls datafile_register_field wrappers with property names and field offsets
+0013b630	cScriptReplayPause_register_fields	vtable slot 1 of cScriptReplayPause: calls datafile_register_field wrappers with property names and field offsets
+0013b700	cScriptRunGoal_register_fields	vtable slot 1 of cScriptRunGoal: calls datafile_register_field wrappers with property names and field offsets
+0013b850	cScriptThrowGoal_register_fields	vtable slot 1 of cScriptThrowGoal: calls datafile_register_field wrappers with property names and field offsets
+0013ba40	cScriptViewport_register_fields	vtable slot 1 of cScriptViewport: calls datafile_register_field wrappers with property names and field offsets
+0013b940	cSetCamera_register_fields	vtable slot 1 of cSetCamera: calls datafile_register_field wrappers with property names and field offsets
+0013c620	cSetDepthOfField_register_fields	vtable slot 1 of cSetDepthOfField: calls datafile_register_field wrappers with property names and field offsets
+0013c490	cSetFountain_register_fields	vtable slot 1 of cSetFountain: calls datafile_register_field wrappers with property names and field offsets
+0013ba90	cSetOverlay_register_fields	vtable slot 1 of cSetOverlay: calls datafile_register_field wrappers with property names and field offsets
+0013bdf0	cStopScript_register_fields	vtable slot 1 of cStopScript: calls datafile_register_field wrappers with property names and field offsets
+0013be40	cTeleportActor_register_fields	vtable slot 1 of cTeleportActor: calls datafile_register_field wrappers with property names and field offsets
+0013bfb0	cTransitionWipe_register_fields	vtable slot 1 of cTransitionWipe: calls datafile_register_field wrappers with property names and field offsets
+0013c030	cWait_register_fields	vtable slot 1 of cWait: calls datafile_register_field wrappers with property names and field offsets
+0013c3d0	cWaitForActiveActors_register_fields	vtable slot 1 of cWaitForActiveActors: calls datafile_register_field wrappers with property names and field offsets
+0013c420	cWaitForScriptViewport_register_fields	vtable slot 1 of cWaitForScriptViewport: calls datafile_register_field wrappers with property names and field offsets
+0022c7a0	datafile_register_field	Common target of the typed register wrappers; first argument is the field type code, as used by datafile_set_field_from_text
+0022d0a0	datafile_register_bool_field	Wrapper passing type 4 (bool) to datafile_register_field
+0022d130	datafile_register_float_field	Wrapper passing type 5 (float); a "min,max,step" range string
+0022d240	datafile_register_enum_field	Wrapper passing type 10; third argument is a list of value names
+0022d180	datafile_register_info_field	Wrapper passing type 6 (string) for the ScriptInfo group
