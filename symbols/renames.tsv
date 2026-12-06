@@ -991,3 +991,8 @@ address	name	basis
 00235170	cState_destroy	datafile class descriptor 0x2b80e0: slot -2 (pattern verified in decompile)
 0022fde0	cState_register_fields	datafile class descriptor 0x2b80e0: slot -1 (pattern verified in decompile)
 00233dd0	cState_create	datafile class descriptor 0x2b80e0: slot +2 (pattern verified in decompile)
+00116350	game_session_loop	logs "top of game loop!"; resets frame counters, then calls game_frame until session +0x18 is set; returns that value (1 = back to frontend, 2 = next game frame in main_loop)
+00112d80	game_frame	per-frame step called in a loop by game_session_loop: QueryPerformanceCounter delta, fixed sim steps, per-slot updates (vtable +0x4c/+0x50), render/flip calls; fixed 60 Hz sim tick inside
+00111d00	game_sim_step	one fixed simulation step: decrements session +0x24, bumps DAT_002e4660, polls pending frames via FUN_000d95f0, calls FUN_000dced0, then FUN_00151fd0(0)
+00111da0	frame_delta_seconds	QPC delta divided by the frequency constant; clamped to 0.05 (_DAT_002797ec), first call returns _DAT_0028e124 (1/30)
+0014e4d0	get_nth_active_slot	n-th non-null entry of the 3-entry table at DAT_002edca4+4; 0 for n==0 or when fewer exist (role inferred)
