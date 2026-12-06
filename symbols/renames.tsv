@@ -368,3 +368,5 @@ address	name	basis
 0022d210	datafile_register_enum_list_field	Wrapper passing type 0xd (index into a comma-separated name list)
 0022d280	datafile_register_callback_field	Wrapper passing type 0xc (setter callback)
 0022d260	datafile_register_int3_field	Wrapper passing type 0xe (three ints)
+0022c7e0	datafile_register_group_begin	Called in pairs around related property registrations in the *_register_fields functions (unverified: UI/section nesting)
+0022c800	datafile_register_group_end	Closing call paired with datafile_register_group_begin
