@@ -675,3 +675,6 @@ address	name	basis
 0022bce0	apt_command_register	called 34 times by componentmanager_000a72e0 with (command name string pointer, handler code address)
 000b0e90	character_part_load	builds the names "%s%04d.ord", ".orl" and "_morph.o" (or -head / -hair variants) for a character part type and loads them; prints "Resident file [%s] is [%d] bytes"
 000b0bf0	character_resident_models_load	references models/skel0000.ord/.orl and models/shdw0001.ord/.orl; loads the two resident skeleton and shadow models
+00190e30	eagl_object_ctor	stores the .ord blob, its size, the .orl tail and the ELF header; calls eagl_elf_load_sections and, unless param_5 is set, eagl_object_link
+0018f980	eagl_elf_load_sections	rebases section header offsets and picks .symtab/.strtab by name (strncmp of ".symtab" / ".strtab")
+00190620	eagl_object_link	walks the REL sections, resolves symbols (RUNTIME_ALLOC:: factory lookup, other objects, resolver callback) and applies the relocations
