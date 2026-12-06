@@ -383,3 +383,5 @@ address	name	basis
 0014ecd0	spline_set_from_text	Parses "N#x,y,z#x,y,z#..." into N 12-byte float triples (array at +4, count at +8); checked against all 38 datafile spline values
 00152870	spline_ctor	Sets vtable 0x0029b9b8, array and count to 0
 00155300	spline_dtor	Frees the point array; vtable slot 1 of the spline object
+000d2d60	camera_asset_list_set_from_text	Parses "N#cls,name,f,f#..." into N 0x14-byte entries {class hash, name hash, float, float, unused}; vtable slot 0 of the cCameraGroup "localscriptassets" field object
+000d7580	camera_asset_list_dtor	Frees the entry array; vtable slot 1 of the localscriptassets object

@@ -56,3 +56,4 @@ address	name	basis
 00299fe8	script_thread_vtbl	vtable stored by constructor; name inferred
 0029a02c	script_runner_vtbl	vtable stored by constructor; name inferred
 0029b9b8	spline_vtbl	spline object vtable: slot 0 set_from_text, slot 1 dtor
+0028abf4	camera_asset_list_vtbl	object stored at cCameraGroup+0xc (localscriptassets field)
