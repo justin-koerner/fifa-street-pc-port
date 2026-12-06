@@ -174,3 +174,99 @@ address	name	basis
 00141d80	cSpawnSubRandom_ctor	constructor: passes "cSpawnSubRandom" to named_object_ctor, stores vtable 00299e18
 0022d060	named_object_ctor	Base constructor: sets vtable 0x002b7c74 and stores the class name (FUN_0022c840); 231 callers, one per class
 00229010	hash_djb2	djb2 string hash: h = h*33 + c, seed 5381 (0x1505); optional length; 758 callers
+0013d690	cBlendCameras_get_name	returns the string "cBlendCameras"
+0013d6a0	cBlendCameras_get_id	returns the djb2 hash id stored by the constructor
+0013d9f0	cBlendViewports_get_name	returns the string "cBlendViewports"
+0013da00	cBlendViewports_get_id	returns the djb2 hash id stored by the constructor
+0013db60	cDebugPrint_get_name	returns the string "cDebugPrint"
+0013db70	cDebugPrint_get_id	returns the djb2 hash id stored by the constructor
+0013dfb0	cSimToEndOfPlay_get_name	returns the string "cSimToEndOfPlay"
+0013dfc0	cSimToEndOfPlay_get_id	returns the djb2 hash id stored by the constructor
+0013e060	cScriptStopSavingReplay_get_name	returns the string "cScriptStopSavingReplay"
+0013e070	cScriptStopSavingReplay_get_id	returns the djb2 hash id stored by the constructor
+0013e100	cGameplayCamera_get_name	returns the string "cGameplayCamera"
+0013e110	cGameplayCamera_get_id	returns the djb2 hash id stored by the constructor
+0013e3e0	cGosub_get_name	returns the string "cGosub"
+0013e3f0	cGosub_get_id	returns the djb2 hash id stored by the constructor
+0013e510	cGosubRandom_get_name	returns the string "cGosubRandom"
+0013e520	cGosubRandom_get_id	returns the djb2 hash id stored by the constructor
+0013e620	cGoto_get_name	returns the string "cGoto"
+0013e630	cGoto_get_id	returns the djb2 hash id stored by the constructor
+0013e6a0	cLoop_get_name	returns the string "cLoop"
+0013e6b0	cLoop_get_id	returns the djb2 hash id stored by the constructor
+0013e7a0	cPause_get_name	returns the string "cPause"
+0013e7b0	cPause_get_id	returns the djb2 hash id stored by the constructor
+0013e910	cPlayAnimation_get_name	returns the string "cPlayAnimation"
+0013e920	cPlayAnimation_get_id	returns the djb2 hash id stored by the constructor
+0013e990	cPlayerAttributes_get_name	returns the string "cPlayerAttributes"
+0013e9a0	cPlayerAttributes_get_id	returns the djb2 hash id stored by the constructor
+0013b2a0	cPostProcessFX_get_name	returns the string "cPostProcessFX"
+0013eae0	cPostProcessFX_get_id	returns the djb2 hash id stored by the constructor
+0013eee0	cScriptCatchGoal_get_name	returns the string "cScriptCatchGoal"
+0013eef0	cScriptCatchGoal_get_id	returns the djb2 hash id stored by the constructor
+0013efa0	cScriptReplay_get_name	returns the string "cScriptReplay"
+0013efb0	cScriptReplay_get_id	returns the djb2 hash id stored by the constructor
+0013f210	cScriptPlayGoalReplay_get_name	returns the string "cScriptPlayGoalReplay"
+0013f220	cScriptPlayGoalReplay_get_id	returns the djb2 hash id stored by the constructor
+0013f310	cScriptReplayPause_get_name	returns the string "cScriptReplayPause"
+0013f320	cScriptReplayPause_get_id	returns the djb2 hash id stored by the constructor
+0013f420	cScriptRunGoal_get_name	returns the string "cScriptRunGoal"
+0013f430	cScriptRunGoal_get_id	returns the djb2 hash id stored by the constructor
+0013f750	cSpawnProcess_get_name	returns the string "cSpawnProcess"
+0013f760	cSpawnProcess_get_id	returns the djb2 hash id stored by the constructor
+0013f7c0	cScriptThrowGoal_get_name	returns the string "cScriptThrowGoal"
+0013f7d0	cScriptThrowGoal_get_id	returns the djb2 hash id stored by the constructor
+0013f830	cSetCamera_get_name	returns the string "cSetCamera"
+0013f840	cSetCamera_get_id	returns the djb2 hash id stored by the constructor
+0013f9b0	cScriptPIP_get_name	returns the string "cScriptPIP"
+0013f9c0	cScriptPIP_get_id	returns the djb2 hash id stored by the constructor
+0013fa70	cScriptViewport_get_name	returns the string "cScriptViewport"
+0013fa80	cScriptViewport_get_id	returns the djb2 hash id stored by the constructor
+0013fbd0	cSetOverlay_get_name	returns the string "cSetOverlay"
+0013fbe0	cSetOverlay_get_id	returns the djb2 hash id stored by the constructor
+0013fc10	cStopScript_get_name	returns the string "cStopScript"
+0013fc20	cStopScript_get_id	returns the djb2 hash id stored by the constructor
+0013fce0	cTeleportActor_get_name	returns the string "cTeleportActor"
+0013fcf0	cTeleportActor_get_id	returns the djb2 hash id stored by the constructor
+0013ff00	cTransitionWipe_get_name	returns the string "cTransitionWipe"
+0013ff10	cTransitionWipe_get_id	returns the djb2 hash id stored by the constructor
+0013ff80	cWait_get_name	returns the string "cWait"
+0013ff90	cWait_get_id	returns the djb2 hash id stored by the constructor
+001403b0	cScriptParticleEffect_get_name	returns the string "cScriptParticleEffect"
+001403c0	cScriptParticleEffect_get_id	returns the djb2 hash id stored by the constructor
+00140420	cWaitForActiveActors_get_name	returns the string "cWaitForActiveActors"
+00140430	cWaitForActiveActors_get_id	returns the djb2 hash id stored by the constructor
+00140490	cWaitForTransition_get_name	returns the string "cWaitForTransition"
+001404a0	cWaitForTransition_get_id	returns the djb2 hash id stored by the constructor
+00140500	cWaitForScriptViewport_get_name	returns the string "cWaitForScriptViewport"
+00140510	cWaitForScriptViewport_get_id	returns the djb2 hash id stored by the constructor
+00140570	cPauseScriptViewport_get_name	returns the string "cPauseScriptViewport"
+00140580	cPauseScriptViewport_get_id	returns the djb2 hash id stored by the constructor
+00140690	cSetFountain_get_name	returns the string "cSetFountain"
+001406a0	cSetFountain_get_id	returns the djb2 hash id stored by the constructor
+00140700	cSetDuration_get_name	returns the string "cSetDuration"
+00140710	cSetDuration_get_id	returns the djb2 hash id stored by the constructor
+00140770	cSetDepthOfField_get_name	returns the string "cSetDepthOfField"
+00140780	cSetDepthOfField_get_id	returns the djb2 hash id stored by the constructor
+00141780	cScriptLoadAnimations_get_name	returns the string "cScriptLoadAnimations"
+00141790	cScriptLoadAnimations_get_id	returns the djb2 hash id stored by the constructor
+00141820	cScriptFireEvent_get_name	returns the string "cScriptFireEvent"
+00141830	cScriptFireEvent_get_id	returns the djb2 hash id stored by the constructor
+00141930	cScriptLaunchScript_get_name	returns the string "cScriptLaunchScript"
+00141940	cScriptLaunchScript_get_id	returns the djb2 hash id stored by the constructor
+00141a20	cPlayerText_get_name	returns the string "cPlayerText"
+00141a30	cPlayerText_get_id	returns the djb2 hash id stored by the constructor
+00141a60	cGameBreakerWaitForTimeout_get_name	returns the string "cGameBreakerWaitForTimeout"
+00141a70	cGameBreakerWaitForTimeout_get_id	returns the djb2 hash id stored by the constructor
+00141b50	cLoadCameraSpline_get_name	returns the string "cLoadCameraSpline"
+00141b60	cLoadCameraSpline_get_id	returns the djb2 hash id stored by the constructor
+00141c50	cRenderProperties_get_name	returns the string "cRenderProperties"
+00141c60	cRenderProperties_get_id	returns the djb2 hash id stored by the constructor
+00141e00	cSpawnSubRandom_get_name	returns the string "cSpawnSubRandom"
+00141e10	cSpawnSubRandom_get_id	returns the djb2 hash id stored by the constructor
+00018050	stub_noop	empty function; slots 5 and 8 of every script command class
+0013e080	stub_noop_13e080	empty function (slots 6/7)
+0013db80	stub_noop_13db80	empty function (slot 10 default)
+00157eb0	stub_return_false	returns 0 (slot 9)
+0013d030	stub_return_true	returns 1 (slot 11 default)
+001417a0	script_command_base_dtor	scalar deleting destructor shared by 39 script command classes
