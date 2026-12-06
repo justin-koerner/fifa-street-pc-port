@@ -370,3 +370,5 @@ address	name	basis
 0022d260	datafile_register_int3_field	Wrapper passing type 0xe (three ints)
 0022c7e0	datafile_register_group_begin	Called in pairs around related property registrations in the *_register_fields functions (unverified: UI/section nesting)
 0022c800	datafile_register_group_end	Closing call paired with datafile_register_group_begin
+0013b0a0	script_ref_register_fields	Shared vtable slot 1 of cGosub, cGoto, cSpawnProcess: registers hash field "Script" at +4 and the ScriptInfo group
+0013cd90	script_random_register_fields	Shared vtable slot 1 of cGosubRandom, cSpawnSubRandom: loop of 8 registering UseScriptN, ScriptNameN, ScriptN (24 props, matches the datafile schema)
