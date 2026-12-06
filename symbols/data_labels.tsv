@@ -149,3 +149,7 @@ address	name
 002b80d8	cState_vtbl
 002b7ff0	cSubContainer_vtbl
 002962b0	cMovingManager_vtbl
+00295538	c3DCrowdRender_vtbl
+00290928	cGenericInterfaces_vtbl
+002799e8	cPlayerPhysics_vtbl
+00291338	cDebugText_vtbl

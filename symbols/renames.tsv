@@ -554,3 +554,10 @@ address	name
 00152470	system_objects_run_slot13_ordered
 00088f30	object_tail_call_slot4
 00157e60	return_minus_one
+00120250	c3DCrowdRender_ctor
+00137950	cRender2D_ctor
+0010ffd0	cGenericInterfaces_ctor
+00037af0	pathfinderdebugger_ctor
+000c3840	MusicManager_ctor
+00056520	cPlayerPhysics_ctor
+00156960	cDebugMenuSystem_ctor
