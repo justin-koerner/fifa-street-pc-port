@@ -1,6 +1,6 @@
 """List the symbols of an EAGL model: <name>.ord + <name>.orl are one ELF32 relocatable
 (.ord = file start up to .data end, .orl = the rest: .rel.data, .shstrtab, .symtab, .strtab)
-and <name>_morph.o is a complete ELF.  Usage: eagl.py <name.ord> [<name.orl>]"""
+and <name>_morph.o is a complete ELF.  Usage: eagl.py <name.ord> [<name.orl>]   |   eagl.py obj <name.ord> <name.orl> > mesh.obj"""
 import struct, sys
 
 def load(ord_path, orl_path=None):
@@ -22,7 +22,31 @@ def symbols(d):
         if n:
             yield val, size, d[stt[4] + n:d.index(b'\0', stt[4] + n)].decode(), shndx
 
+def to_obj(d, out):
+    """Write all __VB groups as OBJ: stream 12 = xyz, 13 = uv, 16 = u16 triangle-strip indices (layout verified on star0001-head only)."""
+    syms = {n.split(':::')[1]: v for v, _, n, sh in symbols(d) if sh == 1 and n.startswith('__VB')}
+    base, vbase = 0x40, 0
+    for name in sorted(syms):
+        if not name.startswith('__GPvb_12_'):
+            continue
+        k, tail = name.split('_')[-1], name.split('_', 4)[4]
+        def stream(a):
+            size, stride, data = struct.unpack_from('<xxxxIIxxxxI', d, base + syms[f'__GPvb_{a}_{tail}'])
+            return size // stride, stride, base + data
+        n, _, p = stream(12); _, _, uvp = stream(13)
+        pos = [struct.unpack_from('<3f', d, p + 12 * i) for i in range(n)]
+        for i in range(n):
+            out.write('v %f %f %f' % pos[i] + chr(10))
+            out.write('vt %f %f' % struct.unpack_from('<2f', d, uvp + 8 * i) + chr(10))
+        for i in range(n - 2):  # vertices are in triangle-strip order (no index buffer)
+            t = (i, i + 1, i + 2) if i % 2 == 0 else (i + 1, i, i + 2)
+            if len({pos[x] for x in t}) == 3:
+                out.write('f ' + ' '.join(f'{vbase + x + 1}/{vbase + x + 1}' for x in t) + chr(10))
+        vbase += n
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'obj':
+        to_obj(load(*sys.argv[2:4]), sys.stdout); sys.exit()
     d = load(*sys.argv[1:3])
     for val, size, name, shndx in sorted(symbols(d), key=lambda s: (s[3], s[0])):
         print(f'{val:#08x} {size:6d} sec{shndx} {name}')
