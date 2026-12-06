@@ -49,7 +49,7 @@ def decode13(d, obj):
     frames, nch, shift = w16(obj + 4), d[0x40 + obj + 6], d[0x40 + obj + 7]
     ids = struct.unpack_from('<I', d, 0x40 + obj + 0xc)[0]
     bones = list(d[0x40 + ids:0x40 + ids + nch])
-    k = 1 / 32767
+    k = 1 / 32767.5  # constants 0x2b474c / 0x2b489c
     rec = [(w16(obj + 0x10 + 14 * c + 4) * k - 1, w16(obj + 0x10 + 14 * c + 6) * k - 1, w16(obj + 0x10 + 14 * c + 8) * k / 15,
             w16(obj + 0x10 + 14 * c + 10) * k / 15, w16(obj + 0x10 + 14 * c + 12)) for c in range(nch)]
     p = obj + 0x10 + 14 * nch
@@ -73,13 +73,13 @@ def decode12(d, obj):
     """Type 0x12 (ctor FUN_001b1220, evaluator FUN_001b2570, delta FUN_001b2bf0): full 4-component bone quaternions, 12 bits per component.
     Layout: +4 u16 frames, +6 u8 channels, +7 u8 extra constant channels (not decoded), +8 ptr key times or 0, +0xc ptr u8 bone ids, +0x10 u8 block shift,
     +0x12 per channel 8 u16 {base xyzw, scale xyzw}, then blocks of (2^shift+1)*nch*3 bytes (even-padded): abs 3 u16 per channel (x,y,z = v>>4, w = the three low nibbles; q = v/2047.5-1),
-    then 3 delta bytes per channel and frame (top 6 bits of each = x,y,z, low 2 bits of the three = w); delta = n6 * scale/63 + base with u16/32767 (base - 1).
-    Returns (bones, frames) with frames[f][c] = (x, y, z, w). Parameter scaling of base/scale is inferred (unit norm / smoothness), not read from the init code."""
+    then 3 delta bytes per channel and frame (top 6 bits of each = x,y,z, low 2 bits of the three = w); delta = n6 * scale/63 + base with u16/32767.5 (base - 1).
+    Returns (bones, frames) with frames[f][c] = (x, y, z, w). Scaling read from FUN_001b32d0."""
     w16 = lambda o: struct.unpack_from('<H', d, 0x40 + o)[0]
     frames, nch, shift = w16(obj + 4), d[0x40 + obj + 6], d[0x40 + obj + 0x10]
     ids = struct.unpack_from('<I', d, 0x40 + obj + 0xc)[0]
     bones = list(d[0x40 + ids:0x40 + ids + nch])
-    k = 1 / 32767
+    k = 1 / 32767.5  # constants 0x2b474c / 0x2b489c
     rec = []
     for c in range(nch):
         u = [w16(obj + 0x12 + 16 * c + 2 * i) for i in range(8)]
