@@ -7,7 +7,7 @@ ROW = row of xdbplayr (the same index the game keeps in the entity at +0x3e4; th
 Column -> asset id, from entity_fill_from_id_tables (0x0001b9e0) and the loaders FUN_000b0200/000b3090/000b2cf0/000b3180/0009f830:
   12 star (head + hair, star####.big, sheet star####.xsh face/hair)   16 tops   21 bott   26 shoe   25 hdlg (0 = none)   49 skin (skin####.xsh)
 --assets: folders searched recursively for the game's files by name (skel0000.ord, DEF_BANK.ord, star0007.big, tops0010.xsh, ...).
-ponytail: hands/legs are always hand0001/bott0001 with the skin sheet's hdlg texture (what the loaders' fall-through suggests, unverified);
+ponytail: bare torso/arms = tops0001 with the skin sheet "tops" (kit alpha holes show it); hands/legs are always hand0001/bott0001 with the skin sheet's hdlg texture (what the loaders' fall-through suggests, unverified);
 id 7000 (special/placeholder) parts are skipped; no cloth, no detail textures.
 """
 import argparse, os, sys, tempfile
@@ -83,6 +83,8 @@ def main():
         else:
             add(nm, os.path.join(folder, model + '.ord'), png(idx, nm + '.xsh', {'tops': 'tops', 'bott': 'bott', 'shoe': 'shoe'}[kind], a.work))
     hd = png(idx, 'hdlg%04d.xsh' % ids['hdlg'], 'hdlg', a.work) if ids['hdlg'] else skin
+    base = png(idx, 'skin%04d.xsh' % ids['skin'], 'tops', a.work)  # bare torso/arms: skin shows through the kit's alpha holes
+    add('tops0001', os.path.join(unpack(idx, 'tops0001.big', a.work), 'tops0001.ord'), base)
     for nm in ('hand0001', 'bott0001'):
         add(nm, os.path.join(unpack(idx, nm + '.big', a.work), nm + '.ord'), hd or skin)
     gltfplayer.build(idx['skel0000.ord'], idx[a.bank], [a.anim], parts, a.out)
