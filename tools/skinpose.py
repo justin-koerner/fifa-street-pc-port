@@ -73,9 +73,10 @@ def part_vertices(d, sm, quats=None):
     return res
 
 def sane(c, k):
-    """ponytail: stopgap, NOT the game's method. Some 0x14/0x15 translation channels (eyes 19/20, face 13-18, ball 59/65) carry garbage record parameters
-    (base ~1e22 or scale ~1e19, e.g. CHRINT02 juggleall_e ch 5); the engine writes them into the pose unmasked (FUN_001aced0, mask 0) and how it
-    neutralises them is not found yet. Until then such channels keep the rest translation. Upgrade: replace once the real mechanism is known."""
+    """ponytail: stopgap, NOT the game's method. In every 0x14 chunk with >= 3 channels (DEF_BANK: 34 of 34) channel index 2 has garbage record
+    parameters (base ~1e22 / scale ~1e19; it lands on bone 19/17/65 translation x). The game evaluator (FUN_001aced0, init FUN_001acd20) has no
+    special case and no mask on this path, so the game most likely poses those bones at ~1e19 too (eye/face mesh clipped away; unverified).
+    We keep the rest translation instead so viewers do not show a spike. Upgrade: drop this to reproduce the game, or find the real handling."""
     return all(abs(f[k]) < 1e4 for f in c['values'])
 
 def _key(times, t):
