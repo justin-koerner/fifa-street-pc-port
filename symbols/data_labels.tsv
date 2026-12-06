@@ -173,3 +173,4 @@ address	name
 0029c0c0	cDebugMenuSystem_vtbl
 0029c090	cDebugMenuSystem_sub_vtbl
 00279de0	pathfinderdebugger_vtbl
+0027aae0	game_world_sub_vtbl
