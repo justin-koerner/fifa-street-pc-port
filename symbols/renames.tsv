@@ -624,3 +624,5 @@ address	name
 00102b90	fe_layer_FC_ctor
 000a8100	font_index_from_name
 00109ab0	fe_text_set_string_id
+000ff4a0	fe_image_lookup_by_name
+000ff4e0	fe_image_rect_by_name
