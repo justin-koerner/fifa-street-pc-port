@@ -689,3 +689,9 @@ address	name	basis
 001a0890	d3d_set_indices
 001302c0	eagl_resolve_shader_constant	maps constant symbol names (gpModelViewMatrix, EAGLAnimationBuffer, ...) to engine globals
 001a5dd0	eagl_register_animation_bank_class	registers the AnimationBank factory class
+001ac1d0	anim_channel_decode_euler	channel type 1: 3 floats (degrees) -> quaternion via FUN_001abf00
+001ac230	anim_channel_blend_euler	channel type 1 with two inputs
+001abf00	anim_euler_to_quat	Euler angles (radians scaled by 0.5 constant) to quaternion
+001abb90	anim_chunk_fixup_signature	chunk type 0: replaces channel type ids 0/1/2 by decoder function pointers
+001ab550	anim_chunk_fixup_list	chunk type 0xf: fixes up each referenced chunk
+001a6980	anim_chunk_fixup_dispatch	switch on chunk type 0/0xf/0x16/0x17/0x19, slot 12 of the AnimationBank manager vtable

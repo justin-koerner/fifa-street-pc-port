@@ -35,3 +35,7 @@ address	name	basis
 00092f50	apt_cmd_starteam	command handler registered by componentmanager_000a72e0 for the Apt command "starteam"
 001a6db0	animation_bank_loader	callback registered for class AnimationBank (FUN_001a5dd0), not yet a function in Ghidra
 001a6de0	animation_bank_unloader	second callback registered for AnimationBank (unverified role)
+001abff0	anim_channel_decode_type0	channel type 0 decoder (set 1) installed by the signature chunk fixup FUN_001abb90
+001ac030	anim_channel_decode_type2	channel type 2 decoder (set 1)
+001ac060	anim_channel_blend_type0	channel type 0 decoder (set 2, two inputs)
+001ac100	anim_channel_blend_type2	channel type 2 decoder (set 2)
