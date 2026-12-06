@@ -626,3 +626,5 @@ address	name	basis
 00109ab0	fe_text_set_string_id	TX object method: -1 clears the text buffer (+0x78), otherwise stores the id at +0x7c and resolves text via FUN_000de330; called by fe_layer_TX_ctor with the string-id field
 000ff4a0	fe_image_lookup_by_name	hashes the name (djb2), scans the 4 slots at 0x002e4200 (+0x1c hash), returns the slot value at +8, else falls back to FUN_000a7f90
 000ff4e0	fe_image_rect_by_name	same slot scan as fe_image_lookup_by_name; returns the four floats at slot +0xc..+0x18, else FUN_000a8020; used by fe_layer_SH_ctor
+00195570	xsh_texture_setup_from_entry	walks the entry chain for the 0x2a palette attachment, builds a D3DPalette (XGSetPaletteHeader/D3DResource_Register), stores width/height (+4/+6 of the entry); string "D3DPalette"
+00194750	xsh_entry_d3d_format	maps entry code byte (0x60..0x7e) to a D3D format; word at entry+12 bit 0x2000 selects the swizzled or the linear (LIN_) set
