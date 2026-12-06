@@ -1,6 +1,6 @@
 """Dump the structure of an Apt movie (.apt): apt.py FILE.apt
 Verified on f_BOOT_i_0400.apt only (layout inferred from the hex dump, compatible with the public OpenSAGE description of Apt):
- header: "Apt Data:" 36 1a 00, u32 @0x0c = offset of the movie (character 0); the character pointer table starts at 0x0c
+ header: "Apt Data:" 36 1a 00, the movie record (type 9 + signature) is found by search; its character pointer table is at movie+0x18
  character: u32 type (1 shape, 5 sprite, 9 movie), u32 signature 0x09876543, then type fields
   movie : frames count, frames ptr, pad, characters count, characters ptr, screen w/h (float as u32), ...
   sprite: frame count, frames ptr, ...      shape: bounds (4 floats), geometry id
@@ -38,12 +38,12 @@ def frames(o, n, indent):
             elif t == 5: print('background', hex(w(it + 4)))
             else: print()
 
-movie = w(0x0c)
-chars = w(movie + 0x28 + 0x10)  # characters ptr
+movie = d.index(struct.pack('<II', 9, 0x09876543))  # ponytail: the header does not point at the movie in every file; the 9/signature pair is unique enough
+chars = w(movie + 0x18)  # characters ptr
 n = w(movie + 0x14)
 print('movie @', hex(movie), 'characters', n, 'size', w(movie + 0x1c), w(movie + 0x20))
 for i in range(n):
-    c = w(chars + 4 * i) if False else w(0x0c + 4 * i)
+    c = w(chars + 4 * i)
     t = w(c)
     print(f'char {i} @{c:#x} type {t}')
     if t in (5, 9): frames(w(c + 12), w(c + 8), '  ')
