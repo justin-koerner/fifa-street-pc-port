@@ -665,3 +665,6 @@ address	name
 000e7010	database_load_xdbkc
 000ebf00	database_ctor
 00156cf0	buffer_load_file
+000a7990	fe_handle_ui_command
+000a6870	fe_nav_to_current_id
+000a6900	fe_nav_first_screen
