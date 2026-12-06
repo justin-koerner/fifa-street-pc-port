@@ -76,3 +76,17 @@ address	name
 00117120	debug_menu_register_gameplay_options
 0011ca80	debug_menu_build_root
 001e36b0	apt_as_register_builtin_names
+001668bd	mem_fill
+00166970	mem_copy
+00166eed	critical_section_init
+00166f09	critical_section_enter
+00166f18	critical_section_leave
+001675b8	event_create
+001675d6	event_set
+001675f7	event_wait
+00166c83	sleep_alertable
+00167e26	fatal_error_printf
+00162415	heap_create
+00161d1d	heap_free
+00164a6f	io_job_wait
+00164e41	io_job_alloc
