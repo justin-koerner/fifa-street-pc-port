@@ -72,27 +72,37 @@ def part_vertices(d, sm, quats=None):
         res[(model, int(g))] = pts
     return res
 
-def anim_pose(bank, names, frame):
-    """({bone: quat}, {bone: (x,y,z)}) of one key frame from the chunks of the named animations (e.g. ['x_e', 'x_r']).
-    0x12/0x13 give rotations; 0x14/0x15 give float channels addressed by slot = bone*12 + field (fields 8..10 = translation xyz, as in the engine's
-    12-float pose record). Missing translation components keep the bind value. Slots of other fields are ignored."""
+def _key(times, t):
+    """(i, j, u): key indices around time t and the blend factor (clamped to the first/last key)."""
+    if t <= times[0]: return 0, 0, 0.0
+    for i in range(len(times) - 1):
+        if t < times[i + 1]: return i, i + 1, (t - times[i]) / (times[i + 1] - times[i])
+    return len(times) - 1, len(times) - 1, 0.0
+
+def _nlerp(a, b, u):  # ponytail: normalised lerp instead of slerp (keys are close), upgrade if joints visibly speed up
+    if sum(x * y for x, y in zip(a, b)) < 0: b = tuple(-x for x in b)
+    q = [x + (y - x) * u for x, y in zip(a, b)]
+    n = sum(x * x for x in q) ** .5
+    return tuple(x / n for x in q)
+
+def anim_pose(bank, names, time):
+    """({bone: quat}, {bone: (x,y,z)}) at `time` (in the animation's key time units, linearly blended between keys) from the chunks of the named
+    animations (e.g. ['x_e', 'x_r']).  0x12/0x13 give rotations; 0x14/0x15 give float channels addressed by slot = bone*12 + field
+    (fields 8..10 = translation xyz, as in the engine's 12-float pose record). Missing translation components keep the bind value."""
     import animexport
     a = animexport.export(eagl.load(bank, bank[:-4] + '.orl'))
     q, t = {}, {}
     for name in names:
         for c in a[name]['chunks']:
+            i, j, u = _key(c['times'], time)
             if c['type'] in (0x12, 0x13):
-                f = c['quat'][min(frame, len(c['quat']) - 1)]
-                for b, v in zip(c['bones'], f): q[b] = tuple(v)
+                for k, b in enumerate(c['bones']): q[b] = _nlerp(c['quat'][i][k], c['quat'][j][k], u)
             elif c['type'] in (0x14, 0x15):
-                vals = c['values'][min(frame, len(c['values']) - 1)]
-                for slot, v in zip(c['slots'], vals):
+                for k, slot in enumerate(c['slots']):
                     b, fld = divmod(slot, 12)
-                    if 8 <= fld <= 10: t.setdefault(b, {})[fld - 8] = v
+                    if 8 <= fld <= 10: t.setdefault(b, {})[fld - 8] = c['values'][i][k] * (1 - u) + c['values'][j][k] * u
     return q, t
 
-def anim_quats(bank, name, frame):
-    return anim_pose(bank, [name], frame)[0]
 
 def with_bind_pos(bones, t):
     return {b: tuple(c.get(i, bones[b]['pos'][i]) for i in range(3)) for b, c in t.items()}
@@ -114,5 +124,5 @@ if __name__ == '__main__':
     print('bind self-test: max |skin - I| = %.4f' % max(abs(sm0[i][j] - (1.0 if j % 5 == 0 else 0.0)) for i in range(len(bones)) for j in range(16)))
     if len(sys.argv) > 3:
         d = eagl.load(sys.argv[2], sys.argv[2][:-4] + '.orl')
-        q, t = anim_pose(sys.argv[4], sys.argv[5].split(','), int(sys.argv[6])) if len(sys.argv) > 6 else (None, None)
+        q, t = anim_pose(sys.argv[4], sys.argv[5].split(','), float(sys.argv[6])) if len(sys.argv) > 6 else (None, None)
         write_obj(d, part_vertices(d, skin_matrices(bones, q, with_bind_pos(bones, t) if t else None)), sys.argv[3])
