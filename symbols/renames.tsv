@@ -372,3 +372,4 @@ address	name	basis
 0022c800	datafile_register_group_end	Closing call paired with datafile_register_group_begin
 0013b0a0	script_ref_register_fields	Shared vtable slot 1 of cGosub, cGoto, cSpawnProcess: registers hash field "Script" at +4 and the ScriptInfo group
 0013cd90	script_random_register_fields	Shared vtable slot 1 of cGosubRandom, cSpawnSubRandom: loop of 8 registering UseScriptN, ScriptNameN, ScriptN (24 props, matches the datafile schema)
+0013ab00	cBlendViewports_register_fields	vtable slot 1 of cBlendViewports: registers Viewport1Name/Viewport2Name (hash, cViewport), UseSplineBlend and splinedata
