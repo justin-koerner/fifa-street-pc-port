@@ -174,3 +174,14 @@ address	name	basis
 0029c090	cDebugMenuSystem_sub_vtbl	vtable stored by cDebugMenuSystem_ctor at +0x4c
 00279de0	pathfinderdebugger_vtbl	vtable of the static instance built by pathfinderdebugger_get_instance
 0027aae0	game_world_sub_vtbl	second vtable stored by game_world_ctor at +0x4c
+0028f680	fe_layer_hud_vtbl	vtable stored by the matching fe_layer constructor
+0028f818	fe_layer_chyron_vtbl	vtable stored by the matching fe_layer constructor
+0028f80c	fe_layer_chyron_sub_vtbl	vtable stored by the matching fe_layer constructor
+0028f9c0	fe_layer_replay_vtbl	vtable stored by the matching fe_layer constructor
+0028f9b0	fe_layer_replay_sub_vtbl	vtable stored by the matching fe_layer constructor
+0028fb90	fe_layer_scripts_vtbl	vtable stored by the matching fe_layer constructor
+0028fb80	fe_layer_scripts_sub_vtbl	vtable stored by the matching fe_layer constructor
+0028f520	fe_layer_boot_vtbl	vtable stored by the matching fe_layer constructor
+0028f3d8	fe_layer_overlay_vtbl	vtable stored by the matching fe_layer constructor
+0028d930	fe_layer_base_vtbl	vtable stored by the matching fe_layer constructor
+0028e3c0	fe_layer_mid_vtbl	vtable stored by the matching fe_layer constructor

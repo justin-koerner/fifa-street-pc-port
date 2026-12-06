@@ -595,3 +595,12 @@ address	name	basis
 0012d9e0	cBeastIrradBlock_ctor	in-place constructor: passes the class-name pointer to named_object_ctor
 0012da50	cBeastIrradBlock_create	allocating wrapper (0x80 bytes) of cBeastIrradBlock_ctor
 00080300	cTrapBall_ctor	allocating constructor (0x30 bytes): passes "cTrapBall" to named_object_ctor, stores base_vtbl_0027c87c then cTrapBall_vtbl
+001079e0	fe_layer_create_by_name	Factory: compares the requested name with "HUD", "CHYRON", "REPLAY", "SCRIPTS", "BOOT", "OVERLAY" and allocates (0x264/0x1ac/0x214/0x1f8/0x16c/0x16c bytes) and constructs the matching layer
+000f9cc0	fe_layer_base_ctor	Base constructor of the layers: stores geometry parameters and copies the layer name (16 bytes) to +0x10
+000f7840	fe_manager_find_layer_by_name	Searches the layer array (at +0x38, count at +0x1c8) for a layer whose name at +0x10 matches; used with "CHYRON" on the cFEManager singleton
+00105d00	fe_layer_hud_ctor	constructor of the layer created for the name "HUD" (vtable 0x0028f680)
+00106790	fe_layer_chyron_ctor	constructor of the layer created for the name "CHYRON"; loads the ART/CHYRON* images
+00106d10	fe_layer_replay_ctor	constructor of the layer created for the name "REPLAY"
+00107280	fe_layer_scripts_ctor	constructor of the layer created for the name "SCRIPTS"
+00105cc0	fe_layer_boot_ctor	constructor of the layer created for the name "BOOT"
+00105c80	fe_layer_overlay_ctor	constructor of the layer created for the name "OVERLAY"
