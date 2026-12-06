@@ -69,7 +69,7 @@ def main():
     parts = []
 
     def add(name, ordfile, tex):
-        if not ordfile: return print('skip', name)
+        if not ordfile or not os.path.exists(ordfile): return print('skip', name)  # e.g. bald heads have no -hair.ord
         parts.append(ordfile + ('+' + tex if tex else ''))
 
     for kind, base in (('star', 'star'), ('tops', 'tops'), ('bott', 'bott'), ('shoe', 'shoe')):
