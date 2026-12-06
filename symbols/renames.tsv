@@ -550,3 +550,5 @@ address	name	basis
 00232910	cSubContainer_get_name	returns the string "cSubContainer"
 00151e20	system_object_set_layer	Stores the layer index (0..0x1a) at +0x48 and links the object into the per-layer list (27 entries per group, tables at 0x002edaf0/0x002edcd0); layer 0x18 is the default when a group is given
 00151cf0	system_group_register	Registers a group object in the 4-entry table at 0x002edca4 and stores it at +0x44 of the member (unverified: name of the concept)
+001524e0	system_objects_run_slot8_all	Called from main_loop each frame: calls vtable slot 8 (+0x20) of every object in all 27 layers of all 4 groups, then system_objects_run_slot13_ordered
+00152470	system_objects_run_slot13_ordered	Calls vtable slot 13 (+0x34) of every object, layer by layer in the order of table 0x002c67c0 (21 entries), for all groups
