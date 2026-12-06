@@ -668,3 +668,7 @@ address	name
 000a7990	fe_handle_ui_command
 000a6870	fe_nav_to_current_id
 000a6900	fe_nav_first_screen
+000a63a0	apt_host_callbacks_init
+00089ba0	apt_fscommand_handler
+0008b210	apt_movie_open_files
+001e2ec0	apt_getURL_action
