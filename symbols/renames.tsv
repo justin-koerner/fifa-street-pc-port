@@ -678,3 +678,5 @@ address	name	basis
 00190e30	eagl_object_ctor	stores the .ord blob, its size, the .orl tail and the ELF header; calls eagl_elf_load_sections and, unless param_5 is set, eagl_object_link
 0018f980	eagl_elf_load_sections	rebases section header offsets and picks .symtab/.strtab by name (strncmp of ".symtab" / ".strtab")
 00190620	eagl_object_link	walks the REL sections, resolves symbols (RUNTIME_ALLOC:: factory lookup, other objects, resolver callback) and applies the relocations
+001a08f0	d3d_draw_vertices	only caller of D3DDevice_DrawVertices (device DAT_002f4a50); params (primitive type, count)
+001a0930	d3d_draw_indexed_vertices	only caller of D3DDevice_DrawIndexedVertices; index pointer = dynamic index buffer DAT_002f4ae0 + start*2
