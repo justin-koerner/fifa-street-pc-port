@@ -622,3 +622,5 @@ address	name	basis
 00109720	fe_layer_SS_ctor	layout element constructor for tag SS; first call is the constructor of tag SL; allocated in text_record_parse_by_type
 00108890	fe_layer_TS_ctor	layout element constructor for tag TS (type 13); allocated and called in text_record_parse_by_type; calls fe_layer_base_ctor
 00102b90	fe_layer_FC_ctor	layout element constructor for tag FC; calls fe_layer_base_ctor with type 3; allocated in text_record_parse_by_type
+000a8100	font_index_from_name	strips the last _suffix from the name (eu12b_en.sfn style), hashes it with djb2 and returns its index in a 0x11-entry hash table; used for the TX font field
+00109ab0	fe_text_set_string_id	TX object method: -1 clears the text buffer (+0x78), otherwise stores the id at +0x7c and resolves text via FUN_000de330; called by fe_layer_TX_ctor with the string-id field
