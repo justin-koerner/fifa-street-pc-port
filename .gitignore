@@ -1,0 +1,13 @@
+# Never commit game data or analysis databases
+originals/
+*.iso
+*.xbe
+*.elf
+*.dol
+*.xiso
+*.gpr
+*.rep
+workspace/
+build/
+out/
+__pycache__/
