@@ -695,3 +695,4 @@ address	name
 001abb90	anim_chunk_fixup_signature
 001ab550	anim_chunk_fixup_list
 001a6980	anim_chunk_fixup_dispatch
+000e7a70	db_players_row_view_ctor
