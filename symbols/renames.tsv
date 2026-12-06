@@ -548,3 +548,5 @@ address	name
 00233630	cAnimation_get_name
 00233d90	cState_get_name
 00232910	cSubContainer_get_name
+00151e20	system_object_set_layer
+00151cf0	system_group_register
