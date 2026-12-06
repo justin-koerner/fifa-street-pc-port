@@ -108,3 +108,4 @@ address	name	basis
 000e1a30	db_record_get_field	Switch on field index returning a packed field of a record 
 0001c990	object_init_from_db_record	Reads ~110 fields via db_record_get_field into an object: copies a wide-char name 
 0010bd30	text_record_parse_by_type	Splits a comma-separated text record 
+00033f50	entity_fill_from_roster_record	virtual method, caller of object_init_from_db_record (unverified semantics)
