@@ -302,3 +302,7 @@ address	name	basis
 00143b90	cPlayerText_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
 00141b70	cLoadCameraSpline_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
 00141c70	cRenderProperties_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00146a90	script_thread_ctor	Constructs a script thread (vtable 0x00299fe8): 15 slots of 0xac bytes via script_slot_ctor, fields +0xa18 (goto label), +0xa1c (gosub label), +0xa78 and +0xa80 (object pointers); name inferred
+00146bb0	script_thread_update	Per-frame update of a script thread: steps the 15 frames with dt 1/60 (0x3c888889), applies pending goto/gosub (+0xa18/+0xa1c)
+00146af0	script_runner_ctor	Constructs a runner (vtable 0x0029a02c) holding 3 script threads and 3 sub-objects; called from FUN_001278f0
+00145ad0	script_slot_ctor	Constructs one 0xac-byte slot of a script thread (15 per thread; index at +4 plus 8 entries of 0x14 bytes at +8); name inferred

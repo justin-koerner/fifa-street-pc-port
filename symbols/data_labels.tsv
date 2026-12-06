@@ -53,3 +53,5 @@ address	name	basis
 00299d90	cLoadCameraSpline_vtbl	vtable stored by cLoadCameraSpline_ctor
 00299dd4	cRenderProperties_vtbl	vtable stored by cRenderProperties_ctor
 00299e18	cSpawnSubRandom_vtbl	vtable stored by cSpawnSubRandom_ctor
+00299fe8	script_thread_vtbl	vtable stored by constructor; name inferred
+0029a02c	script_runner_vtbl	vtable stored by constructor; name inferred
