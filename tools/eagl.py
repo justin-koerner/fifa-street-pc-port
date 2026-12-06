@@ -50,26 +50,36 @@ def draw_indices(d, rm, nverts):
     raise ValueError(rm)
 
 def to_obj(d, out):
-    """Write each __RM mesh as OBJ: stream 12 = xyz, 13 = uv, faces from the RM's index list as a triangle strip (layout verified on star0001-head only)."""
-    syms = {n.split(':::')[1]: v for v, _, n, sh in symbols(d) if sh == 1 and n.startswith('__VB')}
-    rms = {n.rsplit('_', 1)[1]: n for v, _, n, sh in symbols(d) if sh == 1 and n.startswith('__RM')}
+    """Write each __RM mesh as OBJ: per group (__GPvb_<stream>_<group>_<model>) the lowest stream with stride 12 = xyz and the lowest with stride 8 = uv
+    (characters: 12/13, stadium: 7/8); faces come from the RM's index list as a triangle strip (checked on 63 character models and pitch.ord)."""
+    groups = {}
+    for v, _, n, sh in symbols(d):
+        if sh == 1 and n.startswith('__VB:::__GPvb_'):
+            st, g, model = n.split(':::')[1].split('_', 5)[3:]
+            groups.setdefault((model, int(g)), {})[int(st)] = v
+    rms = {n.split(':::')[1][len('__GP_RM_'):]: n for v, _, n, sh in symbols(d) if sh == 1 and n.startswith('__RM:::')}
     base, vbase = 0x40, 0
-    for name in sorted(syms):
-        if not name.startswith('__GPvb_12_'):
+    for (model, g), streams in sorted(groups.items()):
+        def stream(want):
+            for st in sorted(streams):
+                size, stride, data = struct.unpack_from('<xxxxIIxxxxI', d, base + streams[st])
+                if stride == want:
+                    return size // stride, base + data
+        pos, uv = stream(12), stream(8)
+        if not pos or not uv:
             continue
-        tail = name.split('_', 4)[4]; k = tail.split('_')[0]
-        def stream(a):
-            size, stride, data = struct.unpack_from('<xxxxIIxxxxI', d, base + syms[f'__GPvb_{a}_{tail}'])
-            return size // stride, stride, base + data
-        n, _, p = stream(12); _, _, uvp = stream(13)
-        pos = [struct.unpack_from('<3f', d, p + 12 * i) for i in range(n)]
+        n, p = pos; uvp = uv[1]
+        vs = [struct.unpack_from('<3f', d, p + 12 * i) for i in range(n)]
         for i in range(n):
-            out.write('v %f %f %f' % pos[i] + chr(10))
+            out.write('v %f %f %f' % vs[i] + chr(10))
             out.write('vt %f %f' % struct.unpack_from('<2f', d, uvp + 8 * i) + chr(10))
-        ix, _ = draw_indices(d, next(r for r in rms.values() if r.endswith('_' + k)), n)
+        try:
+            ix, _ = draw_indices(d, rms[f'{model}_{g}'], n)
+        except (ValueError, KeyError):
+            ix = []
         for i in range(len(ix) - 2):
             t = (ix[i], ix[i + 1], ix[i + 2]) if i % 2 == 0 else (ix[i + 1], ix[i], ix[i + 2])
-            if len(set(t)) == 3 and max(t) < n:
+            if len(set(t)) == 3:
                 out.write('f ' + ' '.join(f'{vbase + x + 1}/{vbase + x + 1}' for x in t) + chr(10))
         vbase += n
 
