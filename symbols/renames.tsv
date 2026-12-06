@@ -595,3 +595,12 @@ address	name
 0012d9e0	cBeastIrradBlock_ctor
 0012da50	cBeastIrradBlock_create
 00080300	cTrapBall_ctor
+001079e0	fe_layer_create_by_name
+000f9cc0	fe_layer_base_ctor
+000f7840	fe_manager_find_layer_by_name
+00105d00	fe_layer_hud_ctor
+00106790	fe_layer_chyron_ctor
+00106d10	fe_layer_replay_ctor
+00107280	fe_layer_scripts_ctor
+00105cc0	fe_layer_boot_ctor
+00105c80	fe_layer_overlay_ctor
