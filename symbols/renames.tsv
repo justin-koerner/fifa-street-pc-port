@@ -561,3 +561,4 @@ address	name	basis
 000c3840	MusicManager_ctor	constructor: passes "MusicManager" to system_object_ctor_default
 00056520	cPlayerPhysics_ctor	constructor: passes "cPlayerPhysics" to system_object_ctor
 00156960	cDebugMenuSystem_ctor	constructor: passes "cDebugMenuSystem" to system_object_ctor
+001564c0	letterboxtest_get_instance	Function-local static: builds a system object named "letterboxtest" on layer 0x1a on first use and returns it
