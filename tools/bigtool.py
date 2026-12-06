@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List and extract entries of an EA BIG archive (BIGF/BIG4), decoding RefPack entries.
+"""List and extract entries of an EA BIG archive (BIGF/BIG4 and 0xC0FB), decoding RefPack entries.
 
 Usage:
   bigtool.py list ARCHIVE
@@ -14,6 +14,13 @@ import sys
 
 
 def entries(data):
+    if data[0:2] == bytes((0xC0, 0xFB)):  # u16 header size, u16 count, then per entry u24 offset, u24 size, name, NUL
+        count, pos, out = struct.unpack(">H", data[4:6])[0], 6, []
+        for _ in range(count):
+            end = data.index(b"\0", pos + 6)
+            out.append((data[pos + 6:end].decode("latin-1"), int.from_bytes(data[pos:pos + 3], "big"), int.from_bytes(data[pos + 3:pos + 6], "big")))
+            pos = end + 1
+        return out
     if data[:3] != b"BIG":
         raise SystemExit("not a BIG archive")
     count, header_size = struct.unpack(">II", data[8:16])
