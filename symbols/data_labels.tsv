@@ -128,3 +128,23 @@ address	name	basis
 0027ccec	cTimeWarp_vtbl	vtable whose slot 2 returns the global name pointer for "cTimeWarp"
 0027cf20	cTwoManMoveWarp_vtbl	vtable whose slot 2 returns the global name pointer for "cTwoManMoveWarp"
 002960b4	cViewport_vtbl	vtable whose slot 2 returns the global name pointer for "cViewport"
+00280a58	cAptBasicObject_vtbl	vtable stored by cAptBasicObject_ctor
+00288750	cAudioManager_vtbl	vtable stored by cAudioManager_ctor
+002966d0	cBillboardRenderer_vtbl	vtable stored by cBillboardRenderer_ctor
+00296138	cBlurTrail_vtbl	vtable stored by cBlurTrail_ctor
+0027a740	cCheatCodeManager_vtbl	vtable stored by cCheatCodeManager_ctor
+00296788	cDecalMamager_vtbl	vtable stored by cDecalMamager_ctor
+0028d9b8	cFEManager_vtbl	vtable stored by cFEManager_ctor
+00294c68	cMCBasicObject_vtbl	vtable stored by cMCBasicObject_ctor
+00296440	cParticleManager_vtbl	vtable stored by cParticleManager_ctor
+00290878	cRadarInterface_vtbl	vtable stored by cRadarInterface_ctor
+00295ff8	cScreenWiper_vtbl	vtable stored by cScreenWiper_ctor
+00296058	cScreenWiperHelper_vtbl	vtable stored by cScreenWiperHelper_ctor
+00298ef0	cScriptKeyPressManager_vtbl	vtable stored by cScriptKeyPressManager_ctor
+002908c0	cSelectedPlayerInterface_vtbl	vtable stored by cSelectedPlayerInterface_ctor
+00295fb0	cSpriteRenderer_vtbl	vtable stored by cSpriteRenderer_ctor
+00296188	cStencilCache_vtbl	vtable stored by cStencilCache_ctor
+002b7e6c	cAnimInfo_vtbl	vtable whose slot 2 returns "cAnimInfo"
+002b8068	cAnimation_vtbl	vtable whose slot 2 returns "cAnimation"
+002b80d8	cState_vtbl	vtable whose slot 2 returns "cState"
+002b7ff0	cSubContainer_vtbl	vtable whose slot 2 returns "cSubContainer"

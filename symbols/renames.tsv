@@ -525,3 +525,26 @@ address	name	basis
 00072a60	cTwoManMoveWarp_ctor	stores vtable 0027cf20 and is not its destructor (single such function)
 001275f0	cViewport_get_name	returns the class name through a global string pointer ("cViewport")
 00127590	cViewport_ctor	stores vtable 002960b4 and is not its destructor (single such function)
+00088ef0	cAptBasicObject_ctor	constructor: passes "cAptBasicObject" to the system object base constructor 001561a0
+000ba5c0	cAudioManager_ctor	constructor: passes "cAudioManager" to the system object base constructor 001561a0
+00132f20	cBillboardRenderer_ctor	constructor: passes "cBillboardRenderer" to the system object base constructor 001561a0
+00133830	cBlurTrail_ctor	constructor: passes "cBlurTrail" to the system object base constructor 001561a0
+00043b60	cCheatCodeManager_ctor	constructor: passes "cCheatCodeManager" to the system object base constructor 001561a0
+001352e0	cDecalMamager_ctor	constructor: passes "cDecalMamager" to the system object base constructor 001561a0
+000f73b0	cFEManager_ctor	constructor: passes "cFEManager" to the system object base constructor 001561a0
+0011e1b0	cMCBasicObject_ctor	constructor: passes "cMCBasicObject" to the system object base constructor 001561a0
+0012bb10	cMovingManager_ctor	constructor: passes "cMovingManager" to the system object base constructor 001561a0
+00137880	cParticleManager_ctor	constructor: passes "cParticleManager" to the system object base constructor 001561a0
+0010eb10	cRadarInterface_ctor	constructor: passes "cRadarInterface" to the system object base constructor 001561f0
+00126e40	cScreenWiper_ctor	constructor: passes "cScreenWiper" to the system object base constructor 001561a0
+00127080	cScreenWiperHelper_ctor	constructor: passes "cScreenWiperHelper" to the system object base constructor 001561a0
+0013d060	cScriptKeyPressManager_ctor	constructor: passes "cScriptKeyPressManager" to the system object base constructor 001561f0
+0010e980	cSelectedPlayerInterface_ctor	constructor: passes "cSelectedPlayerInterface" to the system object base constructor 001561f0
+001322e0	cSpriteRenderer_ctor	constructor: passes "cSpriteRenderer" to the system object base constructor 001561a0
+001345d0	cStencilCache_ctor	constructor: passes "cStencilCache" to the system object base constructor 001561a0
+001561a0	system_object_ctor	base constructor taking the class-name string as first argument (cManagers/renderers); sets its own vtable then the derived one is stored by the caller
+001561f0	system_object_ctor_default	Same as system_object_ctor with a default type 0x1a
+002328a0	cAnimInfo_get_name	returns the string "cAnimInfo"
+00233630	cAnimation_get_name	returns the string "cAnimation"
+00233d90	cState_get_name	returns the string "cState"
+00232910	cSubContainer_get_name	returns the string "cSubContainer"
