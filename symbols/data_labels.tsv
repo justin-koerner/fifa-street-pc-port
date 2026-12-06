@@ -211,7 +211,6 @@ address	name
 00001db4	D3D8::D3DDevice__m_SwapCallback_OFFSET
 00001db8	D3D8::D3DDevice__m_VBlankCallback_OFFSET
 00001dbc	D3D8::D3DDevice__m_VerticalBlankEvent_OFFSET
-000250b6	D3D8::D3DDevice_SetTextureStageStateNotInline
 0015ba3a	XAPILIB::mainXapiStartup
 0015cf69	XAPILIB::XapiThreadStartup
 001a0700	D3D8::D3DDevice_SetVertexShaderConstant
