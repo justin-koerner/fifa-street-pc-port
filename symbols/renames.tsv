@@ -313,3 +313,5 @@ address	name
 0022d5b0	datafile_parse_text
 002292b0	tokenizer_split_next
 00229480	parse_hex_token
+0022c9c0	datafile_set_field_from_text
+0022c470	datafile_class_index_from_hash
