@@ -211,7 +211,6 @@ address	name	basis
 00001db4	D3D8::D3DDevice__m_SwapCallback_OFFSET	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
 00001db8	D3D8::D3DDevice__m_VBlankCallback_OFFSET	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
 00001dbc	D3D8::D3DDevice__m_VerticalBlankEvent_OFFSET	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
-000250b6	D3D8::D3DDevice_SetTextureStageStateNotInline	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
 0015ba3a	XAPILIB::mainXapiStartup	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
 0015cf69	XAPILIB::XapiThreadStartup	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
 001a0700	D3D8::D3DDevice_SetVertexShaderConstant	XbSymbolDatabase signature match (D3D8/XAPILIB/DSOUND 5849)
