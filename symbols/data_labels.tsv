@@ -148,3 +148,4 @@ address	name
 002b8068	cAnimation_vtbl
 002b80d8	cState_vtbl
 002b7ff0	cSubContainer_vtbl
+002962b0	cMovingManager_vtbl
