@@ -18,8 +18,8 @@ public class CreateFunctionsFromTsv extends GhidraScript {
     try (BufferedReader r = new BufferedReader(new FileReader(f))) {
       String line = r.readLine();
       while ((line = r.readLine()) != null) {
-        String[] c = line.split("\t");
-        if (c.length < 2) continue;
+        String[] c = line.trim().split("\\s*\t\\s*"); // tolerate stray CR / spaces around the tabs
+        if (c.length < 2 || c[0].isEmpty()) continue;
         Address a = toAddr(Long.parseLong(c[0].trim(), 16));
         Function fn = getFunctionAt(a);
         if (fn == null) {
