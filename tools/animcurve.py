@@ -69,6 +69,42 @@ def decode13(d, obj):
         p += blk
     return bones, [r[4] for r in rec], out
 
+def decode12(d, obj):
+    """Type 0x12 (ctor FUN_001b1220, evaluator FUN_001b2570, delta FUN_001b2bf0): full 4-component bone quaternions, 12 bits per component.
+    Layout: +4 u16 frames, +6 u8 channels, +7 u8 extra constant channels (not decoded), +8 ptr key times or 0, +0xc ptr u8 bone ids, +0x10 u8 block shift,
+    +0x12 per channel 8 u16 {base xyzw, scale xyzw}, then blocks of (2^shift+1)*nch*3 bytes (even-padded): abs 3 u16 per channel (x,y,z = v>>4, w = the three low nibbles; q = v/2047.5-1),
+    then 3 delta bytes per channel and frame (top 6 bits of each = x,y,z, low 2 bits of the three = w); delta = n6 * scale/63 + base with u16/32767 (base - 1).
+    Returns (bones, frames) with frames[f][c] = (x, y, z, w). Parameter scaling of base/scale is inferred (unit norm / smoothness), not read from the init code."""
+    w16 = lambda o: struct.unpack_from('<H', d, 0x40 + o)[0]
+    frames, nch, shift = w16(obj + 4), d[0x40 + obj + 6], d[0x40 + obj + 0x10]
+    ids = struct.unpack_from('<I', d, 0x40 + obj + 0xc)[0]
+    bones = list(d[0x40 + ids:0x40 + ids + nch])
+    k = 1 / 32767
+    rec = []
+    for c in range(nch):
+        u = [w16(obj + 0x12 + 16 * c + 2 * i) for i in range(8)]
+        rec.append(([x * k - 1 for x in u[:4]], [x * k / 63 for x in u[4:]]))
+    p = obj + 0x12 + 16 * nch
+    blk = ((((1 << shift) + 1) * nch * 3) + 1) & ~1
+    out = []
+    for j0 in range(0, frames, 1 << shift):
+        b = 0x40 + p
+        q = []
+        for c in range(nch):
+            x = struct.unpack_from('<3H', d, b + 6 * c)
+            q.append([(x[0] >> 4) / 2047.5 - 1, (x[1] >> 4) / 2047.5 - 1, (x[2] >> 4) / 2047.5 - 1,
+                      (((x[0] & 15) << 8) | ((x[1] & 15) << 4) | (x[2] & 15)) / 2047.5 - 1])
+        for f in range(min(1 << shift, frames - j0)):
+            if f:
+                for c in range(nch):
+                    o = b + ((f + 1) * nch + c) * 3
+                    v = d[o:o + 3]
+                    n = [v[0] >> 2, v[1] >> 2, v[2] >> 2, ((v[0] & 3) << 4) | ((v[1] & 3) << 2) | (v[2] & 3)]
+                    for i in range(4): q[c][i] += n[i] * rec[c][1][i] + rec[c][0][i]
+            out.append([tuple(x) for x in q])
+        p += blk
+    return bones, out
+
 if __name__ == '__main__':
     d = load(*sys.argv[1:3]); rel = relocs(d)
     n = int(sys.argv[3]) if len(sys.argv) > 3 else 5
