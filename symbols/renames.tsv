@@ -550,3 +550,5 @@ address	name
 00232910	cSubContainer_get_name
 00151e20	system_object_set_layer
 00151cf0	system_group_register
+001524e0	system_objects_run_slot8_all
+00152470	system_objects_run_slot13_ordered
