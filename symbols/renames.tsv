@@ -548,3 +548,5 @@ address	name	basis
 00233630	cAnimation_get_name	returns the string "cAnimation"
 00233d90	cState_get_name	returns the string "cState"
 00232910	cSubContainer_get_name	returns the string "cSubContainer"
+00151e20	system_object_set_layer	Stores the layer index (0..0x1a) at +0x48 and links the object into the per-layer list (27 entries per group, tables at 0x002edaf0/0x002edcd0); layer 0x18 is the default when a group is given
+00151cf0	system_group_register	Registers a group object in the 4-entry table at 0x002edca4 and stores it at +0x44 of the member (unverified: name of the concept)
