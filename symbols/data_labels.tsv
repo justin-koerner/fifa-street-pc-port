@@ -153,3 +153,14 @@ address	name
 00290928	cGenericInterfaces_vtbl
 002799e8	cPlayerPhysics_vtbl
 00291338	cDebugText_vtbl
+00295bf0	cBeastScalability_vtbl
+0027c98c	cConduit_vtbl
+0027c950	cConnection_vtbl
+0027c9c8	cTransition_vtbl
+0027dc40	cEventChooser_vtbl
+00298f78	cScriptSceneEditor_vtbl
+0027ca1c	cCycleTimeWarp_vtbl
+0027dd88	cFitnessChooser_vtbl
+0027e4c0	cTrapBall_vtbl
+00289688	cPathAllocator_vtbl
+002896b0	cMVPCsisAllocator_vtbl
