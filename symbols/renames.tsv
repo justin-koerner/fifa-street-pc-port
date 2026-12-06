@@ -689,3 +689,9 @@ address	name
 001a0890	d3d_set_indices
 001302c0	eagl_resolve_shader_constant
 001a5dd0	eagl_register_animation_bank_class
+001ac1d0	anim_channel_decode_euler
+001ac230	anim_channel_blend_euler
+001abf00	anim_euler_to_quat
+001abb90	anim_chunk_fixup_signature
+001ab550	anim_chunk_fixup_list
+001a6980	anim_chunk_fixup_dispatch
