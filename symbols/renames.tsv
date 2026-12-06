@@ -385,3 +385,4 @@ address	name	basis
 00155300	spline_dtor	Frees the point array; vtable slot 1 of the spline object
 000d2d60	camera_asset_list_set_from_text	Parses "N#cls,name,f,f#..." into N 0x14-byte entries {class hash, name hash, float, float, unused}; vtable slot 0 of the cCameraGroup "localscriptassets" field object
 000d7580	camera_asset_list_dtor	Frees the entry array; vtable slot 1 of the localscriptassets object
+00142040	script_resolve_actor_selector	Maps a script actor selector value (0..0x33: team slots, ball carrier, scorer, ...) to a player object; called by cTeleportActor/cScriptRunGoal execute
