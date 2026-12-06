@@ -58,7 +58,7 @@ def part_vertices(d, sm, quats=None):
     for k in vb:
         if not k.startswith('__GPvb_16_'): continue
         st, g, model = k.split('_', 5)[3:]
-        t = skin.blend_table(d, rms[model + '_' + g], rel)
+        t = skin.blend_table(d, rms[model + '_' + g], rel, skin.slots_needed(d, model, int(g)))
         n, stride, data = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + vb[k]); n //= stride
         _, _, pdata = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + vb['__GPvb_12_%s_%s' % (g, model)])
         cache, pts = {}, []
