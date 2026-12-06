@@ -626,3 +626,5 @@ address	name
 00109ab0	fe_text_set_string_id
 000ff4a0	fe_image_lookup_by_name
 000ff4e0	fe_image_rect_by_name
+00195570	xsh_texture_setup_from_entry
+00194750	xsh_entry_d3d_format
