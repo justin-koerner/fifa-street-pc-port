@@ -383,3 +383,5 @@ address	name
 0014ecd0	spline_set_from_text
 00152870	spline_ctor
 00155300	spline_dtor
+000d2d60	camera_asset_list_set_from_text
+000d7580	camera_asset_list_dtor
