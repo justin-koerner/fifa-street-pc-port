@@ -6,7 +6,17 @@ import json, struct, sys
 from eagl import load, symbols
 from animcurve import decode, decode12, decode13
 
+def times(d, o, frames):
+    """Key frame numbers: `frames` keys, key 0 is at frame 0, the u16 list at +8 (frames-1 entries) holds the rest; no list = one key per frame."""
+    p = struct.unpack_from('<I', d, 0x40 + o + 8)[0]
+    return [0] + list(struct.unpack_from('<%dH' % (frames - 1), d, 0x40 + p)) if p and frames else list(range(frames))
+
 def chunk(d, o):
+    c = chunk_data(d, o)
+    c['times'] = times(d, o, len(c.get('quat', c.get('values', []))))
+    return c
+
+def chunk_data(d, o):
     typ = struct.unpack_from('<I', d, 0x40 + o)[0] & 0xffff
     if typ == 0x12:
         bones, fr = decode12(d, o)
