@@ -173,3 +173,4 @@ address	name	basis
 0029c0c0	cDebugMenuSystem_vtbl	final vtable stored by cDebugMenuSystem_ctor into the object start
 0029c090	cDebugMenuSystem_sub_vtbl	vtable stored by cDebugMenuSystem_ctor at +0x4c
 00279de0	pathfinderdebugger_vtbl	vtable of the static instance built by pathfinderdebugger_get_instance
+0027aae0	game_world_sub_vtbl	second vtable stored by game_world_ctor at +0x4c
