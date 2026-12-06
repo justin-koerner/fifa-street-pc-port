@@ -270,3 +270,35 @@ address	name	basis
 00157eb0	stub_return_false	returns 0 (slot 9)
 0013d030	stub_return_true	returns 1 (slot 11 default)
 001417a0	script_command_base_dtor	scalar deleting destructor shared by 39 script command classes
+0013d6f0	cBlendCameras_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013da50	cBlendViewports_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013dfd0	cSimToEndOfPlay_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013e090	cScriptStopSavingReplay_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013e160	cGameplayCamera_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013e400	cGosub_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013e640	cGoto_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013e6c0	cLoop_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+001444c0	cPlayAnimation_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013e9b0	cPlayerAttributes_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013f000	cScriptReplay_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013b620	cScriptPlayGoalReplay_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013b6e0	cScriptReplayPause_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00142f60	cScriptRunGoal_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+001470e0	cSpawnProcess_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013f850	cSetCamera_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013f9d0	cScriptPIP_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013fa90	cScriptViewport_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00147100	cStopScript_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00143170	cTeleportActor_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013c000	cTransitionWipe_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+0013ffa0	cWait_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00143370	cScriptParticleEffect_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00140590	cPauseScriptViewport_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+001406b0	cSetFountain_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00143620	cSetDepthOfField_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00143b80	cScriptLoadAnimations_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00141840	cScriptFireEvent_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00147870	cScriptLaunchScript_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00143b90	cPlayerText_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00141b70	cLoadCameraSpline_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
+00141c70	cRenderProperties_execute	vtable slot 10 of a script command class: takes (this, script context) and acts on the context; role inferred
