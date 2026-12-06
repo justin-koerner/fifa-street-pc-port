@@ -21,7 +21,7 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 | Disc / archive access | `█████████░` ~90% | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
 | Binary analysis (`default.xbe`) | `██░░░░░░░░` ~15% | 1,268 of 11,109 functions named, ~390 vtables grouped, XDK/D3D calls identified |
 | Textures and UI art | `███████░░░` ~70% | SHPX `.xsh` sheets decoded; fonts `.xfn` decoded (6 glyph bytes open) |
-| 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on one head model) |
+| 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on 63 models: heads, hair, tops) |
 | Animations | `██░░░░░░░░` ~20% | Banks listed, chunk fixups and curve evaluator understood, not validated on data |
 | Game data (database, strings, scripts) | `█████░░░░░` ~50% | `.adf` database, `.loc` strings and datafile commands parsed, many columns still unnamed |
 | Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |

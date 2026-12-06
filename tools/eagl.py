@@ -32,16 +32,22 @@ def relocs(d):
             return {struct.unpack_from('<I', d, s[4] + 8 * j)[0]: struct.unpack_from('<I', d, 0x40 + struct.unpack_from('<I', d, s[4] + 8 * j)[0])[0] for j in range(s[5] // 8)}
     return {}
 
-def draw_indices(d, rm):
-    """(index list, count) of a __RM symbol: the RM object is {cmd list ptr, n, pairs...}; op 2 reads the draw count from the first
-    low-data pointer (descriptor table), op 14 the index pointer from the next one (verified on star0001-head only; heuristic: the first two relocated pointers 0x20 apart)."""
+def draw_indices(d, rm, nverts):
+    """(index list, count) of a __RM symbol. The RM object is {cmd list ptr, n, pairs...}; op 14 reads a u16 strip index list through a
+    relocated pointer, and the draw count (op 2) is the u32 0x20 bytes before the list (seen in star0001/star0007/tops files;
+    RMs without op 2 keep it there too). The right pointer is found by validation: count fits and all indices are < nverts."""
     syms = {n: v for v, _, n, sh in symbols(d) if sh == 1}
     rel = relocs(d)
-    ptrs = [rel[o] for o in range(syms[rm] + 8, syms[rm] + 0x100, 4) if o in rel]
-    # descriptor and index list sit 0x20 apart (seen on all 8 head RMs); an extra pointer may follow them
-    desc, idx = next((p, q) for p, q in zip(ptrs, ptrs[1:]) if q - p == 0x20)
-    count, = struct.unpack_from('<I', d, 0x40 + desc)
-    return list(struct.unpack_from('<%dH' % count, d, 0x40 + idx)), count
+    for o in range(syms[rm] + 8, syms[rm] + 0x100, 4):
+        idx = rel.get(o, 0)
+        if idx < 0x40:
+            continue
+        count, = struct.unpack_from('<I', d, 0x40 + idx - 0x20)
+        if 2 < count < 65536 and 0x40 + idx + 2 * count <= len(d):
+            ix = struct.unpack_from('<%dH' % count, d, 0x40 + idx)
+            if max(ix) < nverts and len(set(ix)) > count // 4:
+                return list(ix), count
+    raise ValueError(rm)
 
 def to_obj(d, out):
     """Write each __RM mesh as OBJ: stream 12 = xyz, 13 = uv, faces from the RM's index list as a triangle strip (layout verified on star0001-head only)."""
@@ -60,7 +66,7 @@ def to_obj(d, out):
         for i in range(n):
             out.write('v %f %f %f' % pos[i] + chr(10))
             out.write('vt %f %f' % struct.unpack_from('<2f', d, uvp + 8 * i) + chr(10))
-        ix, _ = draw_indices(d, next(r for r in rms.values() if r.endswith('_' + k)))
+        ix, _ = draw_indices(d, next(r for r in rms.values() if r.endswith('_' + k)), n)
         for i in range(len(ix) - 2):
             t = (ix[i], ix[i + 1], ix[i + 2]) if i % 2 == 0 else (ix[i + 1], ix[i], ix[i + 2])
             if len(set(t)) == 3 and max(t) < n:
