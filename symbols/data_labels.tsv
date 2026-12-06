@@ -55,3 +55,4 @@ address	name
 00299e18	cSpawnSubRandom_vtbl
 00299fe8	script_thread_vtbl
 0029a02c	script_runner_vtbl
+0029b9b8	spline_vtbl

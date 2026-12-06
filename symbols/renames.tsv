@@ -380,3 +380,6 @@ address	name
 0022cfb0	datafile_table_find_instance
 0022d400	datafile_find_instance
 0022c8f0	datafile_select_class
+0014ecd0	spline_set_from_text
+00152870	spline_ctor
+00155300	spline_dtor
