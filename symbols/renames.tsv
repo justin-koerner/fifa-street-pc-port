@@ -878,3 +878,4 @@ address	name
 001a0440	eagl_build_skin_palette
 0019ffb0	eagl_cmd_set_skin_table
 001a02f0	eagl_cmd_upload_skin_palette
+001a5c20	eagl_skeleton_build_skin_matrices

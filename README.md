@@ -50,7 +50,7 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 
 | Path | Content |
 |---|---|
-| `tools/` | Python tools for the original formats: `xiso`, `bigtool`, `xsh`, `xfn`, `eagl`, `animbank`, `animcurve`, `animexport`, `skel`, `schl`, `abk`, `nv2avs`, `skin`, `apt`, `aptconst`, `adf`, `loc`, `datafile`, plus Ghidra scripts in `tools/ghidra/` |
+| `tools/` | Python tools for the original formats: `xiso`, `bigtool`, `xsh`, `xfn`, `eagl`, `animbank`, `animcurve`, `animexport`, `skel`, `schl`, `abk`, `nv2avs`, `skin`, `skinpose`, `apt`, `aptconst`, `adf`, `loc`, `datafile`, plus Ghidra scripts in `tools/ghidra/` |
 | `symbols/` | Names and addresses recovered from the binary (functions, data labels, vtables) |
 | `docs/` | AI policy |
 | `scripts/` | Build and headless-run helpers for Ghidra |
