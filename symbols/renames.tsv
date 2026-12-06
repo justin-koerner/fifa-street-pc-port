@@ -109,3 +109,12 @@ address	name	basis
 0001c990	object_init_from_db_record	Reads ~110 fields via db_record_get_field into an object: copies a wide-char name 
 0010bd30	text_record_parse_by_type	Splits a comma-separated text record 
 00033f50	entity_fill_from_roster_record	virtual method, caller of object_init_from_db_record (unverified semantics)
+0001b9a0	entity_fill_from_id_tables	Method of the class with vtable 0x0027a898 
+000e7ae0	db_table_get_000e7ae0	Lazy static table object 
+000e8060	db_table_get_000e8060	Same pattern as db_table_get_000e7ae0
+000ea8c0	db_table_get_000ea8c0	Same pattern
+00156c30	db_table_select_field	Selects field n of a table row: 2-bit type per field decides which data pointer 
+00033a50	vt27a898_get_float_0x39c	Returns float at this+0x39c+index*4 
+00033a60	vt27a898_set_float_0x39c	Stores a 32-bit value at this+0x39c+index*4 
+00014c60	vt27a898_set_vec3_0x60_from_ptr	Copies 3 dwords from a pointer to this+0x60
+0002d5a0	vt27a898_set_vec3_0x60	Same with three scalar args 
