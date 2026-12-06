@@ -604,3 +604,7 @@ address	name	basis
 00107280	fe_layer_scripts_ctor	constructor of the layer created for the name "SCRIPTS"
 00105cc0	fe_layer_boot_ctor	constructor of the layer created for the name "BOOT"
 00105c80	fe_layer_overlay_ctor	constructor of the layer created for the name "OVERLAY"
+001078e0	fe_screen_load_layout_file	debug string "Processing feman screen: %s"; loads file, strips CR, passes to 00100030
+00100030	fe_layout_parse_text	called only by 001078e0; splits text on newline and parses each line
+0010dfd0	fe_layout_parse_line	parses TAG:args lines (SF/SC/FR/GR/...); SC dispatches to 0010acb0, SF loads a nested screen via 001078e0
+0010acb0	fe_layout_parse_layer_record	only caller of fe_layer_create_by_name (0x10ae09); called for SC lines
