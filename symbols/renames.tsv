@@ -604,3 +604,7 @@ address	name
 00107280	fe_layer_scripts_ctor
 00105cc0	fe_layer_boot_ctor
 00105c80	fe_layer_overlay_ctor
+001078e0	fe_screen_load_layout_file
+00100030	fe_layout_parse_text
+0010dfd0	fe_layout_parse_line
+0010acb0	fe_layout_parse_layer_record
