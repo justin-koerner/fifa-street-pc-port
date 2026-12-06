@@ -665,3 +665,6 @@ address	name	basis
 000e7010	database_load_xdbkc	called from database_ctor as ("database", "xdbkc.adf"); loads that file from the database folder into a static buffer
 000ebf00	database_ctor	loads the 21 .adf files of data/database/ (xdbnavto ... xdbkc) and creates the singleton DAT_002e3710
 00156cf0	buffer_load_file	builds dir/name (adds a slash) and loads the file with asset_load_file_logged into the buffer (flag, size at +4, data at +8)
+000a7990	fe_handle_ui_command	reads a UI command variable and dispatches: hash of "navTo" -> fe_nav_to_current_id; "initFIFAST" or "newContext" -> fe_nav_first_screen
+000a6870	fe_nav_to_current_id	hash_djb2(uivar_get_int("currentId")) passed to fe_resolve_screen_id; sets lastNavTo = NORECORDFOUND when no row
+000a6900	fe_nav_first_screen	picks one of the FIRSTSCREEN* names (ingame, progressive, postgame, _DEMO1/_DEMO2, _KA/_NC/_RTSQF/_RTSSF/_RTSFINAL), hashes it with djb2 and calls fe_resolve_screen_id
