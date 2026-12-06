@@ -683,3 +683,7 @@ address	name
 0019fe70	eagl_cmd_draw_vertices
 0019feb0	eagl_cmd_draw_indexed
 0018e6a0	eagl_run_commands
+0019f690	eagl_cmd_set_draw_params
+0019f820	eagl_cmd_set_stream_source
+0019f860	eagl_cmd_set_indices
+001a0890	d3d_set_indices
