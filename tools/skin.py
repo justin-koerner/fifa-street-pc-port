@@ -6,14 +6,26 @@ Usage: skin.py <model.ord> [<model.orl>]   (bone names come from skel0000 when .
 import struct, sys
 import eagl
 
+def section_relocs(d):
+    """Offsets of relocations that point into .data itself (section symbol); symbol relocations (TAR, constants, ...) also store 0 in the file."""
+    shoff, = struct.unpack_from('<I', d, 0x20); n, = struct.unpack_from('<H', d, 0x30)
+    secs = [struct.unpack_from('<10I', d, shoff + 40 * i) for i in range(n)]
+    st = next(s for s in secs if s[1] == 2); out = set()
+    for s in secs:
+        if s[1] == 9:
+            for j in range(s[5] // 8):
+                off, info = struct.unpack_from('<II', d, s[4] + 8 * j)
+                if struct.unpack_from('<I', d, st[4] + 16 * (info >> 8))[0] == 0 and struct.unpack_from('<H', d, st[4] + 16 * (info >> 8) + 14)[0] == 1: out.add(off)
+    return out
+
 def blend_table(d, rm, rel=None, need=8):
     """List of (weights(3), bone ids(3)) for the __RM symbol at .data offset `rm`; slot index = list index.
     The RM object holds (relocated pointer, count) pairs; the blend table is the last pair whose pointer leads to exactly `count` valid
     records (verified: RM 0 points to the model's table at .data 0, every other RM to the table embedded behind the previous RM)."""
-    rel = rel or eagl.relocs(d)
+    rel = rel or eagl.relocs(d); sec = section_relocs(d)
     best = []
     for o in range(rm + 0x38, rm + 0x100, 4):
-        if o not in rel: continue
+        if o not in rel or o not in sec: continue
         cnt, = struct.unpack_from('<I', d, 0x40 + o + 4)
         t = _records(d, rel[o], False)
         # last pair whose table covers the slots the vertices use (bott/hand parts list (table 0, n) first and the previous RM's table, up to 38 records, second)
