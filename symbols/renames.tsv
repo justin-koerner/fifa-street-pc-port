@@ -103,3 +103,8 @@ address	name
 00164d3f	io_queue_start
 00164b9a	io_job_set_callback
 0016492e	io_job_get_result
+00229220	str_find_char_len
+000f7ab0	str_parse_int
+000e1a30	db_record_get_field
+0001c990	object_init_from_db_record
+0010bd30	text_record_parse_by_type
