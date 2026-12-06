@@ -306,3 +306,10 @@ address	name	basis
 00146bb0	script_thread_update	Per-frame update of a script thread: steps the 15 frames with dt 1/60 (0x3c888889), applies pending goto/gosub (+0xa18/+0xa1c)
 00146af0	script_runner_ctor	Constructs a runner (vtable 0x0029a02c) holding 3 script threads and 3 sub-objects; called from FUN_001278f0
 00145ad0	script_slot_ctor	Constructs one 0xac-byte slot of a script thread (15 per thread; index at +4 plus 8 entries of 0x14 bytes at +8); name inferred
+0016f972	refpack_decode	EA RefPack decoder: header byte 0 flags 
+0016f804	ea_compress_decode	Checks byte1 == 0xFB and 
+0016f83b	ea_compress_get_decoded_size	Checks byte1 == 0xFB
+0022d920	datafile_load_and_parse	Waits for the async read of datafile
+0022d5b0	datafile_parse_text	Parses the datafile text: tokens split at ' ' and '
+002292b0	tokenizer_split_next	Advances a 
+00229480	parse_hex_token	Parses a hex number token, optional '0x' prefix, stops at a non-hex char 
