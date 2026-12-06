@@ -302,3 +302,7 @@ address	name
 00143b90	cPlayerText_execute
 00141b70	cLoadCameraSpline_execute
 00141c70	cRenderProperties_execute
+00146a90	script_thread_ctor
+00146bb0	script_thread_update
+00146af0	script_runner_ctor
+00145ad0	script_slot_ctor

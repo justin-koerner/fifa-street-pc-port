@@ -53,3 +53,5 @@ address	name
 00299d90	cLoadCameraSpline_vtbl
 00299dd4	cRenderProperties_vtbl
 00299e18	cSpawnSubRandom_vtbl
+00299fe8	script_thread_vtbl
+0029a02c	script_runner_vtbl
