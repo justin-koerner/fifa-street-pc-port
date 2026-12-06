@@ -76,3 +76,17 @@ address	name	basis
 00117120	debug_menu_register_gameplay_options	option name strings (role from strings)
 0011ca80	debug_menu_build_root	menu strings
 001e36b0	apt_as_register_builtin_names	ActionScript names (unverified)
+001668bd	mem_fill	Fills n bytes with a 32-bit pattern (aligns head, unrolled 64-byte loop)
+00166970	mem_copy	Forward byte/dword copy (no overlap handling)
+00166eed	critical_section_init	Wraps xboxkrnl RtlInitializeCriticalSection(obj+4)
+00166f09	critical_section_enter	Wraps RtlEnterCriticalSection(obj+4)
+00166f18	critical_section_leave	Wraps RtlLeaveCriticalSection(obj+4)
+001675b8	event_create	CreateEventA(0,0,0,0) stored at obj+4
+001675d6	event_set	Wraps SetEvent
+001675f7	event_wait	Wraps WaitForSingleObject
+00166c83	sleep_alertable	Wraps SleepEx(ms, TRUE)
+00167e26	fatal_error_printf	vsprintf, logs 'ERROR: %s' and 'FILE %s LINE %d', then calls FUN_00167241
+00162415	heap_create	Builds a heap from a memory region: writes '<name> LOW' / '<name> HIGH' guard blocks (tags 0x4253 'BS', 0x4246 'BF'), registers it in table DAT_002f1b50[id & 0x3f]
+00161d1d	heap_free	Frees a block: heap table lookup via header (ptr-0x10), coalesces neighbours (tag 0x424f 'BO'), optional lock and alloc/free hooks DAT_002f1b44/48
+00164a6f	io_job_wait	Polls job state until done
+00164e41	io_job_alloc	Allocates a job record from queue slot (0xb8-byte slots at DAT_002f1c98), assigns id
