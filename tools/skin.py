@@ -24,6 +24,7 @@ def slots_needed(d, model, group):
     """Table records addressed by the vertex slots of a group (stream 16 = 4*slot-96, slots 14.. shifted by one; padding vertices are ignored)."""
     vb = {n.split(':::')[1]: v for v, _, n, sh in eagl.symbols(d) if sh == 1 and n.startswith('__VB:::')}
     n, stride, data = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + vb['__GPvb_16_%d_%s' % (group, model)]); n //= stride
+    n2, s2, _ = struct.unpack_from('<xxxxIIxxxxI', d, 0x40 + vb['__GPvb_12_%d_%s' % (group, model)]); n = min(n, n2 // s2)
     b = [(struct.unpack_from('<h', d, 0x40 + data + 2 * i)[0] + 96) // 4 for i in range(n)]
     return max(x if x < 14 else x - 1 for x in b if 0 <= x <= 32) + 1
 
