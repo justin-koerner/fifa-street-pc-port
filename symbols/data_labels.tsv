@@ -58,7 +58,6 @@ address	name	basis
 0029b9b8	spline_vtbl	spline object vtable: slot 0 set_from_text, slot 1 dtor
 0028abf4	camera_asset_list_vtbl	object stored at cCameraGroup+0xc (localscriptassets field)
 00298fb4	cActorScriptConditional_vtbl	vtable stored by cActorScriptConditional_ctor
-0027c87c	cAlterSpin_vtbl	vtable stored by cAlterSpin_ctor
 00289564	cAudioAIMixer_vtbl	vtable stored by cAudioAIMixer_ctor
 0027e738	cAudioTrigger_vtbl	vtable stored by cAudioTrigger_ctor
 002798bc	cBall_vtbl	vtable stored by cBall_ctor
@@ -72,7 +71,6 @@ address	name	basis
 00299138	cBlendDepthOfField_vtbl	vtable stored by cBlendDepthOfField_ctor
 0028a05c	cCameraSpline_vtbl	vtable stored by cCameraSpline_ctor
 0027e7e0	cChangeLocoState_vtbl	vtable stored by cChangeLocoState_ctor
-0027c87c	cDeflectBall_vtbl	vtable stored by cDeflectBall_ctor
 0027922c	cEmotionMixer_vtbl	vtable stored by cEmotionMixer_ctor
 0027e620	cEndWarp_vtbl	vtable stored by cEndWarp_ctor
 0027e690	cFacialAnim_vtbl	vtable stored by cFacialAnim_ctor
@@ -97,8 +95,8 @@ address	name	basis
 002994f0	cReturn_vtbl	vtable stored by cReturn_ctor
 0027e5e8	cRight_vtbl	vtable stored by cRight_ctor
 00298f50	cScript_vtbl	vtable stored by cScript_ctor
-0027c87c	cSlideTackle_vtbl	vtable stored by cSlideTackle_ctor
 0028952c	cSndMixer_vtbl	vtable stored by cSndMixer_ctor
 0027e770	cStyleTrigger_vtbl	vtable stored by cStyleTrigger_ctor
 0027e448	cTacklePlayer_vtbl	vtable stored by cTacklePlayer_ctor
 0027ea48	cTackleStart_vtbl	vtable stored by cTackleStart_ctor
+0027c87c	base_vtbl_0027c87c	vtable stored first by the cAlterSpin, cDeflectBall and cSlideTackle constructors (probably a shared base class; their own vtables are not identified yet)
