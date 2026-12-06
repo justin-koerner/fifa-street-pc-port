@@ -200,3 +200,4 @@ address	name	basis
 0028fd70	fe_layer_TS_vtbl	vtable stored by fe_layer_TS_ctor
 0028efa0	fe_layer_FC_vtbl	vtable stored by fe_layer_FC_ctor
 002e4200	fe_image_slots	4 slots, stride 0x20, name hash at +0x1c; slot names rect, chfrm, team_, team_r_ (string array at 0x002c4da4)
+002d63c0	eagl_command_vtbl	EAGL render command handlers (42 slots, each advances the command pointer DAT_002f347c by 8)

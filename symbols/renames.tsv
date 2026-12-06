@@ -680,3 +680,6 @@ address	name	basis
 00190620	eagl_object_link	walks the REL sections, resolves symbols (RUNTIME_ALLOC:: factory lookup, other objects, resolver callback) and applies the relocations
 001a08f0	d3d_draw_vertices	only caller of D3DDevice_DrawVertices (device DAT_002f4a50); params (primitive type, count)
 001a0930	d3d_draw_indexed_vertices	only caller of D3DDevice_DrawIndexedVertices; index pointer = dynamic index buffer DAT_002f4ae0 + start*2
+0019fe70	eagl_cmd_draw_vertices	vtable 0x002d63c0 slot 25: D3D draw (non-indexed) through d3d_draw_vertices
+0019feb0	eagl_cmd_draw_indexed	vtable 0x002d63c0 slot 26: D3D draw through d3d_draw_indexed_vertices
+0018e6a0	eagl_run_commands	executes a render method: command words (u16 length in words, u16 opcode = slot of eagl_command_vtbl) until a 0 word
