@@ -72,6 +72,12 @@ def part_vertices(d, sm, quats=None):
         res[(model, int(g))] = pts
     return res
 
+def sane(c, k):
+    """ponytail: stopgap, NOT the game's method. Some 0x14/0x15 translation channels (eyes 19/20, face 13-18, ball 59/65) carry garbage record parameters
+    (base ~1e22 or scale ~1e19, e.g. CHRINT02 juggleall_e ch 5); the engine writes them into the pose unmasked (FUN_001aced0, mask 0) and how it
+    neutralises them is not found yet. Until then such channels keep the rest translation. Upgrade: replace once the real mechanism is known."""
+    return all(abs(f[k]) < 1e4 for f in c['values'])
+
 def _key(times, t):
     """(i, j, u): key indices around time t and the blend factor (clamped to the first/last key)."""
     if t <= times[0]: return 0, 0, 0.0
@@ -100,7 +106,7 @@ def anim_pose(bank, names, time):
             elif c['type'] in (0x14, 0x15):
                 for k, slot in enumerate(c['slots']):
                     b, fld = divmod(slot, 12)
-                    if 8 <= fld <= 10: t.setdefault(b, {})[fld - 8] = c['values'][i][k] * (1 - u) + c['values'][j][k] * u
+                    if 8 <= fld <= 10 and sane(c, k): t.setdefault(b, {})[fld - 8] = c['values'][i][k] * (1 - u) + c['values'][j][k] * u
     return q, t
 
 
