@@ -58,7 +58,6 @@ address	name
 0029b9b8	spline_vtbl
 0028abf4	camera_asset_list_vtbl
 00298fb4	cActorScriptConditional_vtbl
-0027c87c	cAlterSpin_vtbl
 00289564	cAudioAIMixer_vtbl
 0027e738	cAudioTrigger_vtbl
 002798bc	cBall_vtbl
@@ -72,7 +71,6 @@ address	name
 00299138	cBlendDepthOfField_vtbl
 0028a05c	cCameraSpline_vtbl
 0027e7e0	cChangeLocoState_vtbl
-0027c87c	cDeflectBall_vtbl
 0027922c	cEmotionMixer_vtbl
 0027e620	cEndWarp_vtbl
 0027e690	cFacialAnim_vtbl
@@ -97,8 +95,8 @@ address	name
 002994f0	cReturn_vtbl
 0027e5e8	cRight_vtbl
 00298f50	cScript_vtbl
-0027c87c	cSlideTackle_vtbl
 0028952c	cSndMixer_vtbl
 0027e770	cStyleTrigger_vtbl
 0027e448	cTacklePlayer_vtbl
 0027ea48	cTackleStart_vtbl
+0027c87c	base_vtbl_0027c87c
