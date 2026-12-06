@@ -203,3 +203,4 @@ address	name	basis
 002d63c0	eagl_command_vtbl	EAGL render command handlers (42 slots, each advances the command pointer DAT_002f347c by 8)
 002e3794	xdbplayr_table	static table object loaded by database_load_xdbplayr (xdbplayr.adf)
 002e37c4	xdbplrst_table	table object bound by database_load_xdbplrst (xrefs 000e684d/000e6876), wrapped by db_table_get_000e8060 and read by apt_playerinfo_details
+002ea950	eagl_animation_buffer	resolved for shader constant "EAGLAnimationBuffer" in eagl_resolve_shader_constant (0013038e); filled by eagl_skeleton_build_palette
