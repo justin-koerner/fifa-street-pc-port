@@ -386,3 +386,90 @@ address	name	basis
 000d2d60	camera_asset_list_set_from_text	Parses "N#cls,name,f,f#..." into N 0x14-byte entries {class hash, name hash, float, float, unused}; vtable slot 0 of the cCameraGroup "localscriptassets" field object
 000d7580	camera_asset_list_dtor	Frees the entry array; vtable slot 1 of the localscriptassets object
 00142040	script_resolve_actor_selector	Maps a script actor selector value (0..0x33: team slots, ball carrier, scorer, ...) to a player object; called by cTeleportActor/cScriptRunGoal execute
+0013d430	cActorScriptConditional_ctor	constructor: passes "cActorScriptConditional" to named_object_ctor, stores vtable 00298fb4
+0013d480	cActorScriptConditional_get_name	returns the string "cActorScriptConditional"
+000801a0	cAlterSpin_ctor	constructor: passes "cAlterSpin" to named_object_ctor, stores vtable 0027c87c
+000bfd70	cAudioAIMixer_ctor	constructor: passes "cAudioAIMixer" to named_object_ctor, stores vtable 00289564
+000bfd60	cAudioAIMixer_get_name	returns the string "cAudioAIMixer"
+000807a0	cAudioTrigger_ctor	constructor: passes "cAudioTrigger" to named_object_ctor, stores vtable 0027e738
+000731f0	cAudioTrigger_get_name	returns the string "cAudioTrigger"
+0001a080	cBall_ctor	constructor: passes "cBall" to named_object_ctor, stores vtable 002798bc
+00031220	cBall_get_name	returns the string "cBall"
+00080d00	cBeatEnd_ctor	constructor: passes "cBeatEnd" to named_object_ctor, stores vtable 0027e9d8
+000732d0	cBeatEnd_get_name	returns the string "cBeatEnd"
+00080d70	cBeatFoolEnd_ctor	constructor: passes "cBeatFoolEnd" to named_object_ctor, stores vtable 0027ea10
+000732e0	cBeatFoolEnd_get_name	returns the string "cBeatFoolEnd"
+00080c90	cBeatStart_ctor	constructor: passes "cBeatStart" to named_object_ctor, stores vtable 0027e9a0
+000732c0	cBeatStart_get_name	returns the string "cBeatStart"
+00080c20	cBeatTranslated_ctor	constructor: passes "cBeatTranslated" to named_object_ctor, stores vtable 0027e968
+000732b0	cBeatTranslated_get_name	returns the string "cBeatTranslated"
+000805f0	cBeginWarp_ctor	constructor: passes "cBeginWarp" to named_object_ctor, stores vtable 0027e658
+000731a0	cBeginWarp_get_name	returns the string "cBeginWarp"
+000803f0	cBlend1_ctor	constructor: passes "cBlend1" to named_object_ctor, stores vtable 0027e540
+00073160	cBlend1_get_name	returns the string "cBlend1"
+00080450	cBlend2_ctor	constructor: passes "cBlend2" to named_object_ctor, stores vtable 0027e578
+00073170	cBlend2_get_name	returns the string "cBlend2"
+0013de30	cBlendDepthOfField_ctor	constructor: passes "cBlendDepthOfField" to named_object_ctor, stores vtable 00299138
+0013de80	cBlendDepthOfField_get_name	returns the string "cBlendDepthOfField"
+000d2870	cCameraSpline_ctor	constructor: passes "cCameraSpline" to named_object_ctor, stores vtable 0028a05c
+000d0b20	cCameraSpline_get_name	returns the string "cCameraSpline"
+00080910	cChangeLocoState_ctor	constructor: passes "cChangeLocoState" to named_object_ctor, stores vtable 0027e7e0
+00073240	cChangeLocoState_get_name	returns the string "cChangeLocoState"
+00080360	cDeflectBall_ctor	constructor: passes "cDeflectBall" to named_object_ctor, stores vtable 0027c87c
+0002caa0	cEmotionMixer_ctor	constructor: passes "cEmotionMixer" to named_object_ctor, stores vtable 0027922c
+00029d00	cEmotionMixer_get_name	returns the string "cEmotionMixer"
+00080590	cEndWarp_ctor	constructor: passes "cEndWarp" to named_object_ctor, stores vtable 0027e620
+000731b0	cEndWarp_get_name	returns the string "cEndWarp"
+00080650	cFacialAnim_ctor	constructor: passes "cFacialAnim" to named_object_ctor, stores vtable 0027e690
+000731c0	cFacialAnim_get_name	returns the string "cFacialAnim"
+00080b40	cFacialCoolness_ctor	constructor: passes "cFacialCoolness" to named_object_ctor, stores vtable 0027e8f8
+00073290	cFacialCoolness_get_name	returns the string "cFacialCoolness"
+00080ec0	cFakeBallLaunch_ctor	constructor: passes "cFakeBallLaunch" to named_object_ctor, stores vtable 0027eab8
+00073310	cFakeBallLaunch_get_name	returns the string "cFakeBallLaunch"
+00080890	cFeedbackTrigger_ctor	constructor: passes "cFeedbackTrigger" to named_object_ctor, stores vtable 0027e7a8
+00073210	cFeedbackTrigger_get_name	returns the string "cFeedbackTrigger"
+00080bb0	cFeetCoolness_ctor	constructor: passes "cFeetCoolness" to named_object_ctor, stores vtable 0027e930
+000732a0	cFeetCoolness_get_name	returns the string "cFeetCoolness"
+000d9be0	cForceFeedback_ctor	constructor: passes "cForceFeedback" to named_object_ctor, stores vtable 0028b334
+000d9580	cForceFeedback_get_name	returns the string "cForceFeedback"
+00080ad0	cForceNewChoice_ctor	constructor: passes "cForceNewChoice" to named_object_ctor, stores vtable 0027e8c0
+00073280	cForceNewChoice_get_name	returns the string "cForceNewChoice"
+0013e2e0	cGeneralScriptConditional_ctor	constructor: passes "cGeneralScriptConditional" to named_object_ctor, stores vtable 00299244
+0013e360	cGeneralScriptConditional_get_name	returns the string "cGeneralScriptConditional"
+00080e50	cGenericCoolness_ctor	constructor: passes "cGenericCoolness" to named_object_ctor, stores vtable 0027ea80
+00073300	cGenericCoolness_get_name	returns the string "cGenericCoolness"
+000806b0	cHandAnim_ctor	constructor: passes "cHandAnim" to named_object_ctor, stores vtable 0027e6c8
+000731d0	cHandAnim_get_name	returns the string "cHandAnim"
+00080720	cHeadTracking_ctor	constructor: passes "cHeadTracking" to named_object_ctor, stores vtable 0027e700
+000731e0	cHeadTracking_get_name	returns the string "cHeadTracking"
+000f75a0	cHudShake_ctor	constructor: passes "cHudShake" to named_object_ctor, stores vtable 0028daf0
+000f70d0	cHudShake_get_name	returns the string "cHudShake"
+00080980	cLaunchParticles_ctor	constructor: passes "cLaunchParticles" to named_object_ctor, stores vtable 0027e818
+00073250	cLaunchParticles_get_name	returns the string "cLaunchParticles"
+000804b0	cLeft_ctor	constructor: passes "cLeft" to named_object_ctor, stores vtable 0027e5b0
+00073180	cLeft_get_name	returns the string "cLeft"
+000809f0	cNoPlayerCollisions_ctor	constructor: passes "cNoPlayerCollisions" to named_object_ctor, stores vtable 0027e850
+00073220	cNoPlayerCollisions_get_name	returns the string "cNoPlayerCollisions"
+00080f30	cPannaReaction_ctor	constructor: passes "cPannaReaction" to named_object_ctor, stores vtable 0027eaf0
+00073320	cPannaReaction_get_name	returns the string "cPannaReaction"
+0012e2e0	cParticleEmitter_ctor	constructor: passes "cParticleEmitter" to named_object_ctor, stores vtable 002963dc
+001256f0	cParticleEmitter_get_name	returns the string "cParticleEmitter"
+00080a60	cPlayersInteract_ctor	constructor: passes "cPlayersInteract" to named_object_ctor, stores vtable 0027e888
+00073270	cPlayersInteract_get_name	returns the string "cPlayersInteract"
+0013ee20	cPostProcessDarken_ctor	constructor: passes "cPostProcessDarken" to named_object_ctor, stores vtable 002994c0
+0013b390	cPostProcessDarken_get_name	returns the string "cPostProcessDarken"
+0013ee90	cReturn_ctor	constructor: passes "cReturn" to named_object_ctor, stores vtable 002994f0
+0013ee70	cReturn_get_name	returns the string "cReturn"
+00080520	cRight_ctor	constructor: passes "cRight" to named_object_ctor, stores vtable 0027e5e8
+00073190	cRight_get_name	returns the string "cRight"
+00142840	cScript_ctor	constructor: passes "cScript" to named_object_ctor, stores vtable 00298f50
+0013d3b0	cScript_get_name	returns the string "cScript"
+00080290	cSlideTackle_ctor	constructor: passes "cSlideTackle" to named_object_ctor, stores vtable 0027c87c
+000bfcb0	cSndMixer_ctor	constructor: passes "cSndMixer" to named_object_ctor, stores vtable 0028952c
+000bf7f0	cSndMixer_get_name	returns the string "cSndMixer"
+00080810	cStyleTrigger_ctor	constructor: passes "cStyleTrigger" to named_object_ctor, stores vtable 0027e770
+00073200	cStyleTrigger_get_name	returns the string "cStyleTrigger"
+00080220	cTacklePlayer_ctor	constructor: passes "cTacklePlayer" to named_object_ctor, stores vtable 0027e448
+00073230	cTacklePlayer_get_name	returns the string "cTacklePlayer"
+00080de0	cTackleStart_ctor	constructor: passes "cTackleStart" to named_object_ctor, stores vtable 0027ea48
+000732f0	cTackleStart_get_name	returns the string "cTackleStart"
