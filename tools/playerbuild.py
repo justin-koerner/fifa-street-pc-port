@@ -111,7 +111,7 @@ def main():
         ordf = os.path.join(unpack(idx, m + '.big', w), m + suffix + '.ord')
         if not os.path.exists(ordf): print('skip', m + suffix); continue  # e.g. bald heads have no -hair.ord
         parts.append(ordf + spec)
-    gltfplayer.build(idx['skel0000.ord'], idx[a.bank], [a.anim], parts, a.out)
+    gltfplayer.build(idx['skel0000.ord'], idx[a.bank], a.anim.split(','), parts, a.out)
 
 
 if __name__ == '__main__':
