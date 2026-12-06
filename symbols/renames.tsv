@@ -991,3 +991,8 @@ address	name
 00235170	cState_destroy
 0022fde0	cState_register_fields
 00233dd0	cState_create
+00116350	game_session_loop
+00112d80	game_frame
+00111d00	game_sim_step
+00111da0	frame_delta_seconds
+0014e4d0	get_nth_active_slot
