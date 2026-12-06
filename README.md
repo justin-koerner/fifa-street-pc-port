@@ -25,7 +25,7 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 | Animations | `███████░░░` ~70% | All 4 curve types decoded and exported (18 banks, 2644 animations), bone ids match the skeleton; skin weights and playback not done |
 | Game data (database, strings, scripts) | `█████░░░░░` ~50% | `.adf` database, `.loc` strings and datafile commands parsed, many columns still unnamed |
 | Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
-| Audio | `███░░░░░░░` ~25% | Containers identified, stream headers parsed, bank directory names listed (partial), ADPCM details unverified |
+| Audio | `█████░░░░░` ~45% | EA-XA streams decode (mono/stereo/4-ch, split into streams), bank directory names listed (partial); not yet checked by ear, bank-to-stream mapping open |
 | Rendering layer (D3D8 → modern API) | `█░░░░░░░░░` ~10% | Engine command interpreter understood; no renderer code yet |
 | Game logic / gameplay | `░░░░░░░░░░` ~0% | not started |
 | Input, networking, save games | `░░░░░░░░░░` ~0% | not started |
