@@ -360,5 +360,11 @@ address	name	basis
 0022c7a0	datafile_register_field	Common target of the typed register wrappers; first argument is the field type code, as used by datafile_set_field_from_text
 0022d0a0	datafile_register_bool_field	Wrapper passing type 4 (bool) to datafile_register_field
 0022d130	datafile_register_float_field	Wrapper passing type 5 (float); a "min,max,step" range string
-0022d240	datafile_register_enum_field	Wrapper passing type 10; third argument is a list of value names
+0022d240	datafile_register_listed_int_field	Wrapper passing type 10 (int32); third argument is a list of value names
 0022d180	datafile_register_info_field	Wrapper passing type 6 (string) for the ScriptInfo group
+0022d160	datafile_register_group_field	Wrapper passing type 0 (group/header, no storage)
+0022d0d0	datafile_register_int_field	Wrapper passing type 1 (int32)
+0022d1b0	datafile_register_hash_field	Wrapper passing type 0xb (djb2 hash of the string)
+0022d210	datafile_register_enum_list_field	Wrapper passing type 0xd (index into a comma-separated name list)
+0022d280	datafile_register_callback_field	Wrapper passing type 0xc (setter callback)
+0022d260	datafile_register_int3_field	Wrapper passing type 0xe (three ints)
