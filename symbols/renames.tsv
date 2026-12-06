@@ -633,3 +633,8 @@ address	name
 000ff3d0	fe_image_slot_create_texture
 00195cb0	xsh_texture_ctor
 00195d20	xsh_texture_set_entry
+000f70e0	fe_load_shape_sheet
+001076c0	fe_load_static_images
+000ff250	fe_load_dynamic_images
+00107600	fe_unload_shape_sheets
+0010e730	fe_init_mode
