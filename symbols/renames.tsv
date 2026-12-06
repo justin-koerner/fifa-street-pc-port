@@ -380,3 +380,6 @@ address	name	basis
 0022cfb0	datafile_table_find_instance	Class hash -> class index (< 0xa5), then sorted_table_lookup by instance-name hash; returns the instance pointer or 0
 0022d400	datafile_find_instance	Searches the manager tables at +0xc, +0x10, +8 and falls back to the base table at +4 unless the flag is set
 0022c8f0	datafile_select_class	Makes a class current (DAT_00301b30) and runs its vtable slot 1 (register_fields) with the registering flag set, filling the field table
+0014ecd0	spline_set_from_text	Parses "N#x,y,z#x,y,z#..." into N 12-byte float triples (array at +4, count at +8); checked against all 38 datafile spline values
+00152870	spline_ctor	Sets vtable 0x0029b9b8, array and count to 0
+00155300	spline_dtor	Frees the point array; vtable slot 1 of the spline object

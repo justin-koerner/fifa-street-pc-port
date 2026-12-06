@@ -55,3 +55,4 @@ address	name	basis
 00299e18	cSpawnSubRandom_vtbl	vtable stored by cSpawnSubRandom_ctor
 00299fe8	script_thread_vtbl	vtable stored by constructor; name inferred
 0029a02c	script_runner_vtbl	vtable stored by constructor; name inferred
+0029b9b8	spline_vtbl	spline object vtable: slot 0 set_from_text, slot 1 dtor
