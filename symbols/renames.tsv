@@ -306,3 +306,10 @@ address	name
 00146bb0	script_thread_update
 00146af0	script_runner_ctor
 00145ad0	script_slot_ctor
+0016f972	refpack_decode
+0016f804	ea_compress_decode
+0016f83b	ea_compress_get_decoded_size
+0022d920	datafile_load_and_parse
+0022d5b0	datafile_parse_text
+002292b0	tokenizer_split_next
+00229480	parse_hex_token
