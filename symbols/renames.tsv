@@ -594,3 +594,4 @@ address	name
 00075100	cPlayerID_ctor
 0012d9e0	cBeastIrradBlock_ctor
 0012da50	cBeastIrradBlock_create
+00080300	cTrapBall_ctor
