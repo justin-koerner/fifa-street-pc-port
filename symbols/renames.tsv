@@ -368,3 +368,5 @@ address	name
 0022d210	datafile_register_enum_list_field
 0022d280	datafile_register_callback_field
 0022d260	datafile_register_int3_field
+0022c7e0	datafile_register_group_begin
+0022c800	datafile_register_group_end
