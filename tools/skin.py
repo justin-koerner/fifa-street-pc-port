@@ -15,9 +15,9 @@ def blend_table(d, rm, rel=None, need=8):
     for o in range(rm + 0x38, rm + 0x100, 4):
         if o not in rel: continue
         cnt, = struct.unpack_from('<I', d, 0x40 + o + 4)
-        t = _records(d, rel[o])
-        # smallest count that covers the slots the vertices use, last pair among equals (a hand piece lists (table 0, 11) next to (previous RM's table, 32); unverified)
-        if need <= cnt <= 64 and len(t) >= cnt and (not best or cnt <= len(best)): best = t[:cnt]
+        t = _records(d, rel[o], False)
+        # last pair whose table covers the slots the vertices use (bott/hand parts list (table 0, n) first and the previous RM's table, up to 38 records, second)
+        if 8 <= cnt <= 64 and len(t) >= need: best = t
     return best
 
 def slots_needed(d, model, group):
@@ -27,7 +27,7 @@ def slots_needed(d, model, group):
     b = [(struct.unpack_from('<h', d, 0x40 + data + 2 * i)[0] + 96) // 4 for i in range(n)]
     return max(x if x < 14 else x - 1 for x in b if 0 <= x <= 32) + 1
 
-def _records(d, o):
+def _records(d, o, trim=True):
     out = []
     while o + 16 <= len(d) - 0x40:
         w0, w1, w2, idf = struct.unpack_from('<4f', d, 0x40 + o)
@@ -35,7 +35,7 @@ def _records(d, o):
         if u != idf or min(w0, w1, w2) < 0 or abs(w0 + w1 + w2 - 1) > 0.02 and (w0, w1, w2, u) != (0, 0, 0, 0): break
         out.append(((w0, w1, w2), ((u >> 24) & 255, (u >> 16) & 255, (u >> 8) & 255)))
         o += 16
-    while out and out[-1][0] == (0, 0, 0): out.pop()
+    while trim and out and out[-1][0] == (0, 0, 0): out.pop()  # unused trailing records are all zero
     return out
 
 if __name__ == '__main__':
