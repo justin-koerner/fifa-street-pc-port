@@ -673,3 +673,5 @@ address	name
 0008b210	apt_movie_open_files
 001e2ec0	apt_getURL_action
 0022bce0	apt_command_register
+000b0e90	character_part_load
+000b0bf0	character_resident_models_load
