@@ -594,3 +594,4 @@ address	name	basis
 00075100	cPlayerID_ctor	constructor: passes the class-name pointer to named_object_ctor
 0012d9e0	cBeastIrradBlock_ctor	in-place constructor: passes the class-name pointer to named_object_ctor
 0012da50	cBeastIrradBlock_create	allocating wrapper (0x80 bytes) of cBeastIrradBlock_ctor
+00080300	cTrapBall_ctor	allocating constructor (0x30 bytes): passes "cTrapBall" to named_object_ctor, stores base_vtbl_0027c87c then cTrapBall_vtbl
