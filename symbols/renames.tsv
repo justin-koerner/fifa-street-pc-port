@@ -373,3 +373,10 @@ address	name	basis
 0013b0a0	script_ref_register_fields	Shared vtable slot 1 of cGosub, cGoto, cSpawnProcess: registers hash field "Script" at +4 and the ScriptInfo group
 0013cd90	script_random_register_fields	Shared vtable slot 1 of cGosubRandom, cSpawnSubRandom: loop of 8 registering UseScriptN, ScriptNameN, ScriptN (24 props, matches the datafile schema)
 0013ab00	cBlendViewports_register_fields	vtable slot 1 of cBlendViewports: registers Viewport1Name/Viewport2Name (hash, cViewport), UseSplineBlend and splinedata
+00228b50	sorted_table_find	Binary search over 12-byte entries {key,v1,v2} (array at +4, count at +8, +0x14 = duplicates allowed); returns match count, writes the index
+00228d70	sorted_table_find_or_invalid	Calls sorted_table_find; writes index -1 on a miss
+00228d10	sorted_table_get_entry	Reads v1 and v2 of the entry at an index (12-byte stride)
+00228d90	sorted_table_lookup	sorted_table_find_or_invalid + sorted_table_get_entry; returns 1 on a hit
+0022cfb0	datafile_table_find_instance	Class hash -> class index (< 0xa5), then sorted_table_lookup by instance-name hash; returns the instance pointer or 0
+0022d400	datafile_find_instance	Searches the manager tables at +0xc, +0x10, +8 and falls back to the base table at +4 unless the flag is set
+0022c8f0	datafile_select_class	Makes a class current (DAT_00301b30) and runs its vtable slot 1 (register_fields) with the registering flag set, filling the field table
