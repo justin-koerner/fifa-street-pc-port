@@ -696,3 +696,181 @@ address	name	basis
 001ab550	anim_chunk_fixup_list	chunk type 0xf: fixes up each referenced chunk
 001a6980	anim_chunk_fixup_dispatch	switch on chunk type 0/0xf/0x16/0x17/0x19, slot 12 of the AnimationBank manager vtable
 000e7a70	db_players_row_view_ctor	initialises the static xdbplayr table object DAT_002e3794, sets vtable 0x0028cc18 and selects row param_2 (FUN_00156be0)
+000a46d0	apt_editavatar_init	djb2 dispatch of the Apt command "EditAvatar" verb "init" in its execute function (vtable slot 1 of the command class)
+000a4ac0	apt_editavatar_script	djb2 dispatch of the Apt command "EditAvatar" verb "script" in its execute function (vtable slot 1 of the command class)
+0008ece0	apt_setlang_set	djb2 dispatch of the Apt command "SetLang" verb "set" in its execute function (vtable slot 1 of the command class)
+000924f0	apt_audiooptions_getoptions	djb2 dispatch of the Apt command "audiooptions" verb "getoptions" in its execute function (vtable slot 1 of the command class)
+00092600	apt_audiooptions_setoptions	djb2 dispatch of the Apt command "audiooptions" verb "setoptions" in its execute function (vtable slot 1 of the command class)
+000928c0	apt_audiooptions_setfocus	djb2 dispatch of the Apt command "audiooptions" verb "setfocus" in its execute function (vtable slot 1 of the command class)
+00092920	apt_audiooptions_musicstate	djb2 dispatch of the Apt command "audiooptions" verb "musicstate" in its execute function (vtable slot 1 of the command class)
+0008dec0	apt_controller_getcontrol	djb2 dispatch of the Apt command "controller" verb "getcontrol" in its execute function (vtable slot 1 of the command class)
+0008df20	apt_controller_setcontrol	djb2 dispatch of the Apt command "controller" verb "setcontrol" in its execute function (vtable slot 1 of the command class)
+0008df90	apt_controller_getvibration	djb2 dispatch of the Apt command "controller" verb "getvibration" in its execute function (vtable slot 1 of the command class)
+0008dfd0	apt_controller_setvibration	djb2 dispatch of the Apt command "controller" verb "setvibration" in its execute function (vtable slot 1 of the command class)
+0008e050	apt_controller_setfilter	djb2 dispatch of the Apt command "controller" verb "setfilter" in its execute function (vtable slot 1 of the command class)
+0008e0a0	apt_controller_numteamcontrollers	djb2 dispatch of the Apt command "controller" verb "numteamcontrollers" in its execute function (vtable slot 1 of the command class)
+0008e0e0	apt_controller_resetunplugged	djb2 dispatch of the Apt command "controller" verb "resetunplugged" in its execute function (vtable slot 1 of the command class)
+0008e130	apt_controller_getcntlstate	djb2 dispatch of the Apt command "controller" verb "getcntlstate" in its execute function (vtable slot 1 of the command class)
+000897c0	apt_controller_resetactive	djb2 dispatch of the Apt command "controller" verb "resetactive" in its execute function (vtable slot 1 of the command class)
+0008fa10	apt_createteam_selectableplayers	djb2 dispatch of the Apt command "createteam" verb "selectableplayers" in its execute function (vtable slot 1 of the command class)
+0008fb20	apt_createteam_selectablestartingfour	djb2 dispatch of the Apt command "createteam" verb "selectablestartingfour" in its execute function (vtable slot 1 of the command class)
+0008fce0	apt_createteam_getsquad	djb2 dispatch of the Apt command "createteam" verb "getsquad" in its execute function (vtable slot 1 of the command class)
+0008fd70	apt_createteam_playerdetails	djb2 dispatch of the Apt command "createteam" verb "playerdetails" in its execute function (vtable slot 1 of the command class)
+0009d4f0	apt_createteam_init	djb2 dispatch of the Apt command "createteam" verb "init" in its execute function (vtable slot 1 of the command class)
+0009d7c0	apt_createteam_initstartingfour	djb2 dispatch of the Apt command "createteam" verb "initstartingfour" in its execute function (vtable slot 1 of the command class)
+0008fe10	apt_createteam_playerposition	djb2 dispatch of the Apt command "createteam" verb "playerposition" in its execute function (vtable slot 1 of the command class)
+0008fe50	apt_createteam_playerpositionstr	djb2 dispatch of the Apt command "createteam" verb "playerpositionstr" in its execute function (vtable slot 1 of the command class)
+0008fee0	apt_createteam_setsquad	djb2 dispatch of the Apt command "createteam" verb "setsquad" in its execute function (vtable slot 1 of the command class)
+0008ff80	apt_createteam_setname	djb2 dispatch of the Apt command "createteam" verb "setname" in its execute function (vtable slot 1 of the command class)
+0008ffe0	apt_createteam_setstartingfour	djb2 dispatch of the Apt command "createteam" verb "setstartingfour" in its execute function (vtable slot 1 of the command class)
+0008fea0	apt_createteam_playername	djb2 dispatch of the Apt command "createteam" verb "playername" in its execute function (vtable slot 1 of the command class)
+0009d5e0	apt_createteam_initsquad	djb2 dispatch of the Apt command "createteam" verb "initsquad" in its execute function (vtable slot 1 of the command class)
+0008f920	apt_createteam_ctrating	djb2 dispatch of the Apt command "createteam" verb "ctrating" in its execute function (vtable slot 1 of the command class)
+000929e0	apt_eatrax_gettraxs	djb2 dispatch of the Apt command "eatrax" verb "gettraxs" in its execute function (vtable slot 1 of the command class)
+00092bc0	apt_eatrax_setstate	djb2 dispatch of the Apt command "eatrax" verb "setstate" in its execute function (vtable slot 1 of the command class)
+00092c10	apt_eatrax_getplaytype	djb2 dispatch of the Apt command "eatrax" verb "getplaytype" in its execute function (vtable slot 1 of the command class)
+00092c30	apt_eatrax_setplaytype	djb2 dispatch of the Apt command "eatrax" verb "setplaytype" in its execute function (vtable slot 1 of the command class)
+00092c70	apt_eatrax_playsong	djb2 dispatch of the Apt command "eatrax" verb "playsong" in its execute function (vtable slot 1 of the command class)
+00092cb0	apt_eatrax_currentsong	djb2 dispatch of the Apt command "eatrax" verb "currentsong" in its execute function (vtable slot 1 of the command class)
+00092d90	apt_eatrax_chyronstate	djb2 dispatch of the Apt command "eatrax" verb "chyronstate" in its execute function (vtable slot 1 of the command class)
+00092dd0	apt_eatrax_screenstate	djb2 dispatch of the Apt command "eatrax" verb "screenstate" in its execute function (vtable slot 1 of the command class)
+00092e40	apt_gameplay_setdifficulty	djb2 dispatch of the Apt command "gameplay" verb "setdifficulty" in its execute function (vtable slot 1 of the command class)
+00092e70	apt_gameplay_getreplays	djb2 dispatch of the Apt command "gameplay" verb "getreplays" in its execute function (vtable slot 1 of the command class)
+00092ea0	apt_gameplay_setreplays	djb2 dispatch of the Apt command "gameplay" verb "setreplays" in its execute function (vtable slot 1 of the command class)
+00092ee0	apt_gameplay_getcamera	djb2 dispatch of the Apt command "gameplay" verb "getcamera" in its execute function (vtable slot 1 of the command class)
+00092f00	apt_gameplay_setcamera	djb2 dispatch of the Apt command "gameplay" verb "setcamera" in its execute function (vtable slot 1 of the command class)
+000d96a0	apt_ingame_rematch	djb2 dispatch of the Apt command "ingame" verb "rematch" in its execute function (vtable slot 1 of the command class)
+0008c210	apt_ingame_forfeit	djb2 dispatch of the Apt command "ingame" verb "forfeit" in its execute function (vtable slot 1 of the command class)
+0009e220	apt_matchup_teaminfo	djb2 dispatch of the Apt command "matchup" verb "teaminfo" in its execute function (vtable slot 1 of the command class)
+0009e300	apt_matchup_lineup	djb2 dispatch of the Apt command "matchup" verb "lineup" in its execute function (vtable slot 1 of the command class)
+0009e3a0	apt_matchup_ratings	djb2 dispatch of the Apt command "matchup" verb "ratings" in its execute function (vtable slot 1 of the command class)
+00092350	apt_matchup_userlineup	djb2 dispatch of the Apt command "matchup" verb "userlineup" in its execute function (vtable slot 1 of the command class)
+0009e460	apt_matchup_teamratings	djb2 dispatch of the Apt command "matchup" verb "teamratings" in its execute function (vtable slot 1 of the command class)
+000a3e00	apt_mc_setautosave	djb2 dispatch of the Apt command "mc" verb "setautosave" in its execute function (vtable slot 1 of the command class)
+000a3f60	apt_mc_save	djb2 dispatch of the Apt command "mc" verb "save" in its execute function (vtable slot 1 of the command class)
+000a4040	apt_mc_load	djb2 dispatch of the Apt command "mc" verb "load" in its execute function (vtable slot 1 of the command class)
+0008d6f0	apt_mc_delete	djb2 dispatch of the Apt command "mc" verb "delete" in its execute function (vtable slot 1 of the command class)
+000a4110	apt_mc_startgame	djb2 dispatch of the Apt command "mc" verb "startgame" in its execute function (vtable slot 1 of the command class)
+0009b480	apt_mc_select	djb2 dispatch of the Apt command "mc" verb "select" in its execute function (vtable slot 1 of the command class)
+0008d720	apt_mc_getautosave	djb2 dispatch of the Apt command "mc" verb "getautosave" in its execute function (vtable slot 1 of the command class)
+0008d130	apt_options_setindex	djb2 dispatch of the Apt command "options" verb "setindex" in its execute function (vtable slot 1 of the command class)
+0009b1c0	apt_options_getoption	djb2 dispatch of the Apt command "options" verb "getoption" in its execute function (vtable slot 1 of the command class)
+0008d090	apt_options_init	djb2 dispatch of the Apt command "options" verb "init" in its execute function (vtable slot 1 of the command class)
+000dd870	apt_options_done	djb2 dispatch of the Apt command "options" verb "done" in its execute function (vtable slot 1 of the command class)
+0009ba50	apt_playerinfo_getcount	djb2 dispatch of the Apt command "playerinfo" verb "getcount" in its execute function (vtable slot 1 of the command class)
+0009bb40	apt_playerinfo_fulllineup	djb2 dispatch of the Apt command "playerinfo" verb "fulllineup" in its execute function (vtable slot 1 of the command class)
+0008eda0	apt_playerinfo_getlineup	djb2 dispatch of the Apt command "playerinfo" verb "getlineup" in its execute function (vtable slot 1 of the command class)
+0009bfc0	apt_playerinfo_setlineup	djb2 dispatch of the Apt command "playerinfo" verb "setlineup" in its execute function (vtable slot 1 of the command class)
+0009c110	apt_playerinfo_details	djb2 dispatch of the Apt command "playerinfo" verb "details" in its execute function (vtable slot 1 of the command class)
+0009d110	apt_playerinfo_position	djb2 dispatch of the Apt command "playerinfo" verb "position" in its execute function (vtable slot 1 of the command class)
+0009d210	apt_playerinfo_playername	djb2 dispatch of the Apt command "playerinfo" verb "playername" in its execute function (vtable slot 1 of the command class)
+0009d2e0	apt_playerinfo_init	djb2 dispatch of the Apt command "playerinfo" verb "init" in its execute function (vtable slot 1 of the command class)
+0009c520	apt_playerinfo_namepos	djb2 dispatch of the Apt command "playerinfo" verb "namepos" in its execute function (vtable slot 1 of the command class)
+0009c770	apt_playerinfo_teamname	djb2 dispatch of the Apt command "playerinfo" verb "teamname" in its execute function (vtable slot 1 of the command class)
+0009c870	apt_playerinfo_skills	djb2 dispatch of the Apt command "playerinfo" verb "skills" in its execute function (vtable slot 1 of the command class)
+0009cd10	apt_playerinfo_ratings	djb2 dispatch of the Apt command "playerinfo" verb "ratings" in its execute function (vtable slot 1 of the command class)
+0008f3a0	apt_playerinfo_playerskill	djb2 dispatch of the Apt command "playerinfo" verb "playerskill" in its execute function (vtable slot 1 of the command class)
+0008f450	apt_playerinfo_playerrating	djb2 dispatch of the Apt command "playerinfo" verb "playerrating" in its execute function (vtable slot 1 of the command class)
+0008ee60	apt_playerinfo_getcpattrs	djb2 dispatch of the Apt command "playerinfo" verb "getcpattrs" in its execute function (vtable slot 1 of the command class)
+0008f200	apt_playerinfo_setcpattrs	djb2 dispatch of the Apt command "playerinfo" verb "setcpattrs" in its execute function (vtable slot 1 of the command class)
+0008f660	apt_playerinfo_nationalteam	djb2 dispatch of the Apt command "playerinfo" verb "nationalteam" in its execute function (vtable slot 1 of the command class)
+0008f7e0	apt_playerinfo_getinfo	djb2 dispatch of the Apt command "playerinfo" verb "getinfo" in its execute function (vtable slot 1 of the command class)
+0008e190	apt_profile_getprofiles	djb2 dispatch of the Apt command "profile" verb "getprofiles" in its execute function (vtable slot 1 of the command class)
+0008e330	apt_profile_createprofile	djb2 dispatch of the Apt command "profile" verb "createprofile" in its execute function (vtable slot 1 of the command class)
+0008e540	apt_profile_selectprofile	djb2 dispatch of the Apt command "profile" verb "selectprofile" in its execute function (vtable slot 1 of the command class)
+0008e5a0	apt_profile_removeprofile	djb2 dispatch of the Apt command "profile" verb "removeprofile" in its execute function (vtable slot 1 of the command class)
+0008e5f0	apt_profile_clearactiveprofile	djb2 dispatch of the Apt command "profile" verb "clearactiveprofile" in its execute function (vtable slot 1 of the command class)
+00090650	apt_rts_getvenues	djb2 dispatch of the Apt command "rts" verb "getvenues" in its execute function (vtable slot 1 of the command class)
+00090870	apt_rts_getplrinfo	djb2 dispatch of the Apt command "rts" verb "getplrinfo" in its execute function (vtable slot 1 of the command class)
+00090910	apt_rts_getearnings	djb2 dispatch of the Apt command "rts" verb "getearnings" in its execute function (vtable slot 1 of the command class)
+00090b60	apt_rts_getka	djb2 dispatch of the Apt command "rts" verb "getka" in its execute function (vtable slot 1 of the command class)
+0009dab0	apt_rts_getnc	djb2 dispatch of the Apt command "rts" verb "getnc" in its execute function (vtable slot 1 of the command class)
+00090ca0	apt_rts_setncinfo	djb2 dispatch of the Apt command "rts" verb "setncinfo" in its execute function (vtable slot 1 of the command class)
+00090db0	apt_rts_getrtsinfo	djb2 dispatch of the Apt command "rts" verb "getrtsinfo" in its execute function (vtable slot 1 of the command class)
+0009e0b0	apt_rts_enterrts	djb2 dispatch of the Apt command "rts" verb "enterrts" in its execute function (vtable slot 1 of the command class)
+00091050	apt_rts_swapplayer	djb2 dispatch of the Apt command "rts" verb "swapplayer" in its execute function (vtable slot 1 of the command class)
+00091140	apt_rts_swapplayerinfo	djb2 dispatch of the Apt command "rts" verb "swapplayerinfo" in its execute function (vtable slot 1 of the command class)
+000912b0	apt_rts_getkitunlock	djb2 dispatch of the Apt command "rts" verb "getkitunlock" in its execute function (vtable slot 1 of the command class)
+000911b0	apt_rts_setdifficulty	djb2 dispatch of the Apt command "rts" verb "setdifficulty" in its execute function (vtable slot 1 of the command class)
+000911f0	apt_rts_unlockedvenue	djb2 dispatch of the Apt command "rts" verb "unlockedvenue" in its execute function (vtable slot 1 of the command class)
+00090f70	apt_rts_overallprogress	djb2 dispatch of the Apt command "rts" verb "overallprogress" in its execute function (vtable slot 1 of the command class)
+00091230	apt_rts_rtscontrol	djb2 dispatch of the Apt command "rts" verb "rtscontrol" in its execute function (vtable slot 1 of the command class)
+0008e6e0	apt_rules_getrules	djb2 dispatch of the Apt command "rules" verb "getrules" in its execute function (vtable slot 1 of the command class)
+0008e7d0	apt_rules_setrules	djb2 dispatch of the Apt command "rules" verb "setrules" in its execute function (vtable slot 1 of the command class)
+0008e6c0	apt_rules_getgametype	djb2 dispatch of the Apt command "rules" verb "getgametype" in its execute function (vtable slot 1 of the command class)
+0008e950	apt_stadium_getvenue	djb2 dispatch of the Apt command "stadium" verb "getvenue" in its execute function (vtable slot 1 of the command class)
+0008e990	apt_stadium_setvenue	djb2 dispatch of the Apt command "stadium" verb "setvenue" in its execute function (vtable slot 1 of the command class)
+0008e9d0	apt_stadium_randomvenue	djb2 dispatch of the Apt command "stadium" verb "randomvenue" in its execute function (vtable slot 1 of the command class)
+0008eb30	apt_stadium_details	djb2 dispatch of the Apt command "stadium" verb "details" in its execute function (vtable slot 1 of the command class)
+0008eaf0	apt_stadium_getcount	djb2 dispatch of the Apt command "stadium" verb "getcount" in its execute function (vtable slot 1 of the command class)
+0009b930	apt_stadium_init	djb2 dispatch of the Apt command "stadium" verb "init" in its execute function (vtable slot 1 of the command class)
+0008eac0	apt_stadium_setvenuebyid	djb2 dispatch of the Apt command "stadium" verb "setvenuebyid" in its execute function (vtable slot 1 of the command class)
+0008eb90	apt_stadium_venuelist	djb2 dispatch of the Apt command "stadium" verb "venuelist" in its execute function (vtable slot 1 of the command class)
+00092f90	apt_starteam_teaminfo	djb2 dispatch of the Apt command "starteam" verb "teaminfo" in its execute function (vtable slot 1 of the command class)
+00093050	apt_starteam_squadinfo	djb2 dispatch of the Apt command "starteam" verb "squadinfo" in its execute function (vtable slot 1 of the command class)
+000931f0	apt_starteam_activeplayer	djb2 dispatch of the Apt command "starteam" verb "activeplayer" in its execute function (vtable slot 1 of the command class)
+00093290	apt_starteam_setplayers	djb2 dispatch of the Apt command "starteam" verb "setplayers" in its execute function (vtable slot 1 of the command class)
+00093320	apt_starteam_swapplayer	djb2 dispatch of the Apt command "starteam" verb "swapplayer" in its execute function (vtable slot 1 of the command class)
+00093230	apt_starteam_playertoswap	djb2 dispatch of the Apt command "starteam" verb "playertoswap" in its execute function (vtable slot 1 of the command class)
+00093380	apt_starteam_setteamidx	djb2 dispatch of the Apt command "starteam" verb "setteamidx" in its execute function (vtable slot 1 of the command class)
+00093400	apt_starteam_delete	djb2 dispatch of the Apt command "starteam" verb "delete" in its execute function (vtable slot 1 of the command class)
+00093480	apt_starteam_setlogo	djb2 dispatch of the Apt command "starteam" verb "setlogo" in its execute function (vtable slot 1 of the command class)
+000934f0	apt_starteam_setname	djb2 dispatch of the Apt command "starteam" verb "setname" in its execute function (vtable slot 1 of the command class)
+00093540	apt_starteam_discard	djb2 dispatch of the Apt command "starteam" verb "discard" in its execute function (vtable slot 1 of the command class)
+0008d7d0	apt_teaminfo_getteam	djb2 dispatch of the Apt command "teaminfo" verb "getteam" in its execute function (vtable slot 1 of the command class)
+0008d780	apt_teaminfo_setteam	djb2 dispatch of the Apt command "teaminfo" verb "setteam" in its execute function (vtable slot 1 of the command class)
+0008d9f0	apt_teaminfo_details	djb2 dispatch of the Apt command "teaminfo" verb "details" in its execute function (vtable slot 1 of the command class)
+0008d920	apt_teaminfo_getcount	djb2 dispatch of the Apt command "teaminfo" verb "getcount" in its execute function (vtable slot 1 of the command class)
+000900c0	apt_teamlogo_updatename	djb2 dispatch of the Apt command "teamlogo" verb "updatename" in its execute function (vtable slot 1 of the command class)
+00090110	apt_teamlogo_getteamids	djb2 dispatch of the Apt command "teamlogo" verb "getteamids" in its execute function (vtable slot 1 of the command class)
+000901b0	apt_teamlogo_getlogo	djb2 dispatch of the Apt command "teamlogo" verb "getlogo" in its execute function (vtable slot 1 of the command class)
+00090280	apt_teamlogo_getcolours	djb2 dispatch of the Apt command "teamlogo" verb "getcolours" in its execute function (vtable slot 1 of the command class)
+000901f0	apt_teamlogo_setlogo	djb2 dispatch of the Apt command "teamlogo" verb "setlogo" in its execute function (vtable slot 1 of the command class)
+00090310	apt_teamlogo_setcolours	djb2 dispatch of the Apt command "teamlogo" verb "setcolours" in its execute function (vtable slot 1 of the command class)
+0009d910	apt_teamlogo_init	djb2 dispatch of the Apt command "teamlogo" verb "init" in its execute function (vtable slot 1 of the command class)
+000903c0	apt_teamlogo_getinuseteams	djb2 dispatch of the Apt command "teamlogo" verb "getinuseteams" in its execute function (vtable slot 1 of the command class)
+000a6b70	apt_thumb_setthumb	djb2 dispatch of the Apt command "thumb" verb "setthumb" in its execute function (vtable slot 1 of the command class)
+000a6c00	apt_thumb_setteamthumb	djb2 dispatch of the Apt command "thumb" verb "setteamthumb" in its execute function (vtable slot 1 of the command class)
+0009b430	apt_thumb_init	djb2 dispatch of the Apt command "thumb" verb "init" in its execute function (vtable slot 1 of the command class)
+0009e5c0	apt_tournament_opponent	djb2 dispatch of the Apt command "tournament" verb "opponent" in its execute function (vtable slot 1 of the command class)
+0009e6b0	apt_tournament_getstage	djb2 dispatch of the Apt command "tournament" verb "getstage" in its execute function (vtable slot 1 of the command class)
+0009e730	apt_tournament_teams	djb2 dispatch of the Apt command "tournament" verb "teams" in its execute function (vtable slot 1 of the command class)
+0009e8d0	apt_tournament_results	djb2 dispatch of the Apt command "tournament" verb "results" in its execute function (vtable slot 1 of the command class)
+0009e7d0	apt_tournament_teamflags	djb2 dispatch of the Apt command "tournament" verb "teamflags" in its execute function (vtable slot 1 of the command class)
+0009e990	apt_tournament_reset	djb2 dispatch of the Apt command "tournament" verb "reset" in its execute function (vtable slot 1 of the command class)
+00090490	apt_visualoptions_getoptions	djb2 dispatch of the Apt command "visualoptions" verb "getoptions" in its execute function (vtable slot 1 of the command class)
+00090520	apt_visualoptions_setoptions	djb2 dispatch of the Apt command "visualoptions" verb "setoptions" in its execute function (vtable slot 1 of the command class)
+0008c130	apt_cmd_getrandom_execute	vtable slot 1 of the Apt command class "getRandom" (vtable listed in apt_cmd_getRandom); dispatches on djb2("sub") verb hashes
+0008c1b0	apt_cmd_getrunlevel_execute	vtable slot 1 of the Apt command class "getRunLevel" (vtable listed in apt_cmd_getRunLevel); dispatches on djb2("sub") verb hashes
+0008cf30	apt_cmd_onfocusgain_execute	vtable slot 1 of the Apt command class "onFocusGain" (vtable listed in apt_cmd_onFocusGain); dispatches on djb2("sub") verb hashes
+0008d450	apt_cmd_playvideo_execute	vtable slot 1 of the Apt command class "PlayVideo" (vtable listed in apt_cmd_PlayVideo); dispatches on djb2("sub") verb hashes
+0008d4d0	apt_cmd_setgamevars_execute	vtable slot 1 of the Apt command class "setGameVars" (vtable listed in apt_cmd_setGameVars); dispatches on djb2("sub") verb hashes
+0008d520	apt_cmd_getconsole_execute	vtable slot 1 of the Apt command class "getConsole" (vtable listed in apt_cmd_getConsole); dispatches on djb2("sub") verb hashes
+0008d5b0	apt_cmd_playgame_execute	vtable slot 1 of the Apt command class "Playgame" (vtable listed in apt_cmd_Playgame); dispatches on djb2("sub") verb hashes
+0009aff0	apt_cmd_ingame_execute	vtable slot 1 of the Apt command class "ingame" (vtable listed in apt_cmd_ingame); dispatches on djb2("sub") verb hashes
+0009b0b0	apt_cmd_oninitscreen_execute	vtable slot 1 of the Apt command class "OnInitScreen" (vtable listed in apt_cmd_OnInitScreen); dispatches on djb2("sub") verb hashes
+0009b3e0	apt_cmd_audiosfx_execute	vtable slot 1 of the Apt command class "audiosfx" (vtable listed in apt_cmd_audiosfx); dispatches on djb2("sub") verb hashes
+0009b660	apt_cmd_controller_execute	vtable slot 1 of the Apt command class "controller" (vtable listed in apt_cmd_controller); dispatches on djb2("sub") verb hashes
+0009b7d0	apt_cmd_profile_execute	vtable slot 1 of the Apt command class "profile" (vtable listed in apt_cmd_profile); dispatches on djb2("sub") verb hashes
+0009b8a0	apt_cmd_rules_execute	vtable slot 1 of the Apt command class "rules" (vtable listed in apt_cmd_rules); dispatches on djb2("sub") verb hashes
+0009b9e0	apt_cmd_setlang_execute	vtable slot 1 of the Apt command class "SetLang" (vtable listed in apt_cmd_SetLang); dispatches on djb2("sub") verb hashes
+0009da50	apt_cmd_visualoptions_execute	vtable slot 1 of the Apt command class "visualoptions" (vtable listed in apt_cmd_visualoptions); dispatches on djb2("sub") verb hashes
+0009e510	apt_cmd_audiooptions_execute	vtable slot 1 of the Apt command class "audiooptions" (vtable listed in apt_cmd_audiooptions); dispatches on djb2("sub") verb hashes
+0009e9e0	apt_cmd_eatrax_execute	vtable slot 1 of the Apt command class "eatrax" (vtable listed in apt_cmd_eatrax); dispatches on djb2("sub") verb hashes
+0009eb80	apt_cmd_gameplay_execute	vtable slot 1 of the Apt command class "gameplay" (vtable listed in apt_cmd_gameplay); dispatches on djb2("sub") verb hashes
+0009ec80	apt_cmd_starteam_execute	vtable slot 1 of the Apt command class "starteam" (vtable listed in apt_cmd_starteam); dispatches on djb2("sub") verb hashes
+000a3000	apt_cmd_gamestats_execute	vtable slot 1 of the Apt command class "gamestats" (vtable listed in apt_cmd_gamestats); dispatches on djb2("sub") verb hashes
+000a3c50	apt_cmd_options_execute	vtable slot 1 of the Apt command class "options" (vtable listed in apt_cmd_options); dispatches on djb2("sub") verb hashes
+000a3df0	apt_cmd_pause_execute	vtable slot 1 of the Apt command class "pause" (vtable listed in apt_cmd_pause); dispatches on djb2("sub") verb hashes
+000a41a0	apt_cmd_teaminfo_execute	vtable slot 1 of the Apt command class "teaminfo" (vtable listed in apt_cmd_teaminfo); dispatches on djb2("sub") verb hashes
+000a42d0	apt_cmd_stadium_execute	vtable slot 1 of the Apt command class "stadium" (vtable listed in apt_cmd_stadium); dispatches on djb2("sub") verb hashes
+000a4410	apt_cmd_playerinfo_execute	vtable slot 1 of the Apt command class "playerinfo" (vtable listed in apt_cmd_playerinfo); dispatches on djb2("sub") verb hashes
+000a4ec0	apt_cmd_createteam_execute	vtable slot 1 of the Apt command class "createteam" (vtable listed in apt_cmd_createteam); dispatches on djb2("sub") verb hashes
+000a50f0	apt_cmd_teamlogo_execute	vtable slot 1 of the Apt command class "teamlogo" (vtable listed in apt_cmd_teamlogo); dispatches on djb2("sub") verb hashes
+000a5240	apt_cmd_rts_execute	vtable slot 1 of the Apt command class "rts" (vtable listed in apt_cmd_rts); dispatches on djb2("sub") verb hashes
+000a5490	apt_cmd_matchup_execute	vtable slot 1 of the Apt command class "matchup" (vtable listed in apt_cmd_matchup); dispatches on djb2("sub") verb hashes
+000a5560	apt_cmd_tournament_execute	vtable slot 1 of the Apt command class "tournament" (vtable listed in apt_cmd_tournament); dispatches on djb2("sub") verb hashes
+000a6e10	apt_cmd_mc_execute	vtable slot 1 of the Apt command class "mc" (vtable listed in apt_cmd_mc); dispatches on djb2("sub") verb hashes
+000a6f40	apt_cmd_editavatar_execute	vtable slot 1 of the Apt command class "EditAvatar" (vtable listed in apt_cmd_EditAvatar); dispatches on djb2("sub") verb hashes
+000a7990	apt_cmd_navto_execute	vtable slot 1 of the Apt command class "NavTo" (vtable listed in apt_cmd_NavTo); dispatches on djb2("sub") verb hashes
+000a7a20	apt_cmd_thumb_execute	vtable slot 1 of the Apt command class "thumb" (vtable listed in apt_cmd_thumb); dispatches on djb2("sub") verb hashes
