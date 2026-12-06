@@ -203,3 +203,4 @@ address	name
 002d63c0	eagl_command_vtbl
 002e3794	xdbplayr_table
 002e37c4	xdbplrst_table
+002ea950	eagl_animation_buffer

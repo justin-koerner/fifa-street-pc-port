@@ -874,3 +874,4 @@ address	name
 000a7990	apt_cmd_navto_execute
 000a7a20	apt_cmd_thumb_execute
 000e8060	db_table_get_xdbplrst
+001a4f70	eagl_skeleton_build_palette
