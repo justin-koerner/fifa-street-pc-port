@@ -202,3 +202,4 @@ address	name
 002e4200	fe_image_slots
 002d63c0	eagl_command_vtbl
 002e3794	xdbplayr_table
+002e37c4	xdbplrst_table

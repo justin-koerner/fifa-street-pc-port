@@ -111,7 +111,6 @@ address	name
 00033f50	entity_fill_from_roster_record
 0001b9a0	entity_fill_from_id_tables
 000e7ae0	db_table_get_000e7ae0
-000e8060	db_table_get_000e8060
 000ea8c0	db_table_get_000ea8c0
 00156c30	db_table_select_field
 00033a50	vt27a898_get_float_0x39c
@@ -874,3 +873,4 @@ address	name
 000a6f40	apt_cmd_editavatar_execute
 000a7990	apt_cmd_navto_execute
 000a7a20	apt_cmd_thumb_execute
+000e8060	db_table_get_xdbplrst
