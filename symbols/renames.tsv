@@ -557,11 +557,12 @@ address	name
 00120250	c3DCrowdRender_ctor
 00137950	cRender2D_ctor
 0010ffd0	cGenericInterfaces_ctor
-00037af0	pathfinderdebugger_ctor
+00037af0	pathfinderdebugger_get_instance
 000c3840	MusicManager_ctor
-00056520	cPlayerPhysics_ctor
+00056520	game_world_ctor
 00156960	cDebugMenuSystem_ctor
 001564c0	letterboxtest_get_instance
 0004a0e0	per_team_object_ctor
 0004a650	per_team_create_player_objects
 00046c60	player_slot_object_ctor
+00053b60	game_teams_ctor
