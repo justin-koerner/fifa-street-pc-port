@@ -687,3 +687,5 @@ address	name	basis
 0019f820	eagl_cmd_set_stream_source
 0019f860	eagl_cmd_set_indices
 001a0890	d3d_set_indices
+001302c0	eagl_resolve_shader_constant	maps constant symbol names (gpModelViewMatrix, EAGLAnimationBuffer, ...) to engine globals
+001a5dd0	eagl_register_animation_bank_class	registers the AnimationBank factory class
