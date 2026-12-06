@@ -1,7 +1,7 @@
 """Pose a skinned character part (tops/hair/head .ord) and write an OBJ. Engine formula (eagl_skeleton_build_skin_matrices, verified in
 decompilation): skin(bone) = inverse_bind(bone) x world_pose(bone) (row vectors: bind space -> bone space -> posed world; the engine multiplies in the other operand order for its own matrix layout, inverse bind = 4x4 at skeleton record +0x30);
 slot matrix = sum w_k * skin(b_k) (tools/skin.py); vertex = v x slot matrix.  Rotation convention (quaternion -> matrix) is checked by the
-self-test: world_bind x inverse_bind must be identity.  Usage: skinpose.py skel0000.ord [part.ord out.obj [bank.ord animation-name frame]]"""
+self-test: world_bind x inverse_bind must be identity.  Usage: skinpose.py skel0000.ord [part.ord out.obj [bank.ord anim[,anim2] key]]"""
 import struct, sys, json
 import eagl, skin
 
@@ -32,12 +32,12 @@ def load_skeleton(path):
                           inv=list(struct.unpack_from('<16f', d, o + 0x30))))
     return bones
 
-def skin_matrices(bones, quats=None):
+def skin_matrices(bones, quats=None, trans=None):
     """quats: {bone: (x,y,z,w)} overriding the bind local rotation. Returns the 16-float skin matrix per bone."""
     world, out = [], []
     for i, b in enumerate(bones):
         q = (quats or {}).get(i, b['quat'])
-        l = local(q, b['pos'], (1, 1, 1))
+        l = local(q, (trans or {}).get(i, b['pos']), (1, 1, 1))
         world.append(l if b['parent'] < 0 else mm(l, world[b['parent']]))
         out.append(mm(b['inv'], world[i]))
     return out
@@ -72,17 +72,30 @@ def part_vertices(d, sm, quats=None):
         res[(model, int(g))] = pts
     return res
 
-def anim_quats(bank, name, frame):
-    """{bone: quat} of one animation frame from the 0x12/0x13 chunks of animexport (translations/other slots ignored: ponytail, add 0x14/0x15 slots 8-10)."""
+def anim_pose(bank, names, frame):
+    """({bone: quat}, {bone: (x,y,z)}) of one key frame from the chunks of the named animations (e.g. ['x_e', 'x_r']).
+    0x12/0x13 give rotations; 0x14/0x15 give float channels addressed by slot = bone*12 + field (fields 8..10 = translation xyz, as in the engine's
+    12-float pose record). Missing translation components keep the bind value. Slots of other fields are ignored."""
     import animexport
-    a = animexport.export(eagl.load(bank, bank[:-4] + '.orl'))[name]
-    q = {}
-    for c in a['chunks']:
-        if c['type'] in (0x12, 0x13):
-            f = c['quat'][min(frame, len(c['quat']) - 1)]
-            for b, v in zip(c['bones'], f):
-                q[b] = tuple(v)
-    return q
+    a = animexport.export(eagl.load(bank, bank[:-4] + '.orl'))
+    q, t = {}, {}
+    for name in names:
+        for c in a[name]['chunks']:
+            if c['type'] in (0x12, 0x13):
+                f = c['quat'][min(frame, len(c['quat']) - 1)]
+                for b, v in zip(c['bones'], f): q[b] = tuple(v)
+            elif c['type'] in (0x14, 0x15):
+                vals = c['values'][min(frame, len(c['values']) - 1)]
+                for slot, v in zip(c['slots'], vals):
+                    b, fld = divmod(slot, 12)
+                    if 8 <= fld <= 10: t.setdefault(b, {})[fld - 8] = v
+    return q, t
+
+def anim_quats(bank, name, frame):
+    return anim_pose(bank, [name], frame)[0]
+
+def with_bind_pos(bones, t):
+    return {b: tuple(c.get(i, bones[b]['pos'][i]) for i in range(3)) for b, c in t.items()}
 
 def write_obj(d, pts, out):
     lines, base = [], 0
@@ -101,5 +114,5 @@ if __name__ == '__main__':
     print('bind self-test: max |skin - I| = %.4f' % max(abs(sm0[i][j] - (1.0 if j % 5 == 0 else 0.0)) for i in range(len(bones)) for j in range(16)))
     if len(sys.argv) > 3:
         d = eagl.load(sys.argv[2], sys.argv[2][:-4] + '.orl')
-        q = anim_quats(sys.argv[4], sys.argv[5], int(sys.argv[6])) if len(sys.argv) > 6 else None
-        write_obj(d, part_vertices(d, skin_matrices(bones, q)), sys.argv[3])
+        q, t = anim_pose(sys.argv[4], sys.argv[5].split(','), int(sys.argv[6])) if len(sys.argv) > 6 else (None, None)
+        write_obj(d, part_vertices(d, skin_matrices(bones, q, with_bind_pos(bones, t) if t else None)), sys.argv[3])
