@@ -642,3 +642,26 @@ address	name	basis
 0022b900	uivar_set_string	stores a string value under a key in a variable map; used with keys startAtSection, startAtSubSection, startAtContext, startAtBackground, startAtScreen
 0022b980	uivar_set_int	formats the int with "%d" and calls uivar_set_string; used with forceReload and gametype
 0022bb20	uivar_get_int	looks up a key (called with currentId) and returns the first int of its value
+000e6590	database_load_xdbnavto	called from database_ctor as ("database", "xdbnavto.adf"); loads that file from the database folder into a static buffer
+000e6680	database_load_xdbvenue	called from database_ctor as ("database", "xdbvenue.adf"); loads that file from the database folder into a static buffer
+000e65f0	database_load_xdbhlptx	called from database_ctor as ("database", "xdbhlptx.adf"); loads that file from the database folder into a static buffer
+000e6710	database_load_xdbplayr	called from database_ctor as ("database", "xdbplayr.adf"); loads that file from the database folder into a static buffer
+000e67a0	database_load_xdbteams	called from database_ctor as ("database", "xdbteams.adf"); loads that file from the database folder into a static buffer
+000e6830	database_load_xdbplrst	called from database_ctor as ("database", "xdbplrst.adf"); loads that file from the database folder into a static buffer
+000e68c0	database_load_xdblogos	called from database_ctor as ("database", "xdblogos.adf"); loads that file from the database folder into a static buffer
+000e6950	database_load_xdbhsvbc	called from database_ctor as ("database", "xdbhsvbc.adf"); loads that file from the database folder into a static buffer
+000e69e0	database_load_xdbcplyr	called from database_ctor as ("database", "xdbcplyr.adf"); loads that file from the database folder into a static buffer
+000e6a40	database_load_xdbtrick	called from database_ctor as ("database", "xdbtrick.adf"); loads that file from the database folder into a static buffer
+000e6ad0	database_load_xdbcteam	called from database_ctor as ("database", "xdbcteam.adf"); loads that file from the database folder into a static buffer
+000e6b60	database_load_xdbhpset	called from database_ctor as ("database", "xdbhpset.adf"); loads that file from the database folder into a static buffer
+000e6bf0	database_load_xdbadsfx	called from database_ctor as ("database", "xdbadsfx.adf"); loads that file from the database folder into a static buffer
+000e6c80	database_load_xdbrsunl	called from database_ctor as ("database", "xdbrsunl.adf"); loads that file from the database folder into a static buffer
+000e6d10	database_load_xdbrsrep	called from database_ctor as ("database", "xdbrsrep.adf"); loads that file from the database folder into a static buffer
+000e6e30	database_load_xdbrstms	called from database_ctor as ("database", "xdbrstms.adf"); loads that file from the database folder into a static buffer
+000e6da0	database_load_xdbrspts	called from database_ctor as ("database", "xdbrspts.adf"); loads that file from the database folder into a static buffer
+000e6ec0	database_load_xdbrstun	called from database_ctor as ("database", "xdbrstun.adf"); loads that file from the database folder into a static buffer
+000e6f50	database_load_xdbeatrx	called from database_ctor as ("database", "xdbeatrx.adf"); loads that file from the database folder into a static buffer
+000e8ce0	database_load_xdbts	called from database_ctor as ("database", "xdbts.adf"); loads that file from the database folder into a static buffer
+000e7010	database_load_xdbkc	called from database_ctor as ("database", "xdbkc.adf"); loads that file from the database folder into a static buffer
+000ebf00	database_ctor	loads the 21 .adf files of data/database/ (xdbnavto ... xdbkc) and creates the singleton DAT_002e3710
+00156cf0	buffer_load_file	builds dir/name (adds a slash) and loads the file with asset_load_file_logged into the buffer (flag, size at +4, data at +8)
