@@ -103,3 +103,8 @@ address	name	basis
 00164d3f	io_queue_start	Initialises one of 32 I/O queues 
 00164b9a	io_job_set_callback	Sets job flags 
 0016492e	io_job_get_result	Switch on job type 
+00229220	str_find_char_len	Scans a C string up to a delimiter char or NUL and returns the length through an out pointer
+000f7ab0	str_parse_int	Decimal parser with optional leading '-' 
+000e1a30	db_record_get_field	Switch on field index returning a packed field of a record 
+0001c990	object_init_from_db_record	Reads ~110 fields via db_record_get_field into an object: copies a wide-char name 
+0010bd30	text_record_parse_by_type	Splits a comma-separated text record 
