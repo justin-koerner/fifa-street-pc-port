@@ -1,7 +1,76 @@
-# FIFA Street (2005) PC Port
+# FIFA Street (2005) – PC Port
 
-Work in progress: a native PC port and remaster of FIFA Street (2005, Xbox version)
-based on static recompilation. You need your own copy of the game.
-This repository contains no game assets or original code.
+![status](https://img.shields.io/badge/status-reverse%20engineering-orange)
+![playable](https://img.shields.io/badge/playable-no-red)
+![assets](https://img.shields.io/badge/game%20assets-not%20included-blue)
+![ai](https://img.shields.io/badge/AI--assisted-yes%2C%20disclosed-lightgrey)
 
-Status: planning / reverse engineering.
+An open-source, native PC port (and later a remaster) of **FIFA Street (2005)**, based on the **Xbox build** (x86, Direct3D 8).
+**Bring your own disc:** this repository contains no game assets and no original binaries or code.
+
+> ## ⚠️ Work in progress – nothing runs yet
+> There is no executable, no build and no playable game. What exists today is the analysis the port will be built on:
+> format decoders, symbol maps and notes about how the original game works. Do not expect a download.
+
+## Current status
+
+Rough estimates by the maintainers, not measured percentages. Last updated 2026-12-06.
+
+| Area | Progress | State |
+|---|---|---|
+| Disc / archive access | `█████████░` ~90% | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
+| Binary analysis (`default.xbe`) | `██░░░░░░░░` ~15% | 1,268 of 11,109 functions named, ~390 vtables grouped, XDK/D3D calls identified |
+| Textures and UI art | `███████░░░` ~70% | SHPX `.xsh` sheets decoded; fonts `.xfn` decoded (6 glyph bytes open) |
+| 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on one head model) |
+| Animations | `██░░░░░░░░` ~20% | Banks listed, chunk fixups and curve evaluator understood, not validated on data |
+| Game data (database, strings, scripts) | `█████░░░░░` ~50% | `.adf` database, `.loc` strings and datafile commands parsed, many columns still unnamed |
+| Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
+| Audio | `██░░░░░░░░` ~20% | Containers identified, stream headers parsed, ADPCM details unverified |
+| Rendering layer (D3D8 → modern API) | `█░░░░░░░░░` ~10% | Engine command interpreter understood; no renderer code yet |
+| Game logic / gameplay | `░░░░░░░░░░` ~0% | not started |
+| Input, networking, save games | `░░░░░░░░░░` ~0% | not started |
+| **Playable build** | `░░░░░░░░░░` **0%** | – |
+
+## Roadmap
+
+- [x] Extract the Xbox disc, load `default.xbe` into Ghidra 12.2 (pinned loader build)
+- [x] Archive and container formats (BIG family, RefPack, SHPX, EAGL ELF objects)
+- [x] Front-end layer classes, database, string and datafile formats
+- [x] Model geometry (vertices, UVs, triangle strips)
+- [ ] Skeletons and animation playback
+- [ ] Audio decode (EA ADPCM streams, sound banks)
+- [ ] Apt UI player or re-implementation of the 100+ screens
+- [ ] Render abstraction layer and kernel shim
+- [ ] Boot to the main menu
+- [ ] Load a pitch and render a match scene
+- [ ] Gameplay, then remaster features
+
+## What is in this repository
+
+| Path | Content |
+|---|---|
+| `tools/` | Python tools for the original formats: `xiso`, `bigtool`, `xsh`, `xfn`, `eagl`, `animbank`, `ast`, `apt`, `aptconst`, `adf`, `loc`, `datafile`, plus Ghidra scripts in `tools/ghidra/` |
+| `symbols/` | Names and addresses recovered from the binary (functions, data labels, vtables) |
+| `docs/` | Hand-off notes and the AI policy |
+| `scripts/` | Build and headless-run helpers for Ghidra |
+| `src/` | Port source (empty so far) |
+
+Findings that are not verified against the binary are marked as such in the tools and docs.
+
+## Using the tools
+
+You need your own legally obtained copy of the game. Extracted files stay on your machine; the `.gitignore` excludes discs, `.xbe` files and extracted data.
+
+```
+python tools/xiso.py extract game.iso out/             # unpack the disc
+python tools/bigtool.py list out/data/models.big      # list a BIG archive (path depends on the disc layout)
+python tools/eagl.py obj head.ord head.orl > head.obj  # export a model
+```
+
+## Legal
+
+This is a fan project for interoperability and preservation. It is not affiliated with or endorsed by Electronic Arts. "FIFA Street" and related names are trademarks of their owners. No copyrighted game data is distributed here; you must supply your own copy of the game.
+
+## AI use
+
+AI tools assisted with analysis, tooling and documentation. Every finding about the original binary is meant to be checked against the binary itself; unverified claims are labelled. See [docs/AI_POLICY.md](docs/AI_POLICY.md).
