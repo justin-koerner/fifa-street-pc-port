@@ -1434,3 +1434,5 @@ address	name	basis
 000a94c0	collmesh_sphere_vs_tri	swept sphere versus one triangle (0x5f7 bytes, not read in detail); returns hit flag, t, normal
 000e70f0	profile_load_from_stream	(stream): vtable slot 0 of the Profile class (vtable 0x28c8b0); reads fields through the stream vtable (+0x24/+0x28/+0x34 typed readers) into g_profile, sets dirty flag +4 on change, restores 4 sub-records via g_profile+0x19c.. vtable slot 0, then per-slot player records (0xce4 bytes) 
 000dd480	profile_get_save_name	vtable slot 2 of Profile: localized save name from g_profile+8 language index ("Saved Game", "Spielstand", "Partida guardada")
+00027610	rng_seed	(this = rng, seed): w0..w5 at +8..+0x1c = seed + {-0xdd2f1aa, -0x77ced917, -0x39db22d1, +0x702c49c, -0x61cac083, +0x6fdf3b64} (the +0x1c word doubles as the step counter), +4 = 0, +0 = seed
+0023aa21	crt_srand	sets the per-thread CRT rand seed (tiddata+0x14); main_loop calls it with the low 32 bits of rdtsc
