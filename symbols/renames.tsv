@@ -1314,3 +1314,10 @@ address	name
 000dc540	pad_action_angle
 000dd080	pad_action_angle_checked
 000dd270	pad_action_value_checked
+00157e30	pad_remap_channel
+00157e00	pad_get_channel_value
+00157e10	pad_set_channel_value
+00157c50	pad_supports_rumble
+00157c60	pad_rumble_start_a
+00157cb0	pad_rumble_start_b
+00157d30	pad_set_rumble_enabled
