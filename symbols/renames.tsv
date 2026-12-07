@@ -1294,3 +1294,7 @@ address	name
 00113440	main_delete_fe
 00135b30	cRender_ctor
 00135c60	video_set_signal_standard
+00157f40	pad_poll
+00158ea0	pad_ctor
+001579b0	pad_reconnect_check
+00157a80	pad_update_rumble
