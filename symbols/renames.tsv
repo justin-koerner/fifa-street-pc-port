@@ -1325,3 +1325,9 @@ address	name
 000570c0	team_get_ball_owner_entry
 00057180	team_is_in_possession
 000571d0	team_is_out_of_possession
+0018eef0	imm_batch_end_a
+0018ef70	imm_batch_flush_a
+0018f1a0	imm_batch_end_b
+0018f4c0	imm_batch_push_vertex_a
+0018f690	imm_batch_push_vertex_b
+0018f7a0	imm_batch_push_vertex_c
