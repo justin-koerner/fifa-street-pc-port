@@ -1520,3 +1520,5 @@ address	name
 00113e40	ball_physics_apply_tunables
 00113d80	ball_physics_fill_tunables
 0004ea60	ball_sim_surface_response
+00011260	ball_aero_drag
+00011290	ball_aero_magnus
