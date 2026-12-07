@@ -1218,3 +1218,5 @@ address	name
 0006f200	gstate_594_update
 00028ac0	gstate_replay_enter
 00028b60	gstate_replay_update
+00229110	event_broadcast
+001448b0	script_event_post
