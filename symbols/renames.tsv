@@ -1107,3 +1107,7 @@ address	name
 001933a0	render_state_set_depth_test
 00193510	render_state_set_field48
 00193540	render_state_apply
+00193d30	eagl_parse_enum_xcd_xfm_xbo_xbf
+00196670	eagl_parse_enum_cm_fm_mmm
+001968f0	eagl_parse_enum_stage_xboxcm_xboxtm
+001a12b0	eagl_parse_enum_pt_s_abm_atm_tm_dtm_tct_cd_dbt
