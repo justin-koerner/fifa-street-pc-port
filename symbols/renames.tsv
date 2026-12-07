@@ -1225,3 +1225,23 @@ address	name	basis
 0005a3f0	ball_launch	common/ai/physics/ball: clamps velocity/spin magnitudes, sets ball state +0x778 to 3 (unless 4/5/6) and releases the possessor (+0x374 -> prev +0x380, clears player+0x9ac); 7 callers incl. 0x63360 and 0x67080
 00063360	ball_kick_angle	ball.cpp: builds direction from angle (sin/cos), random jitter if degenerate, speed default from table DAT_002dc130[type], then ball_launch
 00067080	ball_player_contact_check	ball.cpp: ball-vs-player pickup/touch test (distance^2 gate, 12-frame cooldown +0x87c); on hit calls event_broadcast 0x4e/0x29/0x8d/0x44 and ball_launch; inferred role
+000116e0	fabsf_x87	returns |x| (compare with 0 const DAT_002788c4)
+000117d0	vec3_add	out=a+b
+000119b0	vec3_add_inplace	a+=b
+00011820	vec3_sub	out=a-b
+00011870	vec3_neg	out=-a
+000118b0	vec3_scale	out=v*s
+00011950	vec3_cross	out=a x b (verified formula)
+00011a10	vec3_length	sqrt(x^2+y^2+z^2) via FUN_00169eaa(sqrt)
+00011aa0	vec3_normalize	returns zero vector DAT_002b7a1c when length==0
+00011bd0	vec3_equal	exact compare
+00011c10	vec3_set	out=(x,y,z)
+000121d0	vec3_from_heading	out=(sin a,0,cos a): ground plane is x/z, y is up
+00012210	vec3_rotate_y	rotate about the vertical axis by -angle
+00019350	vec3_copy	12-byte copy
+000113c0	vec4_copy	16-byte copy
+00011db0	vec4_equal	exact compare
+000113e0	aabb_overlap	min at [0..2], max at [4..6]
+000149a0	pitch_axis_a_for_side	copies pitch+0x14 vector, negated (DAT_002789b4) when side!=0
+00014a70	pitch_axis_b_for_side	copies pitch+0x28 vector, negated when side!=0
+00014a10	pitch_axis_a_for_side_negated	pitch_axis_a_for_side * DAT_002789b4
