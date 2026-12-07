@@ -1404,3 +1404,7 @@ address	name	basis
 0016fe40	snd_lock	enters sound critical section, depth counter DAT_002f2ce1
 0016fe60	snd_unlock	leaves sound critical section
 0017be10	snd_mixer_init	allocates mixer state: per-channel buffers (0x20bc each, 64-byte aligned), 0x840 voice scratch, registers callbacks
+000d9a10	pad_recorder_capture	for each channel: quantizes value (ftol) to int16, if changed appends {frame, channel, value, time} to the change list (+0x10, 12-byte records, count +0x18) and updates last-value table (+0xc, 8 bytes/ch)
+000d9b00	pad_recorder_playback	replays recorded change records up to frame param_2: sets each channel via vtable+0x20(ch, short * scale DAT_00279af4); mirror of pad_recorder_capture
+000dc720	pad_clear_channel_flags	per pad: frame counter ++ (+0x3a0), +8 = -1, clears the per-channel record flag bytes (0x1c stride, +0xc/+0xd/+0xf/+0x14 offsets)
+000dc990	pad_manager_clear_flags	if both ids != -1 clears those two pads, else all 5 pads (manager+0xc..)
