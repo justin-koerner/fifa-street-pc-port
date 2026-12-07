@@ -1512,3 +1512,5 @@ address	name	basis
 0006cee0	ai_state_BallOwnerGetBall_update	vtable slot 3 (update) of team AI state class BallOwnerGetBall (role inferred from BallOwnerPassing)
 00059650	ai_state_Keeper_update	vtable slot 3 (update) of team AI state class Keeper (role inferred from BallOwnerPassing)
 000596f0	ai_state_KeeperPass_update	vtable slot 3 (update) of team AI state class KeeperPass (role inferred from BallOwnerPassing)
+00044ad0	ball_track_ctor	(this, ball object): ball track object of 0x1790 bytes: +0 owner, +4..+0x10 zeroed, +0x14/+0x18/+0x1c = 1.0/2.0/3.0, 100 event/keyframe slots at +0xc0 (0x38 stride), copies a 0x22-dword block from +0x16a0 to +0x38, flag +0x1788 = collision enabled; the surface material used by ball_sim_bounce lives at +4 (values loaded elsewhere, unverified)
+00054870	ball_object_ctor	(this, ctx): ball game object: vtables 0x27b080/0x27b038/0x27b02c, allocates the 0x1790-byte track with ball_track_ctor into +0x834, ctx at +0x838
