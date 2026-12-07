@@ -1540,3 +1540,14 @@ address	name
 0007dd60	beat_anim_hash_select
 0007db30	anim_cur_is_beat_taunt_or_turn
 000f6360	geomlib_build_from_chunk
+00072cc0	event_emit_08
+00072d40	event_emit_0b
+00072dc0	event_emit_11
+00072ed0	event_emit_1a
+00072f10	event_emit_1b
+00072f50	event_emit_19
+00072f90	event_emit_1c
+00072fb0	event_emit_16
+00073050	event_emit_26
+000730a0	event_emit_27
+000730d0	event_emit_28
