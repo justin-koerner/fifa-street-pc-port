@@ -1482,3 +1482,5 @@ address	name
 00229be0	plane_distance
 000a8cf0	collmesh_sphere_vs_edge
 00058130	ai_state_debug_draw
+00040d20	team_ai_ctor
+00017650	team_ai_dtor
