@@ -1408,3 +1408,15 @@ address	name
 000d9b00	pad_recorder_playback
 000dc720	pad_clear_channel_flags
 000dc990	pad_manager_clear_flags
+0001a8b0	ball_track_time_to_index
+0001a950	ball_track_sample
+0001a9c0	ball_track_find_closest
+0001ac30	ball_track_find_event
+00019830	ball_event_push
+000325f0	ball_track_init
+00032730	ball_track_pos_lerp
+00032c90	ball_track_orient_slerp
+00032d20	ball_track_state_at
+00032830	ball_track_velocity_at
+0004e0a0	ball_set_owner
+0006d100	ball_update
