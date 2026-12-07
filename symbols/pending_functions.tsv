@@ -224,3 +224,4 @@ address	name	basis
 0024fb80	FUN_0024fb80	gap in Ghidra coverage; address taken by push/mov imm32 (callback/vtable-style reference)
 0024fd80	FUN_0024fd80	gap in Ghidra coverage; address taken by push/mov imm32 (callback/vtable-style reference)
 0024feb0	FUN_0024feb0	gap in Ghidra coverage; address taken by push/mov imm32 (callback/vtable-style reference)
+0006cd00	ai_state_BallOwnerLuring_update	vtable slot 3 of the BallOwnerLuring state class (0x27ad5c); no function exists in Ghidra yet
