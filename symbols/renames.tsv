@@ -1526,3 +1526,10 @@ address	name	basis
 00157dc0	pad_clear_state	clears pad+0x111c.. (0x1b dwords) but keeps the connected byte at +0x111c
 00157ec0	pad_poll_thunk	tail-jumps to vtable +0xa0 (pad_poll), keeps the stack argument = output buffer
 000265b0	passassignment_000265b0	copies the 0x50-dword assignment to +0xc, broadcasts event 0x44 when the pass target (record[2]+4) changes (stored +0x14c), builds a goal chain (goal_new_b line 0x37 + basic goal line 0x38) and commits it
+000228d0	anim_cur_is_one_timer	(player): true if the current action hash (+0x384->+0x7d4) is one of the six one-timer animations (Running/Standing/Strafing/BackPedaling OneTimer, Running/Standing TwoTimer); hashes verified against datafile.txt
+0007ce70	anim_cur_is_trap	(state): true if the current action hash is JogTrapJog, JogTrapStand, StandTrapStand, StandingDirectionalTrap, StrafingDirectionalTrap or goalkeepertree.PickUpBall (djb2 verified)
+000718f0	anim_hash_is_stand_to_dribble	(hash): true for locoballtree DribbleStandTo135/45 Lft/Rgt, StandToDribble90 Lft/Rgt, StandToDribbleBwd, StartToDribble
+00071940	anim_hash_is_dribble_to_stand	(hash): true for locoballtree Dribble*ToStand (135/45/90 Lft/Rgt, Bwd, Fwd) and locomotiontree.RunFwdToStand
+00071b80	anim_hash_is_run_fwd_group	(hash): true for locomotiontree BlockFwd, PannaBlockFwd, RunFwd, RunToSprint, SprintToRun
+00071d70	anim_hash_is_block_move	(hash): true for locomotiontree Block45/90/135 L/R, Block180, BlockFwd, BlockIdle
+00071f20	anim_hash_is_keeper_move	(hash): true for goalkeepertree Move45/90/135 L/R, Move180, MoveFwd
