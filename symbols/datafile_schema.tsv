@@ -1,0 +1,1298 @@
+# addr	register function	kind	field	offset	extra (range/enum/default, raw decompiler text)
+00013e40	cEmotionMixer_register_fields	float	AllStarGame	param_1 + 0x30	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	AllStarGameBase	param_1 + 0x50	"-0.5, 0.9, 2",0
+00013e40	cEmotionMixer_register_fields	float	BallsInCount	param_1 + 0x10	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	CloseScore	param_1 + 0x3c	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	GoAheadRunPresent	param_1 + 0x20	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	HomeTeamMomentum	param_1 + 0x24	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	LargeScoreDiff	param_1 + 0x44	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	MaxInningInGame	param_1 + 0x38	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	MediumScoreDiff	param_1 + 0x40	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	MenOnBase	param_1 + 0x18	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	OutsInInning	param_1 + 0xc	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	PlayOffs	param_1 + 0x28	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	PlayOffsBase	param_1 + 0x48	"-0.5, 0.9, 2",0
+00013e40	cEmotionMixer_register_fields	float	RegularGame	param_1 + 0x34	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	RegularGameBase	param_1 + 0x54	"-0.5, 0.9, 2",0
+00013e40	cEmotionMixer_register_fields	float	Scores	param_1 + 100	"-1.0, 1.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	StadiumIntensity	param_1 + 0x58	"-0.5, 0.9, 2",0
+00013e40	cEmotionMixer_register_fields	float	StarBatter	param_1 + 4	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	StarPitcher	param_1 + 8	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	StrikesInCount	param_1 + 0x14	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	TeamMatchup	param_1 + 0x5c	"-0.5, 0.9, 2",0
+00013e40	cEmotionMixer_register_fields	float	TyingRunPresent	param_1 + 0x1c	"-0.5, 0.5, 2",0
+00013e40	cEmotionMixer_register_fields	float	WorldSeries	param_1 + 0x2c	"0.0, 5.0, 2",0
+00013e40	cEmotionMixer_register_fields	float	WorldSeriesBase	param_1 + 0x4c	"-0.5, 0.9, 2",0
+00013e40	cEmotionMixer_register_fields	float		&DAT_0027900c,param_1 + 0x60,"-1.0, 1.0, 2",0	
+00013e40	cEmotionMixer_register_fields	group_begin		"BaseIntensity"	
+00013e40	cEmotionMixer_register_fields	group_begin		"IntensityAdditives"	
+00013e40	cEmotionMixer_register_fields	group_begin		"IntensityMultipliers"	
+00013e40	cEmotionMixer_register_fields	group_begin		"Responsiveness"	
+00013e40	cEmotionMixer_register_fields	group_begin		"TeamMomentumFactors"	
+00013e40	cEmotionMixer_register_fields	group_end			
+00013e40	cEmotionMixer_register_fields	group_end			
+00013e40	cEmotionMixer_register_fields	group_end			
+00013e40	cEmotionMixer_register_fields	group_end			
+00013e40	cEmotionMixer_register_fields	group_end			
+00013e40	cEmotionMixer_register_fields	int	#GameSamples	param_1 + 0x68	0,0
+00013e40	cEmotionMixer_register_fields	int	#TransientSamples	param_1 + 0x6c	0,0
+000144e0	cSkillTunables_register_fields	bool	UseBallTimeWindowMax	param_1 + 0x14	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseBallTimeWindowMin	param_1 + 0x13	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseCPUFielderCatchAccuracy	param_1 + 0xd	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseCPUFielderThrowAccuracy	param_1 + 0xb	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseCPUFielderThrowPower	param_1 + 0xc	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseHorzBuntContactZone	param_1 + 0x12	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseHorzContactZone	param_1 + 0x11	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UsePitchSpeedApplyMax	param_1 + 6	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UsePitchSpeedApplyMin	param_1 + 4	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UsePowerRandomness	param_1 + 0xe	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseUserAssistTime	param_1 + 9	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseUserCatchAssist	param_1 + 10	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseVertBuntContactZone	param_1 + 0x10	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseVertContactZone	param_1 + 0xf	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	bool	UseWildThrow	param_1 + 8	&PTR_DAT_002795c4,&DAT_002795c8
+000144e0	cSkillTunables_register_fields	float	CPUFielderCatchAccuracy	param_1 + 0x3c	"0, 5, 0.0001",&DAT_002794fc
+000144e0	cSkillTunables_register_fields	float	CPUFielderThrowAccuracy	param_1 + 0x34	"0, 5, 0.0001",&DAT_002794fc
+000144e0	cSkillTunables_register_fields	float	CPUFielderThrowPower	param_1 + 0x38	"0, 5, 0.0001",&DAT_002794fc
+000144e0	cSkillTunables_register_fields	float	HorzBuntContactZone	param_1 + 0x50	"1, 80, 0.1",&DAT_00279320
+000144e0	cSkillTunables_register_fields	float	HorzContactZone	param_1 + 0x4c	"1, 80, 0.1",&DAT_00279348
+000144e0	cSkillTunables_register_fields	float	PitchSpeedApplyMax	param_1 + 0x20	"0, 150, 1",&PTR_DAT_0027956c
+000144e0	cSkillTunables_register_fields	float	PitchSpeedApplyMin	param_1 + 0x18	"0, 150, 1",&DAT_002795ec
+000144e0	cSkillTunables_register_fields	float	PitchSpeedFactorMax	param_1 + 0x24	"0, 2, 0.01",&DAT_00279538
+000144e0	cSkillTunables_register_fields	float	PitchSpeedFactorMin	param_1 + 0x1c	"0, 2, 0.01",&DAT_002795a8
+000144e0	cSkillTunables_register_fields	float	PowerRandomness	param_1 + 0x40	"0, 2, 0.01",&DAT_002793d4
+000144e0	cSkillTunables_register_fields	float	UserAssistTime	param_1 + 0x2c	"0, 2, 0.0001",&DAT_002794fc
+000144e0	cSkillTunables_register_fields	float	UserCatchAssist	param_1 + 0x30	"0, 2, 0.0001",&DAT_002794fc
+000144e0	cSkillTunables_register_fields	float	VertBuntContactZone	param_1 + 0x48	"1, 80, 0.1",&DAT_00279378
+000144e0	cSkillTunables_register_fields	float	VertContactZone	param_1 + 0x44	"1, 80, 0.1",&DAT_002793ac
+000144e0	cSkillTunables_register_fields	float	WildThrow	param_1 + 0x28	"0, 5, 0.0001",&DAT_002794fc
+000144e0	cSkillTunables_register_fields	group_begin		"Batter"	
+000144e0	cSkillTunables_register_fields	group_begin		"Fielders"	
+000144e0	cSkillTunables_register_fields	group_begin		"Timing"	
+000144e0	cSkillTunables_register_fields	group_end			
+000144e0	cSkillTunables_register_fields	group_end			
+000144e0	cSkillTunables_register_fields	group_end			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	bool			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	float			
+00014688	FUN_00014688	group_begin			
+00014688	FUN_00014688	group_begin			
+00014688	FUN_00014688	group_end			
+00014688	FUN_00014688	group_end			
+00014688	FUN_00014688	group_end			
+0001a0f0	cBall_register_fields	float	Fatigue	param_1 + 4	"0.0,5.0,.01",&PTR_DAT_00279924
+0001a0f0	cBall_register_fields	float	MaxSpinRPM	param_1 + 8	"0,3000,0",&PTR_DAT_002798f0
+0001a0f0	cBall_register_fields	float	MinSpinRPM	param_1 + 0xc	"0,3000,0",&PTR_DAT_0027990c
+0001a210	cBallTunables_register_fields	float	StrengthAverage	param_1 + 8	"0,25,.01",0
+0001a210	cBallTunables_register_fields	float	StrengthFast	param_1 + 0xc	"0,25,.01",0
+0001a210	cBallTunables_register_fields	float	StrengthPowerful	param_1 + 0x10	"0,25,.01",0
+0001a210	cBallTunables_register_fields	float	StrengthSoft	param_1 + 4	"0,25,.01",0
+0001a210	cBallTunables_register_fields	group_begin		"ReleaseSpeeds(m/s)"	
+0001a210	cBallTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	float	FastSmoothness	&DAT_002bf044	"0,2,2",&DAT_0027be88
+0006f560	cClothTunables_register_fields	float	Gravity	&DAT_002beeac	"0,300,1",&PTR_DAT_0027becc
+0006f560	cClothTunables_register_fields	float	HairBillow	&DAT_002dcf64	"0,3,2",&DAT_0027be6c
+0006f560	cClothTunables_register_fields	float	HairOutwardFlapping	&DAT_002dcf9c	"0,3,2",&DAT_0027be50
+0006f560	cClothTunables_register_fields	float	HairSideFlapping	&DAT_002dcfa0	"0,3,2",&DAT_002793d4
+0006f560	cClothTunables_register_fields	float	HairSlide	&DAT_002dcf50	"0,3,2",&DAT_0027be6c
+0006f560	cClothTunables_register_fields	float	HairVerticalBounce	&DAT_002bf050	"0,3,2",&DAT_0027be34
+0006f560	cClothTunables_register_fields	float	ShirtBillow	&DAT_002bf048	"0,3,2",&DAT_0027be6c
+0006f560	cClothTunables_register_fields	float	ShirtOutwardFlapping	&DAT_002dcf94	"0,3,2",&DAT_0027be50
+0006f560	cClothTunables_register_fields	float	ShirtSideFlapping	&DAT_002dcf98	"0,3,2",&DAT_002793d4
+0006f560	cClothTunables_register_fields	float	ShirtVerticalBounce	&DAT_002bf04c	"0,3,2",&DAT_0027be34
+0006f560	cClothTunables_register_fields	float	ShortsBillow	&DAT_002dcf7c	"0,3,2",&DAT_0027be6c
+0006f560	cClothTunables_register_fields	float	ShortsOutwardFlapping	&DAT_002dcfa4	"0,3,2",&DAT_0027be50
+0006f560	cClothTunables_register_fields	float	ShortsSideFlapping	&DAT_002dcfa8	"0,3,2",&DAT_002793d4
+0006f560	cClothTunables_register_fields	float	ShortsVerticalBounce	&DAT_002bf054	"0,5,2",&DAT_0027be34
+0006f560	cClothTunables_register_fields	float	SlowSmoothness	&DAT_002bf040	"0,2,2",&DAT_0027bea8
+0006f560	cClothTunables_register_fields	float		&DAT_0027bed0,&DAT_002beea8,"0,10,2",&DAT_0027bef0	
+0006f560	cClothTunables_register_fields	float		&DAT_0027bed8,&DAT_002beea4,"0,10,2",&DAT_0027bef0	
+0006f560	cClothTunables_register_fields	float		&DAT_0027bee0,&DAT_002beea0,"0,10,2",&DAT_0027bef0	
+0006f560	cClothTunables_register_fields	float		&DAT_0027bf04,&DAT_002bee9c,"0,500,1","160.2"	
+0006f560	cClothTunables_register_fields	float		&DAT_0027bf08,&DAT_002bee98,"0,500,1","160.2"	
+0006f560	cClothTunables_register_fields	float		&DAT_0027bf14,&DAT_002bee94,"0,500,1","210.2"	
+0006f560	cClothTunables_register_fields	group_begin		"ChainPhysics"	
+0006f560	cClothTunables_register_fields	group_begin		"Clothing"	
+0006f560	cClothTunables_register_fields	group_begin		"Extension"	
+0006f560	cClothTunables_register_fields	group_begin		"LinearViscosity"	
+0006f560	cClothTunables_register_fields	group_begin		"Shirt"	
+0006f560	cClothTunables_register_fields	group_begin		"Shorts"	
+0006f560	cClothTunables_register_fields	group_begin		&DAT_0027bda4	
+0006f560	cClothTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	group_end			
+0006f560	cClothTunables_register_fields	group_end			
+0006fc20	FUN_0006fc20	callback	matrix2d	"positions"	param_1 + 0xc,0
+0006fc20	FUN_0006fc20	listed_int		&DAT_0027bf68,param_1 + 8, "Run,MissedSave,BallPlay,BeatReaction,BeatPosition,BlockPosition"	
+0006fea0	FUN_0006fea0	callback		&DAT_0027bfb8,"weights",param_1 + 8,0	
+000700c0	FUN_000700c0	callback	playerIDs	"sigids"	param_1 + 4,0
+000701c0	FUN_000701c0	callback	playerIDs	"sigids"	param_1 + 8,0
+000701c0	FUN_000701c0	listed_int	sigtype	param_1 + 4	"Batting,Pitching,Fielding,Celebration,PowerSwing,BodyType"
+00070460	FUN_00070460	callback	eventanimpairlist	"eventanimpairs"	param_1 + 8,0
+00070490	FUN_00070490	callback	footanimpairlist	"footanimpairs"	param_1 + 8,0
+00070680	FUN_00070680	callback	matrix2pi	"angles"	param_1 + 0xc,0
+00070680	FUN_00070680	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection,TackleCollisionDirection,BeatInterceptDirection,RunDisplacementDirection,DirectionToBall,HitByBallDirection,DesiredTrapRunHeading,DirectionToBallTwice,DirectionToBeater,VisibleStrafingDirection,CenterOfPitchDirection,ScorerDirection,OneTimerDirection" 	
+00070930	FUN_00070930	callback	matrix1dx	"scale"	param_1 + 0xc,0
+00070930	FUN_00070930	listed_int		&DAT_0027bf68,param_1 + 8, "SharpTurn,ThrowAngle,ThrowDist,StartAngle,StartSpeed,AnimStyle,IsBareHand,FielderCallBall,LeadOffDist,TeamMomentum,StartAngleSnap,DroppedBall,CatchIntensity,IdleIntensity,ByTheWallType,SmallStepIntensity,HasBall,OnPlaceRotation,UmpireSignal,StopAngle,StopSpeed,RunnerReachStyle,RunnerSlideStyle,StopAngleSnap,HitByBall,OnPlaceRotationIntensity,LeadRetreatStyle,ShortReachDistance,ThrowAngleSnap,RunnerReachIntensity,DodgePitchType,BullpenPitcherCatchType,DoublePlayEvade,ManualActionStick,CatchPerformance,CatchExtension,ThrowAngleSpecial,LeftRightStickDifference,RightStick,IsBaserunner,UseStartToStrafe,ManualWallClimb,RunYAxis,RunYAxisDest,PassDistance,BeatSelect,KickStrength,BallPlaySide,StandRunSprint,TacklerStandRunSprint,TackleFallOrStumble,TrickAbility,RunAction,PrimedDirectionBool,BallHeight,BeatSide,StandRunSprintAlwaysUpdate,StandRunSprintDest,StandRunSprintSmooth,DistanceToBeater,RunningForward" 	
+00070a40	FUN_00070a40	callback		&DAT_0027bfb8,"animlist",iVar1,0	
+00070a40	FUN_00070a40	enum_list	LogicType	param_1 + 8	"Trap,Tackle,Save,AutoTackle,ReflexSave,BeatReaction,",0
+00070a40	FUN_00070a40	float	FitnessTestMultiplier	param_1 + 0x20	"0.1,10",&DAT_002794fc
+00070a40	FUN_00070a40	int	FastestTimeWarp	param_1 + 0x1c	"50,100",&PTR_DAT_0027956c
+00070a40	FUN_00070a40	int	SlowestTimeWarp	param_1 + 0x18	"100,200",&PTR_DAT_0027956c
+00070d20	FUN_00070d20	callback	animChooselist	"animsChoosers"	param_1 + 4,0
+00070d50	FUN_00070d50	callback		&DAT_0027bfb8,"weights",param_1 + 4,0	
+00070d80	FUN_00070d80	listed_int		&DAT_0027bf68,param_1 + 4,"BeatSelect"	
+00070db0	FUN_00070db0	bool	ChooseByRadius	param_1 + 0x38	0,0
+00070db0	FUN_00070db0	callback	matrixcircleradius	"angleradiuslist"	param_1 + 0xc,0
+00070db0	FUN_00070db0	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection" 	
+00070e90	FUN_00070e90	callback	actionstatusanimpairlist	"actionstatusanimpairs"	param_1 + 8,local_400
+00072130	FUN_00072130	bool	enabled	param_1 + 4	0,0
+00072390	FUN_00072390	float	Direction	param_1 + 4	"-6.29,6.29,3",0
+00072420	FUN_00072420	bool	SetDir	param_1 + 5	0,0
+00072420	FUN_00072420	bool	SetPos	param_1 + 4	0,0
+00072570	FUN_00072570	bool	Off4UserCtrl	param_1 + 0x14	"Disables this warper for user controlled players.", &DAT_002795c8
+00072660	FUN_00072660	float	MaxWarpPercent	param_1 + 8	"1.0,99,2",0
+00072660	FUN_00072660	float	MinWarpPercent	param_1 + 4	"0.01,1.0,2",0
+000727d0	FUN_000727d0	bool	enabled	param_1 + 4	0,0
+000727d0	FUN_000727d0	listed_int		&DAT_0027cdf4,param_1 + 8,"ScaleRunSpeed,DetachBall,AttachBall,DeflectBall"	
+00072880	FUN_00072880	bool	direction	param_1 + 7	0,0
+00072880	FUN_00072880	bool	enabled	param_1 + 4	0,0
+00072880	FUN_00072880	bool	timespace	param_1 + 5	0,0
+00072880	FUN_00072880	bool		&DAT_0027ce70,param_1 + 6,0,0	
+00072960	FUN_00072960	bool	enabled	param_1 + 4	0,&DAT_002794fc
+00072960	FUN_00072960	bool	heading_warp	param_1 + 0xe	0,&DAT_002795c8
+00072960	FUN_00072960	bool	use_current_start_end	param_1 + 0xc	0,&DAT_002795c8
+00072960	FUN_00072960	bool	y_warp	param_1 + 0xd	0,&DAT_002795c8
+00072ab0	cLaunchBall_register_fields	bool	AddLaunch	param_1 + 0x20	&DAT_00279b44,&DAT_002794fc
+00072ab0	cLaunchBall_register_fields	enum_list	LaunchPitch	param_1 + 0x24	"PitchDown,PitchFlat,PitchLow,PitchMedium,PitchHigh", "PitchLow"
+00072ab0	cLaunchBall_register_fields	enum_list	LaunchStrength	param_1 + 0x28	"StrengthSoft,StrengthAverage,StrengthFast", "StrengthAverage"
+00072b10	cAlterSpin_register_fields	bool	AnimationControl	param_1 + 0x20	&DAT_00279b44,&DAT_002794fc
+00072b30	cTacklePlayer_register_fields	bool	BlendAnims	param_1 + 6	&DAT_00279b44,&DAT_002794fc
+00072b30	cTacklePlayer_register_fields	bool	RightFootTackle	param_1 + 4	&DAT_00279b44,&DAT_002794fc
+00072b30	cTacklePlayer_register_fields	bool	UseBallBoneForTriggering	param_1 + 5	&DAT_00279b44,&DAT_002795c8
+00072b90	cSlideTackle_register_fields	bool	StartTackle	param_1 + 0x20	0,0
+00072bb0	cTrapBall_register_fields	bool	Attach	param_1 + 0x2c	&PTR_DAT_002795c4,&DAT_002794fc
+00072bb0	cTrapBall_register_fields	float	Direction	param_1 + 0x24	"-180,180",&DAT_002795c8
+00072bb0	cTrapBall_register_fields	float	TrapSpread	param_1 + 0x28	"0,360",&PTR_DAT_0027d060
+00072c10	cDeflectBall_register_fields	enum_list	LaunchPitch	param_1 + 0x28	"PitchDown,PitchFlat,PitchLow,PitchMedium,PitchHigh", "PitchLow"
+00072c10	cDeflectBall_register_fields	enum_list	LaunchStrength	param_1 + 0x2c	"StrengthSoft,StrengthAverage,StrengthFast", "StrengthAverage"
+00072c10	cDeflectBall_register_fields	float	Direction	param_1 + 0x20	"-180,180",&DAT_002795c8
+00072c10	cDeflectBall_register_fields	float	TrapSpread	param_1 + 0x24	"0,360",&PTR_DAT_0027d060
+00072c80	cLeft_register_fields	bool	SetPlayerSpeed	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+00072c80	cLeft_register_fields	float	PlayerSpeed	param_1 + 8	"0,1,.001",&DAT_002795c8
+00072d60	cHeadTracking_register_fields	bool	HeadTrackingOnOff	param_1 + 4	&DAT_00279b44,&DAT_002794fc
+00072d60	cHeadTracking_register_fields	float	DurationSeconds	param_1 + 8	"0,10,.01",&DAT_002794fc
+00072d60	cHeadTracking_register_fields	float	SecondsToTurn	param_1 + 0xc	"0,2,.01",&DAT_002794fc
+00072de0	cAudioTrigger_register_fields	enum_list	TriggerType	param_1 + 4	"TacklePoke,TackleSlide,TackleBody,TackleLoseBall,TacklePower,TackleFun,Lure,BallBounceTrick,FallImpact,FallFull,FoolBeat,HeaderGround,HeaderAir" ,0
+00072de0	cAudioTrigger_register_fields	int	ExtendedData	param_1 + 8	"0, 1000, 1",0
+00072e50	cStyleTrigger_register_fields	bool	AlwaysTrigger	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+00072e50	cStyleTrigger_register_fields	enum_list	BeatAudio	param_1 + 0x14	"Short,Long,Spin",0
+00072e50	cStyleTrigger_register_fields	enum_list	Category	param_1 + 0x10	"Beats,Dekes,Taunts,OneTimer,",0
+00072e50	cStyleTrigger_register_fields	enum_list	PointLevel	param_1 + 0xc	"Level_00,Level_01,Level_02,Level_03,Level_04,Level_05,Level_06,Level_07,Level_08,Level_09,Level_10,Level_11," ,0
+00072e50	cStyleTrigger_register_fields	enum_list	StyleType	param_1 + 8	"RunPanna1,RunPanna2,RunPanna3,RunPanna4,RunOver1,RunOver2,RunOver3,RunOver4,RunAroundVary1,RunAroundVary2,RunAroundVary3,RunAroundVary4,RunAroundSame1,RunAroundSame2,RunAroundSame3,RunAroundSame4,RunWallVary1,RunWallVary2,RunWallVary3,RunWallVary4,RunWallSame1,RunWallSame2,RunWallSame3,RunWallSame4,StandPanna1,StandPanna2,StandPanna3,StandPanna4,StandOver1,StandOver2,StandOver3,StandOver4,StandAround1,StandAround2,StandAround3,StandAround4,StandWall1,StandWall2,StandWall3,StandWall4,ShieldPanna1,ShieldPanna2,ShieldPanna3,ShieldPanna4,ShieldOver1,ShieldOver2,ShieldOver3,ShieldOver4,ShieldAround1,ShieldAround2,ShieldAround3,ShieldAround4,ShieldWall1,ShieldWall2,ShieldWall3,ShieldWall4,DekeRunUp,DekeRunDown,DekeRunLeft,DekeRunRight,DekeStandUp,DekeStandDown,DekeStandLeft,DekeStandRight,DekeShieldUp,DekeShieldDown,DekeShieldLeft,DekeShieldRight,TauntUp,TauntDown,TauntLeft,TauntRight,TauntShiftUp,TauntShiftDown,TauntShiftLeft,TauntShiftRight,DefaultOneTimer,DefaultHighPass,DefaultGoal,HighPassHeader,HighPassHeaderAir,HighPassShoulder,HighPassVolley,HighPass2Touch,HighPassAssPass,HighPassHandStand," ,0
+00072ef0	cFeedbackTrigger_register_fields	hash	Rumble	param_1 + 4	"cForceFeedback"
+00072f30	cChangeLocoState_register_fields	enum_list	LocoState	param_1 + 4	"NoChange,_Unknown,Idle,Run,SavingAbortable,Turn,Trap,Tackle,SlideTackle,Beat,Response,Down,OneTimer,Kick,Tackled,Falling,AutoTackle,AutoTackled,SavingUnabortable,BlockShot,HeaderBlock,FailedHeaderBlock,StandingDeke,RunningDeke,Taunt," ,0
+00072f70	cLaunchParticles_register_fields	enum_list	ParticleEffect	param_1 + 4	"SlideMajor,SlideMinor,",0
+00072fe0	cForceNewChoice_register_fields	bool	ChooseBeat	param_1 + 4	&PTR_DAT_002795c4,&DAT_002794fc
+00073030	cBeatStart_register_fields	float	Offset	param_1 + 4	&DAT_0027d738,&DAT_002795c8
+00073080	cGenericCoolness_register_fields	enum_list	EventType	param_1 + 4	"Beat,OneTimeShot,OneTimePass,GK_Save",&DAT_0027bbbc
+000ba710	FUN_000ba710	float	AmbBedStrmVol%	&DAT_002c2804	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	AmbRndVol%	&DAT_002c2808	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	AmbienceVolume%	&DAT_002c27e8	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	ApplauseVol%	&DAT_002c2828	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	AwayIntro	&DAT_002c2988	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	BadBall	&DAT_002c29a8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceGroundDirtVol%	&DAT_002c2894	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceGroundStoneVol%	&DAT_002c2890	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceGroundVol%	&DAT_002c2850	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceNetVol%	&DAT_002c28e0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceObjectChainFenceVol%	&DAT_002c28b0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceObjectMetalRailVol%	&DAT_002c28b4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceObjectVol%	&DAT_002c28b8	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceObjectWireFenceVol%	&DAT_002c28a8	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceObjectWoodenFenceVol%	&DAT_002c28ac	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBouncePlasticPostVol%	&DAT_002c28a4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBouncePostVol%	&DAT_002c2858	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceTunnelVol%	&DAT_002c28e4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceWallBrickVol%	&DAT_002c2898	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceWallStoneVol%	&DAT_002c289c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceWallVol%	&DAT_002c2854	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	BallBounceWoodenPostVol%	&DAT_002c28a0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Beat2Players	&DAT_002c29c0	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	BeatFailure	&DAT_002c29f8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	BeatSuccess	&DAT_002c29f4	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	BeatUnoriginal	&DAT_002c29fc	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	BirdVol%	&DAT_002c28c0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Breakaway	&DAT_002c2998	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	CPAttribute	&DAT_002c2a04	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	CarVol%	&DAT_002c28c4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	CatchVol%	&DAT_002c2874	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	CheckHeadStart	&DAT_002c2a30	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	CheerOverlayVol%	&DAT_002c2820	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	CheerVol%	&DAT_002c280c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Clearance	&DAT_002c299c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	ComboMultiplier	&DAT_002c2a08	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	CrowdMeter	&DAT_002c2958	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	DeflectedGoal	&DAT_002c29b8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	DribbleVol	&DAT_002c284c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	DryLevelCrowds	&DAT_002c2848	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	DryLevelPlayers	&DAT_002c2838	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	DryLevelSFX	&DAT_002c2844	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	EndGame	&DAT_002c2910	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	EndOfPlay	&DAT_002c290c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	ExertionVol%	&DAT_002c2888	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	FESfxVol	&DAT_002c28f4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	FirstHalfEnd	&DAT_002c2a20	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	FirstToX	&DAT_002c29c8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	FoolBeat	&DAT_002c2a10	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	FootHitVol%	&DAT_002c287c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GameEnd	&DAT_002c293c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamePoint	&DAT_002c2940	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	Gamebreaker	&DAT_002c2a00	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamebreakerCanceled	&DAT_002c2a44	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamebreakerGoal	&DAT_002c2a1c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamebreakerVol%	&DAT_002c28e8	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GamestyleBoring	&DAT_002c296c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamestyleDirty	&DAT_002c2968	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamestyleExciting	&DAT_002c298c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GamestyleGoals	&DAT_002c29a0	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GoalAnticipationVol%	&DAT_002c28dc	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GoalVol%	&DAT_002c281c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GoldenGoal	&DAT_002c29b4	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GoodTeamwork	&DAT_002c2944	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	GrainsCrowdVol%	&DAT_002c2800	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GroundCobblestoneVol%	&DAT_002c28bc	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GroundConcreteVol%	&DAT_002c28d4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GroundDirtVol%	&DAT_002c28d8	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	GruntsVol%	&DAT_002c288c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	HeadHitVol%	&DAT_002c2884	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	HeaderAir	&DAT_002c2a2c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	HeaderGround	&DAT_002c2a28	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	HomeIntro	&DAT_002c2984	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	HudVol%	&DAT_002c28d0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	IngameSpeechVolume%	&DAT_002c2b14	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Intercepted	&DAT_002c2954	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	Interrupt	&DAT_002c2a38	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	IntroFinal	&DAT_002c29d8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	IntroKickabout	&DAT_002c29cc	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	IntroQuarterFinal	&DAT_002c2a34	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	IntroSemifinal	&DAT_002c29d4	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	IntroUpgradeSquad	&DAT_002c29d0	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	JuggleFreestyle	&DAT_002c2a3c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	KeeperConfused	&DAT_002c2934	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	KeeperDelay	&DAT_002c2990	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	KickFootVol%	&DAT_002c285c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	KickHeadVol%	&DAT_002c2864	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	MCHype	&DAT_002c2978	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	MCIntro	&DAT_002c2980	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	MasterVolume%	&DAT_002c27fc	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	MissedShot	&DAT_002c292c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	MissedShotBad	&DAT_002c2924	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	MissedShotNear	&DAT_002c2928	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	MovementVol%	&DAT_002c28ec	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	MusicVolume%	&DAT_002c27e0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	NewBESong	&DAT_002c2948	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	Nutmeg	&DAT_002c291c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	OhOverlayVol%	&DAT_002c2824	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	OhVol%	&DAT_002c2810	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	OneOnOne	&DAT_002c29bc	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	OneTimePass	&DAT_002c29a4	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	OpenNet	&DAT_002c29b0	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PassVol%	&DAT_002c2860	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	PauseEnd	&DAT_002c29f0	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PauseMenuVolume	&DAT_002c2840	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	PauseStart	&DAT_002c29ec	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PlayerFallVol%	&DAT_002c2878	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	PlayerSpeechVol	&DAT_002c2834	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Pointless	&DAT_002c2930	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PostGame	&DAT_002c2938	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PostgameFinal	&DAT_002c29e8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PostgameKickabout	&DAT_002c29dc	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PostgameSemifinal	&DAT_002c29e4	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PostgameUpgradeSquad	&DAT_002c29e0	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PreGameScript	&DAT_002c2914	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	PrevCriticalTime	&DAT_002c2b20	"0.00, 2.00, 0.98",0
+000ba710	FUN_000ba710	float	Replay	&DAT_002c294c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	SFXVolume%	&DAT_002c27e4	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	SaveCaught	&DAT_002c2964	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	SaveParried	&DAT_002c2960	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	ScooterVol%	&DAT_002c28cc	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Score	&DAT_002c2904	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	SecondHalfStart	&DAT_002c2a24	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	SetCrowdMomentSfxVol%	&DAT_002c2830	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	SetPBPLanguage	&DAT_002c2a0c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	ShotChance	&DAT_002c29ac	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	ShoulderHitVol%	&DAT_002c2880	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	SlideVol%	&DAT_002c28f0	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	SpeechIntro1	&DAT_002c2a14	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	SpeechIntro2	&DAT_002c2a18	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	SpeechVolume%	&DAT_002c27dc	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	StartGame	&DAT_002c28f8	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	StartGameIntro	&DAT_002c297c	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	StartOfPlay	&DAT_002c2908	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	StopVolume	&DAT_002c283c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Tackle	&DAT_002c2920	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	TackleLoseBall	&DAT_002c2974	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	TauntOverlayVol%	&DAT_002c2818	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	TauntVol%	&DAT_002c2814	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	Telegraph	&DAT_002c2950	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	TrainVol%	&DAT_002c282c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	TrapChestVol%	&DAT_002c286c	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	TrapFootVol%	&DAT_002c2868	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	TrapHeadVol%	&DAT_002c2870	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	TrickPoints	&DAT_002c2a40	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	TruckVol%	&DAT_002c28c8	"0.0, 1.0, 2",0
+000ba710	FUN_000ba710	float	TwoHalves	&DAT_002c2918	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	VolleyGoal	&DAT_002c29c4	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float	WallPass	&DAT_002c2994	"0.0, 3.0, 2",0
+000ba710	FUN_000ba710	float		&DAT_0027bbbc,&DAT_002c295c,"0.0, 3.0, 2",0	
+000ba710	FUN_000ba710	float		&DAT_00288b44,&DAT_002c2970,"0.0, 3.0, 2",0	
+000ba710	FUN_000ba710	float		&DAT_00288c80,&DAT_002c2900,"0.0, 3.0, 2",0	
+000ba710	FUN_000ba710	float		&DAT_00288c88,&DAT_002c28fc,"0.0, 3.0, 2",0	
+000ba710	FUN_000ba710	group_begin		"Ducker"	
+000ba710	FUN_000ba710	group_begin		"JukeBox"	
+000ba710	FUN_000ba710	group_begin		"MasterVolume"	
+000ba710	FUN_000ba710	group_begin		"PossibleDuplicate"	
+000ba710	FUN_000ba710	group_begin		"SFXGlobals"	
+000ba710	FUN_000ba710	group_begin		"SfxMix"	
+000ba710	FUN_000ba710	group_begin		"SpeechEventDelay"	
+000ba710	FUN_000ba710	group_begin		"SubMasterVolume"	
+000ba710	FUN_000ba710	group_begin		"Volume"	
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	group_end			
+000ba710	FUN_000ba710	int	AmbienceDuck%	&DAT_002c2b34	"0,100,1",0
+000ba710	FUN_000ba710	int	Cheers_large_attack	&DAT_002c2acc	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_large_intensity	&DAT_002c2aec	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_large_reaction	&DAT_002c2ae0	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_large_release	&DAT_002c2ad4	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_large_sustain	&DAT_002c2ad0	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_med_attack	&DAT_002c2ac0	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_med_intensity	&DAT_002c2ae8	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_med_reaction	&DAT_002c2adc	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_med_release	&DAT_002c2ac8	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_med_sustain	&DAT_002c2ac4	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_small_attack	&DAT_002c2ab4	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_small_intensity	&DAT_002c2ae4	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_small_reaction	&DAT_002c2ad8	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_small_release	&DAT_002c2abc	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Cheers_small_sustain	&DAT_002c2ab8	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	CrowdIntensity	&DAT_002c2a68	"0, 1000, 1",0
+000ba710	FUN_000ba710	int	Crowds_fx_send	&DAT_002c2a70	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	FadeInInMS	&DAT_002c2b28	"0,1000,10",0
+000ba710	FUN_000ba710	int	FadeOutInMS	&DAT_002c2b24	"0,1000,10",0
+000ba710	FUN_000ba710	int	Goal_attack	&DAT_002c2b04	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Goal_release	&DAT_002c2b08	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	MusicDuck%	&DAT_002c2b2c	"0,100,1",0
+000ba710	FUN_000ba710	int	Oh_large_attack	&DAT_002c2a90	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_large_intensity	&DAT_002c2ab0	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_large_reaction	&DAT_002c2aa4	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_large_release	&DAT_002c2a98	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_large_sustain	&DAT_002c2a94	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_med_attack	&DAT_002c2a84	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_med_intensity	&DAT_002c2aac	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_med_reaction	&DAT_002c2aa0	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_med_release	&DAT_002c2a8c	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_med_sustain	&DAT_002c2a88	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_small_attack	&DAT_002c2a78	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_small_intensity	&DAT_002c2aa8	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_small_reaction	&DAT_002c2a9c	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_small_release	&DAT_002c2a80	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Oh_small_sustain	&DAT_002c2a7c	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Player_fx_send	&DAT_002c2a74	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	RampIn	&DAT_002c2b0c	"0, 10000, 1",0
+000ba710	FUN_000ba710	int	RampOut	&DAT_002c2b10	"0, 10000, 1",0
+000ba710	FUN_000ba710	int	SFXDuck%	&DAT_002c2b30	"0,100,1",0
+000ba710	FUN_000ba710	int	ScaleCrowdIntesity	&DAT_002c2a60	"0, 100, 1",0
+000ba710	FUN_000ba710	int	ScaleCrowdRampRate	&DAT_002c2a64	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Sfx_fx_send	&DAT_002c2a6c	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Taunt_attack	&DAT_002c2af0	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Taunt_intensity	&DAT_002c2b00	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Taunt_reaction	&DAT_002c2afc	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Taunt_release	&DAT_002c2af8	"0, 32767, 1",0
+000ba710	FUN_000ba710	int	Taunt_sustain	&DAT_002c2af4	"0, 32767, 1",0
+000bc220	cAmbientAudioMixer_register_fields	float	InactivityRallyFreq	param_1 + 0xc	"10.0, 100.0, 2",0
+000bc220	cAmbientAudioMixer_register_fields	group_begin		"HecklerInfo"	
+000bc220	cAmbientAudioMixer_register_fields	group_begin		"Rally"	
+000bc220	cAmbientAudioMixer_register_fields	group_end			
+000bc220	cAmbientAudioMixer_register_fields	group_end			
+000bc220	cAmbientAudioMixer_register_fields	int	NumOfHecklers	param_1 + 4	"1, 10",0
+000bc220	cAmbientAudioMixer_register_fields	int	ShortRally%	param_1 + 8	"0, 100",0
+000d0e90	FUN_000d0e90	bool	HideNet	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+000d0e90	FUN_000d0e90	bool	SnapOnFocus	param_1 + 5	&DAT_00279b44,&DAT_002794fc
+000d0e90	FUN_000d0e90	bool	UpdateOnlyOnce	param_1 + 6	&DAT_00279b44,&DAT_002795c8
+000d0e90	FUN_000d0e90	bool		&DAT_0028a134,param_1 + 7,&DAT_00279b44,&DAT_002794fc	
+000d0e90	FUN_000d0e90	group	UseCamera	0	
+000d0e90	FUN_000d0e90	group	UseDefaultCamera	0	
+000d0f20	FUN_000d0f20	bool			
+000d0f20	FUN_000d0f20	bool			
+000d0f20	FUN_000d0f20	bool			
+000d0f20	FUN_000d0f20	bool			
+000d0f20	FUN_000d0f20	bool			
+000d0f20	FUN_000d0f20	bool			
+000d0f20	FUN_000d0f20	bool	DistanceRelAngles	param_1 + 0x25	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	bool	FreezeCameraAtLimit	param_1 + 0x24	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	bool	LimitHeading	param_1 + 0x18	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	bool	LimitPitch	param_1 + 0xc	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	bool	Rel2UseLimits	param_1 + 0x88	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	bool	UsePlayerHeading	param_1 + 0x70	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	bool	UseTargetLimits	param_1 + 0xa0	&DAT_00279b44,&DAT_002795c8
+000d0f20	FUN_000d0f20	enum_list			
+000d0f20	FUN_000d0f20	enum_list	BodyPart1	param_1 + 0x5c	"Feet,Waist,Head,",0
+000d0f20	FUN_000d0f20	enum_list	BodyPart2	param_1 + 0x80	"Feet,Waist,Head,",0
+000d0f20	FUN_000d0f20	enum_list	TargetObject	param_1 + 0x58	"_None,Marker,Ball,Ball Shadow,Viewport Target,Debug Player,Actor1,Actor2,Actor3,Actor4,Actor5,Actor6,Actor7,Actor8,Actor9,Actor10,Actor11,Actor12,Actor13,CreatePlayer,NatureBall,NatureBallShadow,ManualCamHilite,ManualCamHiliteShadow,BallXAxis,BallZAxis,BallXZAxis,BallProjXAxis,ActorScorer,Actor GK Sieve,Defender1,Defender2,Defender3,Defender4,Defender5,Attacker1,Attacker2,Attacker3,Attacker4,Attacker5,Home1,Home2,Home3,Home4,Away1,Away2,Away3,Away4,ReplayActorOrBall,SmartBall,SmartBallXAxis,LastBallOwner,ReplayShotTaker,GoalAway,GoalHome,IntroLocation,IntroTarget,ReplayActorCoolness,GKSave,ReplayTarget," ,0
+000d0f20	FUN_000d0f20	enum_list	TargetObject2	param_1 + 0x7c	"_None,Marker,Ball,Ball Shadow,Viewport Target,Debug Player,Actor1,Actor2,Actor3,Actor4,Actor5,Actor6,Actor7,Actor8,Actor9,Actor10,Actor11,Actor12,Actor13,CreatePlayer,NatureBall,NatureBallShadow,ManualCamHilite,ManualCamHiliteShadow,BallXAxis,BallZAxis,BallXZAxis,BallProjXAxis,ActorScorer,Actor GK Sieve,Defender1,Defender2,Defender3,Defender4,Defender5,Attacker1,Attacker2,Attacker3,Attacker4,Attacker5,Home1,Home2,Home3,Home4,Away1,Away2,Away3,Away4,ReplayActorOrBall,SmartBall,SmartBallXAxis,LastBallOwner,ReplayShotTaker,GoalAway,GoalHome,IntroLocation,IntroTarget,ReplayActorCoolness,GKSave,ReplayTarget," ,0
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float			
+000d0f20	FUN_000d0f20	float	FOVDamp	param_1 + 0x54	"0,1,0.001",&DAT_002795c8
+000d0f20	FUN_000d0f20	float	HeadDamp	param_1 + 0x4c	"0,1,0.001",0
+000d0f20	FUN_000d0f20	float	Heading	param_1 + 4	PTR_s__3_1415_3_1415__001_002c40d0,0
+000d0f20	FUN_000d0f20	float	MaxHeading	param_1 + 0x20	"-3.2,3.2,0.01",&PTR_DAT_0028a558
+000d0f20	FUN_000d0f20	float	MaxPitch	param_1 + 0x14	"-3.2,3.2,0.01",&PTR_DAT_0028a558
+000d0f20	FUN_000d0f20	float	MinHeading	param_1 + 0x1c	"-3.2,3.2,0.01",&PTR_DAT_0028a558
+000d0f20	FUN_000d0f20	float	MinPitch	param_1 + 0x10	"-3.2,3.2,0.01",&PTR_DAT_0028a558
+000d0f20	FUN_000d0f20	float	Pitch	param_1	PTR_s__3_1415_3_1415__001_002c40d0,0
+000d0f20	FUN_000d0f20	float	PitchDamp	param_1 + 0x48	"0,1,0.001",0
+000d0f20	FUN_000d0f20	float	PlayerHeadingDampen	param_1 + 0x78	"0, 1, 0.01",&DAT_002795c8
+000d0f20	FUN_000d0f20	float	PlayerHeadingOffset	param_1 + 0x74	"-10, 10, 0.1",0
+000d0f20	FUN_000d0f20	float	Rel2MaxAffectY	param_1 + 0x90	"0,2000,0.01",0
+000d0f20	FUN_000d0f20	float	Rel2MaxY	param_1 + 0x8c	"0,200,0.01",0
+000d0f20	FUN_000d0f20	float	RollDamp	param_1 + 0x50	"0,1,0.001",0
+000d0f20	FUN_000d0f20	float	SourceLocDampen	param_1 + 0xcc	"0,1,0.001",&DAT_0027be50
+000d0f20	FUN_000d0f20	float	TargetMaxX	param_1 + 0xb0	"-5000.0,5000.0,.01","5000.0"
+000d0f20	FUN_000d0f20	float	TargetMaxY	param_1 + 0xb4	"-5000.0,5000.0,.01","5000.0"
+000d0f20	FUN_000d0f20	float	TargetMaxZ	param_1 + 0xb8	"-5000.0,5000.0,.01","5000.0"
+000d0f20	FUN_000d0f20	float	TargetMinX	param_1 + 0xa4	"-5000.0,5000.0,.01","-5000.0"
+000d0f20	FUN_000d0f20	float	TargetMinY	param_1 + 0xa8	"-5000.0,5000.0,.01",&PTR_DAT_0028a558
+000d0f20	FUN_000d0f20	float	TargetMinZ	param_1 + 0xac	"-5000.0,5000.0,.01","-5000.0"
+000d0f20	FUN_000d0f20	float	TargetParm1	param_1 + 100	"-1000,1000,0.001",&DAT_002795c8
+000d0f20	FUN_000d0f20	float	TargetParm2	param_1 + 0x68	"-1000,1000,0.001",&DAT_002795c8
+000d0f20	FUN_000d0f20	float	TargetParm3	param_1 + 0x6c	"-1000,1000,0.001",&DAT_002795c8
+000d0f20	FUN_000d0f20	float	TargetXMult	param_1 + 0x94	"-5.0,5.0,.001",&PTR_DAT_00279924
+000d0f20	FUN_000d0f20	float	TargetYMult	param_1 + 0x98	"-5.0,5.0,.001",&PTR_DAT_00279924
+000d0f20	FUN_000d0f20	float	TargetZMult	param_1 + 0x9c	"-5.0,5.0,.001",&PTR_DAT_00279924
+000d0f20	FUN_000d0f20	float	Weight	param_1 + 0x84	"0,1,0.01",0
+000d0f20	FUN_000d0f20	float		&DAT_0028a574,param_1 + 8,PTR_s__3_1415_3_1415__001_002c40d0,0	
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_begin			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group_end			
+000d0f20	FUN_000d0f20	group			
+000d0f20	FUN_000d0f20	group			
+000d0f20	FUN_000d0f20	group	GetRotFromCamera	"Pitch#Heading#Roll"	
+000d0f20	FUN_000d0f20	group	SetCameraRot	"Pitch#Heading#Roll"	
+000d0f20	FUN_000d0f20	hash			
+000d19e0	FUN_000d19e0	bool	RelativeRotation	param_1 + 8	0,&DAT_002795c8
+000d19e0	FUN_000d19e0	bool	UseAnimationCoordinates	param_1 + 0x50	0,&DAT_002795c8
+000d19e0	FUN_000d19e0	bool	UseLocLimits	param_1 + 0x24	&DAT_00279b44,&DAT_002795c8
+000d19e0	FUN_000d19e0	bool	UseMirrorPlayerHeading	param_1 + 9	0,&DAT_002795c8
+000d19e0	FUN_000d19e0	enum_list	LocationObject	param_1	"_None,Marker,Ball,Ball Shadow,Viewport Target,Debug Player,Actor1,Actor2,Actor3,Actor4,Actor5,Actor6,Actor7,Actor8,Actor9,Actor10,Actor11,Actor12,Actor13,CreatePlayer,NatureBall,NatureBallShadow,ManualCamHilite,ManualCamHiliteShadow,BallXAxis,BallZAxis,BallXZAxis,BallProjXAxis,ActorScorer,Actor GK Sieve,Defender1,Defender2,Defender3,Defender4,Defender5,Attacker1,Attacker2,Attacker3,Attacker4,Attacker5,Home1,Home2,Home3,Home4,Away1,Away2,Away3,Away4,ReplayActorOrBall,SmartBall,SmartBallXAxis,LastBallOwner,ReplayShotTaker,GoalAway,GoalHome,IntroLocation,IntroTarget,ReplayActorCoolness,GKSave,ReplayTarget," ,0
+000d19e0	FUN_000d19e0	float	DampingXYZ	param_1 + 0x4c	"0,1,.001",&PTR_DAT_00279924
+000d19e0	FUN_000d19e0	float	LSpringTensionX	param_1 + 0x40	"-5000.0,5000.0,.01","5000.0"
+000d19e0	FUN_000d19e0	float	LSpringTensionY	param_1 + 0x44	"-5000.0,5000.0,.01","5000.0"
+000d19e0	FUN_000d19e0	float	LSpringTensionZ	param_1 + 0x48	"-5000.0,5000.0,.01","5000.0"
+000d19e0	FUN_000d19e0	float	LocMaxX	param_1 + 0x34	"-5000.0,5000.0,.01","5000.0"
+000d19e0	FUN_000d19e0	float	LocMaxY	param_1 + 0x38	"-5000.0,5000.0,.01","5000.0"
+000d19e0	FUN_000d19e0	float	LocMaxZ	param_1 + 0x3c	"-5000.0,5000.0,.01","5000.0"
+000d19e0	FUN_000d19e0	float	LocMinX	param_1 + 0x28	"-5000.0,5000.0,.01","-5000.0"
+000d19e0	FUN_000d19e0	float	LocMinY	param_1 + 0x2c	"-5000.0,5000.0,.01",&PTR_DAT_0028a558
+000d19e0	FUN_000d19e0	float	LocMinZ	param_1 + 0x30	"-5000.0,5000.0,.01","-5000.0"
+000d19e0	FUN_000d19e0	float	XMult	param_1 + 0x18	"-5.0,5.0,.001",&PTR_DAT_00279924
+000d19e0	FUN_000d19e0	float	YMult	param_1 + 0x1c	"-5.0,5.0,.001",&PTR_DAT_00279924
+000d19e0	FUN_000d19e0	float	ZMult	param_1 + 0x20	"-5.0,5.0,.001",&PTR_DAT_00279924
+000d19e0	FUN_000d19e0	float		&DAT_0028a834,param_1 + 0x14,"-12000,12000,.001",0	
+000d19e0	FUN_000d19e0	float		&DAT_0028a838,param_1 + 0x10,"0,12000,.001",0	
+000d19e0	FUN_000d19e0	float		&DAT_0028a84c,param_1 + 0xc,"-12000,12000,.001",0	
+000d19e0	FUN_000d19e0	group_begin		"LocSpringLimits"	
+000d19e0	FUN_000d19e0	group_begin		"Location"	
+000d19e0	FUN_000d19e0	group_begin		"LocationMarker"	
+000d19e0	FUN_000d19e0	group_begin		"LocationMultiplier"	
+000d19e0	FUN_000d19e0	group_begin		"RelativeTo"	
+000d19e0	FUN_000d19e0	group_end			
+000d19e0	FUN_000d19e0	group_end			
+000d19e0	FUN_000d19e0	group_end			
+000d19e0	FUN_000d19e0	group_end			
+000d19e0	FUN_000d19e0	group_end			
+000d19e0	FUN_000d19e0	group	GetDugoutRelativeXYZFromCamera	"X#Y#Z"	
+000d19e0	FUN_000d19e0	group	GetXYZFromCamera	"X#Y#Z"	
+000d19e0	FUN_000d19e0	group	SetCameraXYZ	"X#Y#Z"	
+000d19e0	FUN_000d19e0	hash	LocMarkerName	param_1 + 4	"cLocationObject"
+000d21b0	cCameraPole_register_fields	bool	FunkyGameCamLogic	param_1 + 0x151	&DAT_00279b44,&DAT_002794fc
+000d21b0	cCameraPole_register_fields	bool	MangleLength	param_1 + 0x44	&DAT_00279b44,&DAT_002795c8
+000d21b0	cCameraPole_register_fields	bool	RelativeRotation	param_1 + 0x10	&DAT_00279b44,&DAT_002795c8
+000d21b0	cCameraPole_register_fields	bool	TestWallCollisions	param_1 + 0x150	&DAT_00279b44,&DAT_002795c8
+000d21b0	cCameraPole_register_fields	callback	splinedata	"PoleDampening"	param_1 + 0x18, "Delta Radians,0,3.1415927,Damp Percent,0,1"
+000d21b0	cCameraPole_register_fields	enum_list	RelativeObject	param_1 + 0xc	"_None,Marker,Ball,Ball Shadow,Viewport Target,Debug Player,Actor1,Actor2,Actor3,Actor4,Actor5,Actor6,Actor7,Actor8,Actor9,Actor10,Actor11,Actor12,Actor13,CreatePlayer,NatureBall,NatureBallShadow,ManualCamHilite,ManualCamHiliteShadow,BallXAxis,BallZAxis,BallXZAxis,BallProjXAxis,ActorScorer,Actor GK Sieve,Defender1,Defender2,Defender3,Defender4,Defender5,Attacker1,Attacker2,Attacker3,Attacker4,Attacker5,Home1,Home2,Home3,Home4,Away1,Away2,Away3,Away4,ReplayActorOrBall,SmartBall,SmartBallXAxis,LastBallOwner,ReplayShotTaker,GoalAway,GoalHome,IntroLocation,IntroTarget,ReplayActorCoolness,GKSave,ReplayTarget," ,0
+000d21b0	cCameraPole_register_fields	float	MaxLength	param_1 + 0x4c	"-1000,1000,0.001",&PTR_DAT_0028a558
+000d21b0	cCameraPole_register_fields	float	MinLength	param_1 + 0x48	"-1000,1000,0.001",&PTR_DAT_0028a558
+000d21b0	cCameraPole_register_fields	float	OffsetParm1	param_1 + 0x30	"-1000,1000,0.001",&PTR_DAT_0028a558
+000d21b0	cCameraPole_register_fields	float	OffsetParm2	param_1 + 0x34	"-1000,1000,0.001",&PTR_DAT_0028a558
+000d21b0	cCameraPole_register_fields	float	OffsetParm3	param_1 + 0x38	"-1000,1000,0.001",&PTR_DAT_0028a558
+000d21b0	cCameraPole_register_fields	float	OffsetX	param_1 + 0x24	"-100,100,.01",0
+000d21b0	cCameraPole_register_fields	float	OffsetY	param_1 + 0x28	"-100,100,.01",0
+000d21b0	cCameraPole_register_fields	float	OffsetZ	param_1 + 0x2c	"-100,100,.01",0
+000d21b0	cCameraPole_register_fields	float	PoleHeading	param_1 + 0x54	PTR_s__3_1415_3_1415__001_002c40d0,0
+000d21b0	cCameraPole_register_fields	float	PoleLength	param_1 + 0x40	"0,400,.01",0
+000d21b0	cCameraPole_register_fields	float	PolePitch	param_1 + 0x58	PTR_s__3_1415_3_1415__001_002c40d0,0
+000d21b0	cCameraPole_register_fields	float	PosDamp	param_1 + 0x3c	"0,1,0.001",&DAT_002795c8
+000d21b0	cCameraPole_register_fields	float	RelativeDomain	param_1 + 0x50	"-1000,1000,0.001",&DAT_002804a8
+000d21b0	cCameraPole_register_fields	float	RotateParm1	param_1 + 0x14	"-100,100,0.001",&PTR_DAT_00279924
+000d21b0	cCameraPole_register_fields	group_begin		"Length"	
+000d21b0	cCameraPole_register_fields	group_begin		"Location"	
+000d21b0	cCameraPole_register_fields	group_begin		"PoleRelativeTo"	
+000d21b0	cCameraPole_register_fields	group_end			
+000d21b0	cCameraPole_register_fields	group_end			
+000d21b0	cCameraPole_register_fields	group_end			
+000d21b0	cCameraPole_register_fields	group	GetXYZFromCameraFeet	"OffsetX#OffsetY#OffsetZ"	
+000d21b0	cCameraPole_register_fields	group	SetCameraXYZFeet	"OffsetX#OffsetY#OffsetZ"	
+000d25c0	cRunnerCam_register_fields	float			
+000d25c0	cRunnerCam_register_fields	float	OffsetPosX	param_1 + 0xc	"-100,100,.01",0
+000d25c0	cRunnerCam_register_fields	float	OffsetPosY	param_1 + 0x10	"-100,100,.01",0
+000d25c0	cRunnerCam_register_fields	float	OffsetPosZ	param_1 + 0x14	"-100,100,.01",0
+000d25c0	cRunnerCam_register_fields	float	PosDamp	param_1 + 0x18	"0,1,0.001",&DAT_002795c8
+000d25c0	cRunnerCam_register_fields	float		&DAT_0028aaac,param_1 + 0x24,"-100,100,.01",0	
+000d25c0	cRunnerCam_register_fields	float		&DAT_0028aab4,param_1 + 0x20,"-100,100,.01",0	
+000d25c0	cRunnerCam_register_fields	float		&DAT_0028aabc,param_1 + 0x1c,"-100,100,.01",0	
+000d25c0	cRunnerCam_register_fields	group_begin			
+000d25c0	cRunnerCam_register_fields	group_begin			
+000d25c0	cRunnerCam_register_fields	group_end			
+000d25c0	cRunnerCam_register_fields	group_end			
+000d2920	cCameraSpline_register_fields	callback	splinedata	"LocationChannelX"	param_1 + 8,"Frames,0,150,X,-10000,10000"
+000d2920	cCameraSpline_register_fields	callback	splinedata	"LocationChannelY"	param_1 + 0x14,"Frames,0,150,Y,-10000,10000"
+000d2920	cCameraSpline_register_fields	callback	splinedata	"LocationChannelZ"	param_1 + 0x20,"Frames,0,150,Z,-10000,10000"
+000d2920	cCameraSpline_register_fields	callback	splinedata	"TargetChannelX"	param_1 + 0x2c,"Frames,0,150,X,-10000,10000"
+000d2920	cCameraSpline_register_fields	callback	splinedata	"TargetChannelY"	param_1 + 0x38,"Frames,0,150,Y,-10000,10000"
+000d2920	cCameraSpline_register_fields	callback	splinedata	"TargetChannelZ"	param_1 + 0x44,"Frames,0,150,Z,-10000,10000"
+000d2920	cCameraSpline_register_fields	group_begin		"LocationChannels"	
+000d2920	cCameraSpline_register_fields	group_begin		"TargetChannels"	
+000d2920	cCameraSpline_register_fields	group_end			
+000d2920	cCameraSpline_register_fields	group_end			
+000d3120	cCameraGroup_register_fields	bool	CheckForObjects	param_1 + 0x18	&DAT_00279b44,&DAT_002795c8
+000d3120	cCameraGroup_register_fields	callback	localscriptassets	"assets"	param_1 + 0xc,"cCameraBasic,cCameraPole"
+000d3120	cCameraGroup_register_fields	group_begin		"Cameras"	
+000d3120	cCameraGroup_register_fields	group_end			
+000d3120	cCameraGroup_register_fields	listed_int	SelectionCriteria	param_1 + 0x1c	PTR_s_ClosestToBall_ClosestToScorer_Cl_002c4148
+000d35c0	cCameraShake_register_fields	callback	splinedata	"HeadingAmplitude"	param_1 + 0x1c,"Time,0,3,Intensity,0,1"
+000d35c0	cCameraShake_register_fields	callback	splinedata	"PitchAmplitude"	param_1 + 0x10,"Time,0,3,Intensity,0,1"
+000d35c0	cCameraShake_register_fields	float	Duration	param_1 + 4	"0,3,.001",&DAT_002794fc
+000d35c0	cCameraShake_register_fields	float	HeadingFrequency	param_1 + 0xc	"1,60,.01",&DAT_002804a8
+000d35c0	cCameraShake_register_fields	float	PitchFrequency	param_1 + 8	"1,60,.01",&DAT_002804a8
+000d35c0	cCameraShake_register_fields	group_begin		"DurationGroup"	
+000d35c0	cCameraShake_register_fields	group_begin		"Heading"	
+000d35c0	cCameraShake_register_fields	group_begin		"Pitch"	
+000d35c0	cCameraShake_register_fields	group_end			
+000d35c0	cCameraShake_register_fields	group_end			
+000d35c0	cCameraShake_register_fields	group_end			
+000d9ca0	cForceFeedback_register_fields	callback	splinedata	"FastRumbleSpline"	param_1 + 0xc,"Time,0,3,Intensity,0,1"
+000d9ca0	cForceFeedback_register_fields	callback	splinedata	"SlowRumbleSpline"	param_1 + 0x18,"Time,0,3,Intensity,0,1"
+000d9ca0	cForceFeedback_register_fields	float	Duration	param_1 + 4	"0,3,.001",&DAT_002794fc
+000d9ca0	cForceFeedback_register_fields	group_begin		"DurationGroup"	
+000d9ca0	cForceFeedback_register_fields	group_begin		"FastRumble"	
+000d9ca0	cForceFeedback_register_fields	group_begin		"SlowRumble"	
+000d9ca0	cForceFeedback_register_fields	group_end			
+000d9ca0	cForceFeedback_register_fields	group_end			
+000d9ca0	cForceFeedback_register_fields	group_end			
+000f76a0	cHudShake_register_fields	callback	splinedata	"HudXOffset"	param_1 + 8,"Time,0,2,Offset,-4,4"
+000f76a0	cHudShake_register_fields	callback	splinedata	"HudYOffset"	param_1 + 0x14,"Time,0,2,Offset,-4,4"
+000f76a0	cHudShake_register_fields	float	Duration	param_1 + 4	"0,2,.001",&DAT_002794fc
+000f76a0	cHudShake_register_fields	group_begin		"DurationGroup"	
+000f76a0	cHudShake_register_fields	group_begin		"XOffset"	
+000f76a0	cHudShake_register_fields	group_begin		"YOffset"	
+000f76a0	cHudShake_register_fields	group_end			
+000f76a0	cHudShake_register_fields	group_end			
+000f76a0	cHudShake_register_fields	group_end			
+00111b10	FUN_00111b10	bool			
+00111b10	FUN_00111b10	bool			
+00111b10	FUN_00111b10	bool	DebugText	&DAT_002e4604	0,0
+00111b10	FUN_00111b10	bool	DisplayNames	&DAT_002e4641	0,0
+00111b10	FUN_00111b10	bool	FrameNumberOnPreview	&DAT_00302611	
+00111b10	FUN_00111b10	bool	ViewportTest	&DAT_002dc168	0,0
+00111b10	FUN_00111b10	callback			
+00111b10	FUN_00111b10	float			
+00111b10	FUN_00111b10	group_begin			
+00111b10	FUN_00111b10	group_end			
+00122970	FUN_00122970	bool			
+00122970	FUN_00122970	float			
+00122970	FUN_00122970	float			
+00122970	FUN_00122970	float			
+00122970	FUN_00122970	float			
+00122970	FUN_00122970	float			
+00122970	FUN_00122970	float			
+00122970	FUN_00122970	float		&uStack_18	
+00122970	FUN_00122970	float		acStack_c + -0x18,iVar1 + -4,"0, 1, 0.01",&DAT_002794fc	
+00122970	FUN_00122970	group_begin			
+00122970	FUN_00122970	group_begin			
+00122970	FUN_00122970	group_begin			
+00122970	FUN_00122970	group_begin		"COURT_IRRADIANCE"	
+00122970	FUN_00122970	group_end			
+00122970	FUN_00122970	group_end			
+00122970	FUN_00122970	group_end			
+00122970	FUN_00122970	group_end			
+00122970	FUN_00122970	int3			
+00122970	FUN_00122970	int3			
+00122970	FUN_00122970	int3			
+00123980	FUN_00123980	callback	Irradiance	"IrradCoefficients"	param_1 + 4,0
+00123be0	cParticleEmitter_register_fields	bool	BurstEmitter	param_1 + 0xfd	&DAT_00279b44,&DAT_002795c8
+00123be0	cParticleEmitter_register_fields	bool	DirectionByRadius	param_1 + 0xfc	&DAT_00279b44,&DAT_002795c8
+00123be0	cParticleEmitter_register_fields	bool	NewEmitterCalcs	param_1 + 0xa8	&DAT_00279b44,&DAT_002795c8
+00123be0	cParticleEmitter_register_fields	float			
+00123be0	cParticleEmitter_register_fields	float	AccelerationY	param_1 + 0x74	"-1000,1000,10",0
+00123be0	cParticleEmitter_register_fields	float	Angle	param_1 + 0x80	"0,360,5",0
+00123be0	cParticleEmitter_register_fields	float	AngleVar	param_1 + 0x84	"0,360,5",0
+00123be0	cParticleEmitter_register_fields	float	EmissionRate	param_1 + 0x90	"0,100,1",0
+00123be0	cParticleEmitter_register_fields	float	EmitterDuration	param_1 + 0x94	"-1,25,0.1",0
+00123be0	cParticleEmitter_register_fields	float	EmitterRadius	param_1 + 0xac	"0,100,0.1",0
+00123be0	cParticleEmitter_register_fields	float	EndSize	param_1 + 0x7c	"0,300,0",0
+00123be0	cParticleEmitter_register_fields	float	ParticleLife	param_1 + 4	"0,25,0.1",0
+00123be0	cParticleEmitter_register_fields	float	ParticleLifeVar	param_1 + 8	"0,25,0.1",0
+00123be0	cParticleEmitter_register_fields	float	SpinVar	param_1 + 0x8c	"-3600,3600,10",0
+00123be0	cParticleEmitter_register_fields	float	Spread	param_1 + 0x68	"0,180,5",0
+00123be0	cParticleEmitter_register_fields	float	StartSize	param_1 + 0x78	"0,300,5",0
+00123be0	cParticleEmitter_register_fields	float	Velocity	param_1 + 0x6c	0,0
+00123be0	cParticleEmitter_register_fields	float	VelocityVariance	param_1 + 0x70	"0,1000,0.5",0
+00123be0	cParticleEmitter_register_fields	float		&DAT_00295810,param_1 + 0x88,"-3600,3600,10",0	
+00123be0	cParticleEmitter_register_fields	float		&DAT_00295908,param_1 + 0xa0,"-1,1,0.01",0	
+00123be0	cParticleEmitter_register_fields	float		&DAT_00295910,param_1 + 0x9c,"-1,1,0.01",0	
+00123be0	cParticleEmitter_register_fields	float		&DAT_00295918,param_1 + 0x98,"-1,1,0.01",0	
+00123be0	cParticleEmitter_register_fields	float		&pcStack_28,param_1 + -4,"-6000,6000,0.01",0	
+00123be0	cParticleEmitter_register_fields	float	acStack_1c	param_1	
+00123be0	cParticleEmitter_register_fields	group_begin		"Cloned"	
+00123be0	cParticleEmitter_register_fields	group_begin		"Common"	
+00123be0	cParticleEmitter_register_fields	group_begin		"Movement"	
+00123be0	cParticleEmitter_register_fields	group_begin		"NewCalcs"	
+00123be0	cParticleEmitter_register_fields	group_begin		auStack_14	
+00123be0	cParticleEmitter_register_fields	group_end			
+00123be0	cParticleEmitter_register_fields	group_end			
+00123be0	cParticleEmitter_register_fields	group_end			
+00123be0	cParticleEmitter_register_fields	group_end			
+00123be0	cParticleEmitter_register_fields	group_end			
+00123be0	cParticleEmitter_register_fields	int	MeshCount	param_1 + 0x1c	"0,6,1",0
+00123be0	cParticleEmitter_register_fields	listed_int	EmitterType	param_1 + 0x18	PTR_s_Default__Movement___Simplified_C_002c5954
+00123be0	cParticleEmitter_register_fields	listed_int	GeoPrimStateType	param_1 + 0xc	PTR_s_Additive_Z_Additive_No_Z_Alpha_Z_002c5994
+00123be0	cParticleEmitter_register_fields	listed_int	Texture	param_1 + 0x14	PTR_s_blbs_brst_ddit_dust_flar_smkl_sm_002c5958
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float			
+001241c0	cFxSystem_register_fields	float	Friction	param_1 + 0x24	0,0
+001241c0	cFxSystem_register_fields	float	Velocity	param_1 + 0x20	0,0
+001241c0	cFxSystem_register_fields	group_begin			
+001241c0	cFxSystem_register_fields	group_begin		"Emitters"	
+001241c0	cFxSystem_register_fields	group_begin		"Movement"	
+001241c0	cFxSystem_register_fields	group_end			
+001241c0	cFxSystem_register_fields	group_end			
+001241c0	cFxSystem_register_fields	group_end			
+001241c0	cFxSystem_register_fields	hash			
+001241c0	cFxSystem_register_fields	int			
+001241c0	cFxSystem_register_fields	int	NumEmitters	param_1 + 0x28	acStack_e0 + 0xac,0
+001241c0	cFxSystem_register_fields	listed_int	Looping	param_1 + 5	PTR_s_Emit_Once_Loop__002c5998
+00126240	FUN_00126240	bool	DISPLAY_CATCHER_IN_BATTER_PITCHER_VIEW	param_1 + 0x20	0,0
+00126240	FUN_00126240	bool	DISPLAY_CROWDS	param_1 + 0x1d	0,0
+00126240	FUN_00126240	bool	DISPLAY_PIP_WINDOWS	param_1 + 0x1f	0,0
+00126240	FUN_00126240	bool	DISPLAY_UMPIRES	param_1 + 0x1e	0,0
+00126240	FUN_00126240	bool	ENABLE_DUST_CLOUD_EFFECT	param_1 + 0x19	0,0
+00126240	FUN_00126240	bool	ENABLE_FRONTEND_MOVIES	param_1 + 0x1a	0,0
+00126240	FUN_00126240	bool	ENABLE_HELMET_ENVIRONMENT_MAPS	param_1 + 0x18	0,0
+00126240	FUN_00126240	bool	ENABLE_LIVE_JUMBOTRONS	param_1 + 0x1b	0,0
+00126240	FUN_00126240	bool	ENABLE_PLAYER_SHADOWS	param_1 + 0x1c	0,0
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_AT_BAT	param_1 + 0x2c	0,0
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_IN_FIELD	param_1 + 0x30	0,0
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_TEAM_AT_BAT	param_1 + 0x24	0,0
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_TEAM_IN_FIELD	param_1 + 0x28	0,0
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_AT_BAT	param_1 + 0x34	0,0
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_IN_FIELD	param_1 + 0x38	0,0
+00126240	FUN_00126240	int	PLAYER_LOD_0_HRD_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_0_INGAME_MIN_IMPORTANCE	param_1 + 4	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_0_JUMBOTRON_MIN_IMPORTANCE	iVar2	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_0_OUTOFGAME_MIN_IMPORTANCE	param_1 + 8	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_1_HRD_MIN_IMPORTANCE	iVar2	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_1_INGAME_MIN_IMPORTANCE	param_1 + 8	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_1_JUMBOTRON_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_1_OUTOFGAME_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_2_HRD_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_2_INGAME_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_2_JUMBOTRON_MIN_IMPORTANCE	param_1 + 0x18	"0,1000,1",0
+00126240	FUN_00126240	int	PLAYER_LOD_2_OUTOFGAME_MIN_IMPORTANCE	iVar2	"0,1000,1",0
+00126240	FUN_00126240	int	SCREEN_RES_INDEX	iVar1	0,0
+0013a130	cScript_register_fields	bool	HideUnusedPlayers	param_1 + 0x168	&DAT_00279b44,&DAT_002795c8
+0013a130	cScript_register_fields	bool	HideUnusedPlayers	param_1 + 0x168	&DAT_00279b44,&DAT_002795c8
+0013a130	cScript_register_fields	bool	ScalePlayerHeights	param_1 + 0x161	&DAT_00279b44,&DAT_002795c8
+0013a130	cScript_register_fields	bool	ScalePlayerHeights	param_1 + 0x161	&DAT_00279b44,&DAT_002795c8
+0013a130	cScript_register_fields	bool	ScriptRelativeToPitchEnd	param_1 + 0x160	&DAT_00279b44,&DAT_002795c8
+0013a130	cScript_register_fields	bool	ScriptRelativeToPitchEnd	param_1 + 0x160	&DAT_00279b44,&DAT_002795c8
+0013a130	cScript_register_fields	bool		acStack_42 + -10,param_1 + -4	
+0013a130	cScript_register_fields	bool		acStack_42 + -10,param_1 + -4	
+0013a130	cScript_register_fields	callback			
+0013a130	cScript_register_fields	callback			
+0013a130	cScript_register_fields	callback	linearscript	"funclist"	param_1 + 0x14c, "cGoto,cGosub,cPause,cDebugPrint,cGeneralScriptConditional,cReturn,cSetCamera,cGameplayCamera,cLoop,cStopScript,cWait,cScriptReplay,cBlendCameras,cSimToEndOfPlay,cTransitionWipe,cScriptStopSavingReplay,cSpawnProcess,cSetDepthOfField,cScriptLoadAnimations,cScriptViewport,cScriptFireEvent,cWaitForActiveActors,cGosubRandom,cScriptPlayGoalReplay,cScriptReplayPause,cPostProcessFX,cPostProcessDarken,cWaitForTransition,cScriptLaunchScript,cWaitForScriptViewport,cPauseScriptViewport,cPlayerText,cGameBreakerWaitForTimeout,cLoadCameraSpline,cRenderProperties,cSpawnSubRandom"
+0013a130	cScript_register_fields	callback	linearscript	"funclist"	param_1 + 0x14c, "cGoto,cGosub,cPause,cDebugPrint,cGeneralScriptConditional,cReturn,cSetCamera,cGameplayCamera,cLoop,cStopScript,cWait,cScriptReplay,cBlendCameras,cSimToEndOfPlay,cTransitionWipe,cScriptStopSavingReplay,cSpawnProcess,cSetDepthOfField,cScriptLoadAnimations,cScriptViewport,cScriptFireEvent,cWaitForActiveActors,cGosubRandom,cScriptPlayGoalReplay,cScriptReplayPause,cPostProcessFX,cPostProcessDarken,cWaitForTransition,cScriptLaunchScript,cWaitForScriptViewport,cPauseScriptViewport,cPlayerText,cGameBreakerWaitForTimeout,cLoadCameraSpline,cRenderProperties,cSpawnSubRandom"
+0013a130	cScript_register_fields	callback	localscriptassets	"assets"	param_1 + 0x15c, "cCameraBasic,cCameraPole,cDepthOfFieldParameters"
+0013a130	cScript_register_fields	callback	localscriptassets	"assets"	param_1 + 0x15c, "cCameraBasic,cCameraPole,cDepthOfFieldParameters"
+0013a130	cScript_register_fields	callback	timedscript	"cameralist"	param_1 + 0x13c, "cGoto,cGosub,cReturn,cSetCamera,cGameplayCamera,cSetOverlay,cDebugPrint,cScriptReplay,cStopScript,cBlendCameras,cScriptParticleEffect,cSetFountain,cScriptPIP,cBlendViewports,cBlendDepthOfField,cPostProcessDarken,cScriptLaunchScript,cScriptFireEvent,cPlayerText,cRenderProperties"
+0013a130	cScript_register_fields	callback	timedscript	"cameralist"	param_1 + 0x13c, "cGoto,cGosub,cReturn,cSetCamera,cGameplayCamera,cSetOverlay,cDebugPrint,cScriptReplay,cStopScript,cBlendCameras,cScriptParticleEffect,cSetFountain,cScriptPIP,cBlendViewports,cBlendDepthOfField,cPostProcessDarken,cScriptLaunchScript,cScriptFireEvent,cPlayerText,cRenderProperties"
+0013a130	cScript_register_fields	float	ScalePlayerHeightsValue	param_1 + 0x164	"0,1,.01",&PTR_DAT_00279924
+0013a130	cScript_register_fields	float	ScalePlayerHeightsValue	param_1 + 0x164	"0,1,.01",&PTR_DAT_00279924
+0013a130	cScript_register_fields	group_begin		"GeneralScriptInfo"	
+0013a130	cScript_register_fields	group_begin		"GeneralScriptInfo"	
+0013a130	cScript_register_fields	group_begin		"GeneralScripting"	
+0013a130	cScript_register_fields	group_begin		"GeneralScripting"	
+0013a130	cScript_register_fields	group_begin		"LocalAssets"	
+0013a130	cScript_register_fields	group_begin		"LocalAssets"	
+0013a130	cScript_register_fields	group_begin		"TimeBasedScripting"	
+0013a130	cScript_register_fields	group_begin		"TimeBasedScripting"	
+0013a130	cScript_register_fields	group_begin		acStack_42 + -0x16	
+0013a130	cScript_register_fields	group_begin		acStack_42 + -0x16	
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	group_end			
+0013a130	cScript_register_fields	listed_int			
+0013a130	cScript_register_fields	listed_int			
+0013a360	cScriptSceneEditor_register_fields	bool	HideUnusedPlayers	param_1 + 0x168	&DAT_00279b44,&DAT_002795c8
+0013a360	cScriptSceneEditor_register_fields	bool	ScalePlayerHeights	param_1 + 0x161	&DAT_00279b44,&DAT_002795c8
+0013a360	cScriptSceneEditor_register_fields	bool	ScriptRelativeToPitchEnd	param_1 + 0x160	&DAT_00279b44,&DAT_002795c8
+0013a360	cScriptSceneEditor_register_fields	bool	local_c8	param_1 + -4	&DAT_00279b44,&DAT_002795c8
+0013a360	cScriptSceneEditor_register_fields	bool	local_c8	param_1 + 0x14	&DAT_00279b44,&DAT_002795c8
+0013a360	cScriptSceneEditor_register_fields	bool	local_c8	param_1 + 0x15	&DAT_00279b44,&DAT_002795c8
+0013a360	cScriptSceneEditor_register_fields	callback	linearscript	"funclist"	param_1 + 0x14c, "cGoto,cGosub,cPause,cDebugPrint,cGeneralScriptConditional,cReturn,cSetCamera,cGameplayCamera,cLoop,cStopScript,cWait,cScriptReplay,cBlendCameras,cSimToEndOfPlay,cTransitionWipe,cScriptStopSavingReplay,cSpawnProcess,cSetDepthOfField,cScriptLoadAnimations,cScriptViewport,cScriptFireEvent,cWaitForActiveActors,cGosubRandom,cScriptPlayGoalReplay,cScriptReplayPause,cPostProcessFX,cPostProcessDarken,cWaitForTransition,cScriptLaunchScript,cWaitForScriptViewport,cPauseScriptViewport,cPlayerText,cGameBreakerWaitForTimeout,cLoadCameraSpline,cRenderProperties,cSpawnSubRandom"
+0013a360	cScriptSceneEditor_register_fields	callback	linearscript	local_c8	param_1 + 4, "cTeleportActor,cPlayAnimation,cScriptRunGoal,cDebugPrint,cActorScriptConditional,cLoop,cPlayerAttributes,cPause,cScriptFireEvent"
+0013a360	cScriptSceneEditor_register_fields	callback	localscriptassets	"assets"	param_1 + 0x15c, "cCameraBasic,cCameraPole,cDepthOfFieldParameters"
+0013a360	cScriptSceneEditor_register_fields	callback	timedscript	"cameralist"	param_1 + 0x13c, "cGoto,cGosub,cReturn,cSetCamera,cGameplayCamera,cSetOverlay,cDebugPrint,cScriptReplay,cStopScript,cBlendCameras,cScriptParticleEffect,cSetFountain,cScriptPIP,cBlendViewports,cBlendDepthOfField,cPostProcessDarken,cScriptLaunchScript,cScriptFireEvent,cPlayerText,cRenderProperties"
+0013a360	cScriptSceneEditor_register_fields	float	ScalePlayerHeightsValue	param_1 + 0x164	"0,1,.01",&PTR_DAT_00279924
+0013a360	cScriptSceneEditor_register_fields	float	local_c8	param_1 + 0x18	"-10000,10000,.1",0
+0013a360	cScriptSceneEditor_register_fields	float	local_c8	param_1 + 0x1c	"-10000,10000,.1",0
+0013a360	cScriptSceneEditor_register_fields	float	local_c8	param_1 + 0x20	"-10000,10000,.1",0
+0013a360	cScriptSceneEditor_register_fields	float	local_c8	param_1 + 0x24	"-360,360,.1",0
+0013a360	cScriptSceneEditor_register_fields	group_begin		"GeneralScriptInfo"	
+0013a360	cScriptSceneEditor_register_fields	group_begin		"GeneralScripting"	
+0013a360	cScriptSceneEditor_register_fields	group_begin		"LocalAssets"	
+0013a360	cScriptSceneEditor_register_fields	group_begin		"TimeBasedScripting"	
+0013a360	cScriptSceneEditor_register_fields	group_begin		local_c8	
+0013a360	cScriptSceneEditor_register_fields	group_end			
+0013a360	cScriptSceneEditor_register_fields	group_end			
+0013a360	cScriptSceneEditor_register_fields	group_end			
+0013a360	cScriptSceneEditor_register_fields	group_end			
+0013a360	cScriptSceneEditor_register_fields	group_end			
+0013a360	cScriptSceneEditor_register_fields	group	local_64	local_c8	
+0013a360	cScriptSceneEditor_register_fields	group	local_64	local_c8	
+0013a360	cScriptSceneEditor_register_fields	group	local_64	local_c8	
+0013a360	cScriptSceneEditor_register_fields	group	local_64	local_c8	
+0013a360	cScriptSceneEditor_register_fields	listed_int	local_c8	param_1 + 0x28	PTR_s__NOBALL__BALL1__BALL2__BALL3__BA_002c65e4
+0013a360	cScriptSceneEditor_register_fields	listed_int	local_c8	param_1	PTR_s_HOME1_HOME2_HOME3_HOME4_HOME5_AW_002c65e0
+0013a780	cActorScriptConditional_register_fields	bool	OnOdds	param_1 + 4	0,0
+0013a780	cActorScriptConditional_register_fields	bool	OnScorerInCreaseOrGoal	param_1 + 0xc	0,&DAT_002795c8
+0013a780	cActorScriptConditional_register_fields	callback	linearscript	"funclist"	param_1 + 0x10, "cTeleportActor,cPlayAnimation,cScriptRunGoal,cDebugPrint,cActorScriptConditional,cLoop,cPlayerAttributes,cPause,cScriptFireEvent"
+0013a780	cActorScriptConditional_register_fields	float	OddsValue	param_1 + 8	"0,1,0.01",0
+0013a780	cActorScriptConditional_register_fields	info	ScriptInfo	0	0,"OddsValue,OnScorerInCreaseOrGoal"
+0013a800	cBlendCameras_register_fields	bool			
+0013a800	cBlendCameras_register_fields	bool	BlendUsingSameCamera	param_1 + 0x4c	&DAT_00279b44,&DAT_002795c8
+0013a800	cBlendCameras_register_fields	bool	SetDuration	param_1 + 0x19	&DAT_00279b44,&DAT_002795c8
+0013a800	cBlendCameras_register_fields	bool	SnapOnStart	param_1 + 0x18	&DAT_00279b44,&DAT_002794fc
+0013a800	cBlendCameras_register_fields	bool	UseGameplayCamera1	param_1 + 0x24	&DAT_00279b44,&DAT_002795c8
+0013a800	cBlendCameras_register_fields	bool	UseGameplayCamera2	param_1 + 0x30	&DAT_00279b44,&DAT_002795c8
+0013a800	cBlendCameras_register_fields	callback			
+0013a800	cBlendCameras_register_fields	enum_list	EndState	param_1 + 0x34	PTR_s_InPlay_BatterPitcher_Bunt_Intent_002c6644,0
+0013a800	cBlendCameras_register_fields	enum_list	StartState	param_1 + 0x28	PTR_s_InPlay_BatterPitcher_Bunt_Intent_002c6644,0
+0013a800	cBlendCameras_register_fields	float			
+0013a800	cBlendCameras_register_fields	float			
+0013a800	cBlendCameras_register_fields	float	Duration	param_1 + 0x1c	"0,20,.001",&DAT_002794fc
+0013a800	cBlendCameras_register_fields	float	FOVDamp	param_1 + 0x14	"0,1,0.001",&DAT_002795c8
+0013a800	cBlendCameras_register_fields	float	HeadDamp	param_1 + 0xc	"0,1,0.001",&DAT_002795c8
+0013a800	cBlendCameras_register_fields	float	PitchDamp	param_1 + 8	"0,1,0.001",&DAT_002795c8
+0013a800	cBlendCameras_register_fields	float	PosDamp	param_1 + 4	"0,1,0.001",&DAT_002795c8
+0013a800	cBlendCameras_register_fields	float	RollDamp	param_1 + 0x10	"0,1,0.001",&DAT_002795c8
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_begin			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	group_end			
+0013a800	cBlendCameras_register_fields	hash			
+0013a800	cBlendCameras_register_fields	hash			
+0013ab00	cBlendViewports_register_fields	bool	UseSplineBlend	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013ab00	cBlendViewports_register_fields	callback	splinedata	"BlendSpline"	param_1 + 8,"Time,0,1,Percent,0,1"
+0013ab00	cBlendViewports_register_fields	group_begin		"EndViewport"	
+0013ab00	cBlendViewports_register_fields	group_begin		"SplineBlend"	
+0013ab00	cBlendViewports_register_fields	group_begin		"StartViewport"	
+0013ab00	cBlendViewports_register_fields	group_end			
+0013ab00	cBlendViewports_register_fields	group_end			
+0013ab00	cBlendViewports_register_fields	group_end			
+0013ab00	cBlendViewports_register_fields	hash	Viewport1Name	param_1 + 0x14	"cViewport"
+0013ab00	cBlendViewports_register_fields	hash	Viewport2Name	param_1 + 0x18	"cViewport"
+0013abd0	cDebugPrint_register_fields	info	ScriptInfo	0	0,&DAT_00297e7c
+0013abd0	cDebugPrint_register_fields	info		&DAT_00297e7c,param_1 + 4,0x1e,0	
+0013ac10	FUN_0013ac10	bool	CameraTargetIsFocDist	param_1 + 0x10	0,&DAT_002795c8
+0013ac10	FUN_0013ac10	bool	IsActive	param_1 + 4	0,0
+0013ac10	FUN_0013ac10	float	Aperture	param_1 + 0xc	"0,10000,0.5",0
+0013ac10	FUN_0013ac10	float	BlurStrength	param_1 + 0x18	"0,10000,0.5",0
+0013ac10	FUN_0013ac10	float	FocalLength	param_1 + 8	"0,10000,0.5",0
+0013ac10	FUN_0013ac10	float	FocusDistance	param_1 + 0x14	"0,10000,0.5",0
+0013ac10	FUN_0013ac10	group_begin		&DAT_00297f2c	
+0013ac10	FUN_0013ac10	group_end			
+0013ac10	FUN_0013ac10	group	UseDefaultDepthOfField	0	
+0013ac10	FUN_0013ac10	group	UseDepthOfField	0	
+0013ac10	FUN_0013ac10	group	VisualizeDepthOfField	0	
+0013ace0	cBlendDepthOfField_register_fields	bool	UseSplineBlend	param_1 + 0xc	&DAT_00279b44,&DAT_002795c8
+0013ace0	cBlendDepthOfField_register_fields	group_begin		"SplineBlend"	
+0013ace0	cBlendDepthOfField_register_fields	group_end			
+0013ace0	cBlendDepthOfField_register_fields	hash	Start	param_1 + 4	"cDepthOfFieldParameters"
+0013ace0	cBlendDepthOfField_register_fields	hash		&DAT_0027cc00,param_1 + 8,"cDepthOfFieldParameters"	
+0013ace0	cBlendDepthOfField_register_fields	info	ScriptInfo	0	0,"DepthOfFieldParamName"
+0013ad70	cGameplayCamera_register_fields	bool	UseZoomFactor	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013ad70	cGameplayCamera_register_fields	callback	splinedata	"ZoomFactor"	param_1 + 8,"Time,0,1,Percent,0,1"
+0013ad70	cGameplayCamera_register_fields	float	OffsetRenderTime	param_1 + 0x14	"0,2,.001",&PTR_DAT_0028a558
+0013ad70	cGameplayCamera_register_fields	group_begin		&DAT_00297f64	
+0013ad70	cGameplayCamera_register_fields	group_end			
+0013ade0	cGeneralScriptConditional_register_fields	bool	AcceptRange	param_1 + 0x2d	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	CheckPosWithinEndZone	param_1 + 0x26	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	IfNotCoolness	param_1 + 0x1c	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnCoolness	param_1 + 0xc	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnOdds	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnPlayerTeam	param_1 + 0x1d	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnPlayersInRange	param_1 + 0x2c	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnScoreOnOwnGoal	param_1 + 0x3a	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	RejectRange	param_1 + 0x2e	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd1	param_1 + 0x24	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd1b	param_1 + 0x38	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd2	param_1 + 0x25	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd2b	param_1 + 0x39	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	bool	UseCoolEvent2	param_1 + 0x14	&DAT_00279b44,&DAT_002795c8
+0013ade0	cGeneralScriptConditional_register_fields	callback	linearscript	"funclist"	param_1 + 0x3c, "cGoto,cGosub,cPause,cDebugPrint,cGeneralScriptConditional,cReturn,cSetCamera,cGameplayCamera,cLoop,cStopScript,cWait,cScriptReplay,cBlendCameras,cSimToEndOfPlay,cTransitionWipe,cScriptStopSavingReplay,cSpawnProcess,cSetDepthOfField,cScriptLoadAnimations,cScriptViewport,cScriptFireEvent,cWaitForActiveActors,cGosubRandom,cScriptPlayGoalReplay,cScriptReplayPause,cPostProcessFX,cPostProcessDarken,cWaitForTransition,cScriptLaunchScript,cWaitForScriptViewport,cPauseScriptViewport,cPlayerText,cGameBreakerWaitForTimeout,cLoadCameraSpline,cRenderProperties,cSpawnSubRandom"
+0013ade0	cGeneralScriptConditional_register_fields	float	DistanceWithinEndZone	param_1 + 0x28	"0.0, 300.0, 0.01",&PTR_DAT_0028a558
+0013ade0	cGeneralScriptConditional_register_fields	float	OddsValue	param_1 + 8	"0,1,0.01",0
+0013ade0	cGeneralScriptConditional_register_fields	float	PlayerRange	param_1 + 0x30	"0.0, 500, 0.01",&PTR_DAT_0028a558
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		"Coolness"	
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		"PlayerOnTeam"	
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		"PlayersInRange"	
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		"ScoreOnOwnGoal"	
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		&DAT_00298134	
+0013ade0	cGeneralScriptConditional_register_fields	group_end			
+0013ade0	cGeneralScriptConditional_register_fields	group_end			
+0013ade0	cGeneralScriptConditional_register_fields	group_end			
+0013ade0	cGeneralScriptConditional_register_fields	group_end			
+0013ade0	cGeneralScriptConditional_register_fields	group_end			
+0013ade0	cGeneralScriptConditional_register_fields	info	ScriptInfo	0	0,"OnOdds,OnCoolness,OnPlayerTeam,OnPlayersInRange,OnScoreOnOwnGoal"
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	CoolEvent1	param_1 + 0x10	PTR_s_SpectacularCatch_GoalScored_OneT_002c663c
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	CoolEvent2	param_1 + 0x18	PTR_s_SpectacularCatch_GoalScored_OneT_002c663c
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	Player	param_1 + 0x20	PTR_s_HOME1_HOME2_HOME3_HOME4_HOME5_AW_002c65e0
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	Player2	param_1 + 0x34	PTR_s_HOME1_HOME2_HOME3_HOME4_HOME5_AW_002c65e0
+0013b0a0	script_ref_register_fields	hash	Script	param_1 + 4	"cScript, cScriptSceneEditor"
+0013b0a0	script_ref_register_fields	info	ScriptInfo	0	0,"Script"
+0013b0e0	cLoop_register_fields	bool	ResetRenderTime	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013b100	cPause_register_fields	bool	OnlyOneTick	param_1 + 0xc	&DAT_00279b44,&DAT_002795c8
+0013b100	cPause_register_fields	bool	TransitionCoveringScreen	param_1 + 0xd	0,&DAT_002795c8
+0013b100	cPause_register_fields	bool	WaitForSpeechToFinish	param_1 + 0xe	0,&DAT_002795c8
+0013b100	cPause_register_fields	bool	WaitForever	param_1 + 0xf	0,&DAT_002795c8
+0013b100	cPause_register_fields	float	MaxSeconds	param_1 + 8	"0,60,.01",0
+0013b100	cPause_register_fields	float	MinSeconds	param_1 + 4	"0,60,.01",0
+0013b100	cPause_register_fields	info	ScriptInfo	0	0,"OnlyOneTick,MinSeconds,MaxSeconds,TransitionCoveringScreen"
+0013b1b0	cPlayAnimation_register_fields	bool	IgnoreMirrorScript	param_1 + 0xb	&DAT_00279b44,&DAT_002795c8
+0013b1b0	cPlayAnimation_register_fields	bool	PlayIdleGoalWhenFinished	param_1 + 8	&DAT_00279b44,&DAT_002795c8
+0013b1b0	cPlayAnimation_register_fields	bool	PlayerHasBall	param_1 + 9	&DAT_00279b44,&DAT_002795c8
+0013b1b0	cPlayAnimation_register_fields	bool	ScalePlayerPosition	param_1 + 10	&DAT_00279b44,&DAT_002795c8
+0013b1b0	cPlayAnimation_register_fields	hash	AnimationState	param_1 + 4	"cState"
+0013b1b0	cPlayAnimation_register_fields	info	ScriptInfo	0	0,"AnimationState"
+0013b250	cPlayerAttributes_register_fields	bool	AttachBall	param_1 + 5	&DAT_00279b44,&DAT_002795c8
+0013b250	cPlayerAttributes_register_fields	bool	NoDirt	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013b250	cPlayerAttributes_register_fields	info	ScriptInfo	0	0,"NoDirt"
+0013b2b0	cPostProcessFX_register_fields	callback	splinedata	"BrightnessSpline"	param_1 + 8,"Time,0,1,Percent,0,1"
+0013b2b0	cPostProcessFX_register_fields	callback	splinedata	"ContrastSpline"	param_1 + 0x14,"Time,0,1,Percent,0,1"
+0013b2b0	cPostProcessFX_register_fields	callback	splinedata	"FadeSpline"	param_1 + 0x20,"Time,0,1,Percent,0,1"
+0013b2b0	cPostProcessFX_register_fields	float	Duration	param_1 + 4	"0,20,.001",&DAT_002794fc
+0013b2b0	cPostProcessFX_register_fields	group_begin		"Brightness"	
+0013b2b0	cPostProcessFX_register_fields	group_begin		"Contrast"	
+0013b2b0	cPostProcessFX_register_fields	group_begin		"DurationOverride"	
+0013b2b0	cPostProcessFX_register_fields	group_begin		&DAT_002982d8	
+0013b2b0	cPostProcessFX_register_fields	group_end			
+0013b2b0	cPostProcessFX_register_fields	group_end			
+0013b2b0	cPostProcessFX_register_fields	group_end			
+0013b2b0	cPostProcessFX_register_fields	group_end			
+0013b2b0	cPostProcessFX_register_fields	info	ScriptInfo	0	0,"Duration"
+0013b3a0	cPostProcessDarken_register_fields	callback	splinedata	"BrightnessSpline"	param_1 + 4,"Time,0,1,Percent,0,1"
+0013b3a0	cPostProcessDarken_register_fields	group_begin		"Brightness"	
+0013b3a0	cPostProcessDarken_register_fields	group_end			
+0013b3e0	cScriptCatchGoal_register_fields	group_begin		"AccuracySetting"	
+0013b3e0	cScriptCatchGoal_register_fields	group_begin		"IntensitySetting"	
+0013b3e0	cScriptCatchGoal_register_fields	group_begin		"UrgencySetting"	
+0013b3e0	cScriptCatchGoal_register_fields	group_end			
+0013b3e0	cScriptCatchGoal_register_fields	group_end			
+0013b3e0	cScriptCatchGoal_register_fields	group_end			
+0013b3e0	cScriptCatchGoal_register_fields	info	ScriptInfo	0	0,"Intensity"
+0013b3e0	cScriptCatchGoal_register_fields	listed_int	Accuracy	&DAT_002ed558	"none,low,med,high,exact,"
+0013b3e0	cScriptCatchGoal_register_fields	listed_int	Intensity	&DAT_002ed55c	"N,L,M,H,HH,"
+0013b3e0	cScriptCatchGoal_register_fields	listed_int	Urgency	&DAT_002ed588	"n,l,m,h,snap,"
+0013b4b0	cScriptReplay_register_fields	bool	DisableCameraUpdating	param_1 + 0x24	&DAT_00279b44,&DAT_002795c8
+0013b4b0	cScriptReplay_register_fields	bool	ReplayTimeFromScripter	param_1 + 0x25	&DAT_00279b44,&DAT_002795c8
+0013b4b0	cScriptReplay_register_fields	bool	UseEvent	param_1 + 5	&DAT_00279b44,&DAT_002795c8
+0013b4b0	cScriptReplay_register_fields	bool	UseSplineSpeed	param_1 + 0x14	&DAT_00279b44,&DAT_002795c8
+0013b4b0	cScriptReplay_register_fields	bool		&DAT_0029846c,param_1 + 4,&DAT_00279b44,&DAT_002794fc	
+0013b4b0	cScriptReplay_register_fields	callback	splinedata	"SpeedSpline"	param_1 + 0x18,"Time,0,1,Speed,0,1"
+0013b4b0	cScriptReplay_register_fields	float	DeltaTime	param_1 + 0xc	"-5,5,.001",&DAT_002795c8
+0013b4b0	cScriptReplay_register_fields	float	PlaybackSpeed	param_1 + 0x10	"-2,2,.001",&DAT_002794fc
+0013b4b0	cScriptReplay_register_fields	group_begin		"EventRelative"	
+0013b4b0	cScriptReplay_register_fields	group_begin		"SeekToTime"	
+0013b4b0	cScriptReplay_register_fields	group_begin		"SplineSpeed"	
+0013b4b0	cScriptReplay_register_fields	group_end			
+0013b4b0	cScriptReplay_register_fields	group_end			
+0013b4b0	cScriptReplay_register_fields	group_end			
+0013b4b0	cScriptReplay_register_fields	info	ScriptInfo	0	0,"Seek,UseEvent,Event,mPlaybackSpeed"
+0013b4b0	cScriptReplay_register_fields	listed_int	Event	param_1 + 8	PTR_s_SpectacularCatch_GoalScored_OneT_002c663c
+0013b630	cScriptReplayPause_register_fields	bool	UseSplineSpeed	param_1 + 8	&DAT_00279b44,&DAT_002795c8
+0013b630	cScriptReplayPause_register_fields	callback	splinedata	"SpeedSpline"	param_1 + 0xc,"Time,0,1,Speed,0,1"
+0013b630	cScriptReplayPause_register_fields	float	OffsetDuration	param_1 + 0x18	"-2, 10, 0.1",&DAT_002795c8
+0013b630	cScriptReplayPause_register_fields	float	PlaybackSpeed	param_1 + 4	"-2,2,.001",&DAT_002794fc
+0013b630	cScriptReplayPause_register_fields	group_begin		"SplineSpeed"	
+0013b630	cScriptReplayPause_register_fields	group_end			
+0013b700	cScriptRunGoal_register_fields	bool	RotateToTargetAfterRun	param_1 + 0x16	&DAT_00279b44,&DAT_002795c8
+0013b700	cScriptRunGoal_register_fields	bool	RunImmediately	param_1 + 0x14	&DAT_00279b44,&DAT_002795c8
+0013b700	cScriptRunGoal_register_fields	bool	RunToFormation	param_1 + 0x15	&DAT_00279b44,&DAT_002795c8
+0013b700	cScriptRunGoal_register_fields	bool	TurnWithLowUrgency	param_1 + 0x17	&DAT_00279b44,&DAT_002795c8
+0013b700	cScriptRunGoal_register_fields	float	SpeedPercentage	param_1 + 0x10	"0.0, 1.0, 0.1",&DAT_002794fc
+0013b700	cScriptRunGoal_register_fields	float		&DAT_0028a834,param_1 + 0xc,"-10000,10000,.1",0	
+0013b700	cScriptRunGoal_register_fields	float		&DAT_0028a838,param_1 + 8,"-10000,10000,.1",0	
+0013b700	cScriptRunGoal_register_fields	float		&DAT_0028a84c,param_1 + 4,"-10000,10000,.1",0	
+0013b700	cScriptRunGoal_register_fields	group_begin		"Position"	
+0013b700	cScriptRunGoal_register_fields	group_begin		"SpeedIntensity"	
+0013b700	cScriptRunGoal_register_fields	group_end			
+0013b700	cScriptRunGoal_register_fields	group_end			
+0013b700	cScriptRunGoal_register_fields	group	GetXYZFromCamera	"X#Y#Z"	
+0013b700	cScriptRunGoal_register_fields	group	SetCameraXYZ	"X#Y#Z"	
+0013b700	cScriptRunGoal_register_fields	info	ScriptInfo	0	0,"X,Y,Z "
+0013b850	cScriptThrowGoal_register_fields	group_begin		"AccuracySetting"	
+0013b850	cScriptThrowGoal_register_fields	group_begin		"IntensitySetting"	
+0013b850	cScriptThrowGoal_register_fields	group_begin		"NeedsBall"	
+0013b850	cScriptThrowGoal_register_fields	group_begin		"UrgencySetting"	
+0013b850	cScriptThrowGoal_register_fields	group_end			
+0013b850	cScriptThrowGoal_register_fields	group_end			
+0013b850	cScriptThrowGoal_register_fields	group_end			
+0013b850	cScriptThrowGoal_register_fields	group_end			
+0013b850	cScriptThrowGoal_register_fields	info	ScriptInfo	0	0,"DestActor,Accuracy"
+0013b850	cScriptThrowGoal_register_fields	listed_int	Accuracy	&DAT_002ed558	"none,low,med,high,exact,"
+0013b850	cScriptThrowGoal_register_fields	listed_int	DestActor	param_1 + 4	"ACTOR_1,ACTOR_2,ACTOR_3,ACTOR_4,ACTOR_5,ACTOR_6,ACTOR_7,ACTOR_8,ACTOR_9,ACTOR_10,ACTOR_11,ACTOR_12,ACTOR_13"
+0013b850	cScriptThrowGoal_register_fields	listed_int	Intensity	&DAT_002ed55c	"N,L,M,H,HH,"
+0013b850	cScriptThrowGoal_register_fields	listed_int	Urgency	&DAT_002ed588	"n,l,m,h,snap,"
+0013b940	cSetCamera_register_fields	float	OffsetRenderTime	param_1 + 8	"0,2,.001",&PTR_DAT_0028a558
+0013b940	cSetCamera_register_fields	hash	CamName	param_1 + 4	"cCameraBasic,cCameraPosition,cCameraPole,cCameraManual,cCameraGroup"
+0013b940	cSetCamera_register_fields	info	ScriptInfo	0	0,"CamName"
+0013b990	cScriptPIP_register_fields	bool	Visible	param_1 + 4	0,0
+0013b990	cScriptPIP_register_fields	group_begin		"Script"	
+0013b990	cScriptPIP_register_fields	group_begin		"Viewports"	
+0013b990	cScriptPIP_register_fields	group_end			
+0013b990	cScriptPIP_register_fields	group_end			
+0013b990	cScriptPIP_register_fields	hash	MainViewport	param_1 + 8	"cViewport"
+0013b990	cScriptPIP_register_fields	hash	PIPScriptName	param_1 + 0x10	"cScript"
+0013b990	cScriptPIP_register_fields	hash	PIPViewport	param_1 + 0xc	"cViewport"
+0013ba40	cScriptViewport_register_fields	bool	Visible	param_1 + 4	0,0
+0013ba40	cScriptViewport_register_fields	hash	Viewport	param_1 + 8	"cViewport"
+0013ba40	cScriptViewport_register_fields	info	ScriptInfo	0	0,"Visible,Viewport"
+0013ba90	cSetOverlay_register_fields	bool	ChargeMoundVisible	param_1 + 0x4a	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	DefensiveAlignmentIntroVisible	param_1 + 0x38	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	DueUpVisible	param_1 + 0x47	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	GameStatusVisible	param_1 + 0x14	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	NegReaction	param_1 + 0x46	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	NoReaction	param_1 + 0x44	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	PlayerVisible	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	PosReaction	param_1 + 0x45	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	ReplayEnterVisible	param_1 + 0x48	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	ReplayExitVisible	param_1 + 0x49	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	StandingsVisible	param_1 + 0x20	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	bool	TeamsMatchupVisible	param_1 + 0x2c	&DAT_00279b44,&DAT_002795c8
+0013ba90	cSetOverlay_register_fields	float	DefensiveAlignmentIntroXPos	param_1 + 0x3c	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	DefensiveAlignmentIntroYPos	param_1 + 0x40	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	GameStatusXPos	param_1 + 0x18	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	GameStatusYPos	param_1 + 0x1c	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	PlayerXPos	param_1 + 8	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	PlayerYPos	param_1 + 0xc	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	StandingsXPos	param_1 + 0x24	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	StandingsYPos	param_1 + 0x28	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	TeamsMatchupXPos	param_1 + 0x30	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	float	TeamsMatchupYPos	param_1 + 0x34	"0,1,.001",&PTR_DAT_0028a558
+0013ba90	cSetOverlay_register_fields	group_begin		"ChargeMound"	
+0013ba90	cSetOverlay_register_fields	group_begin		"DefensiveAlignmentIntro"	
+0013ba90	cSetOverlay_register_fields	group_begin		"DueUp"	
+0013ba90	cSetOverlay_register_fields	group_begin		"GameStatus"	
+0013ba90	cSetOverlay_register_fields	group_begin		"PitcherReaction"	
+0013ba90	cSetOverlay_register_fields	group_begin		"Player"	
+0013ba90	cSetOverlay_register_fields	group_begin		"ReplayEnter"	
+0013ba90	cSetOverlay_register_fields	group_begin		"ReplayExit"	
+0013ba90	cSetOverlay_register_fields	group_begin		"Standings"	
+0013ba90	cSetOverlay_register_fields	group_begin		"TeamsMatchup"	
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	group_end			
+0013ba90	cSetOverlay_register_fields	info	ScriptInfo	0	0, "PlayerVisible,PlayerXPos,PlayerYPos,PlayerType,GameStatusVisible,GameStatusXPos,GameStatusYPos,StandingsVisible,StandingsXPos,StandingsYPos,TeamsMatchupVisible,TeamsMatchupXPos,TeamsMatchupYPos"
+0013ba90	cSetOverlay_register_fields	listed_int	PlayerType	param_1 + 0x10	"PlayerIntro,"
+0013bdf0	cStopScript_register_fields	bool	StopMyself	param_1 + 4	&DAT_00279b44,&DAT_002794fc
+0013bdf0	cStopScript_register_fields	info	ScriptInfo	0	0,"StopMyself,ScriptViewport"
+0013bdf0	cStopScript_register_fields	listed_int	ScriptViewport	param_1 + 8	PTR_s_RenderToTexture_ViewportMain_Vie_002c65e8
+0013be40	cTeleportActor_register_fields	bool	ForceFlushAnimGoals	param_1 + 7	&DAT_00279b44,&DAT_002795c8
+0013be40	cTeleportActor_register_fields	bool	IgnorePosition	param_1 + 8	&DAT_00279b44,&DAT_002795c8
+0013be40	cTeleportActor_register_fields	bool	IgnoreRotation	param_1 + 9	&DAT_00279b44,&DAT_002795c8
+0013be40	cTeleportActor_register_fields	bool	TeleportImmediately	param_1 + 10	&DAT_00279b44,&DAT_002795c8
+0013be40	cTeleportActor_register_fields	bool	UseMarker	param_1 + 6	0,0
+0013be40	cTeleportActor_register_fields	float	Rotation	param_1 + 0x20	"-360,360,.1",0
+0013be40	cTeleportActor_register_fields	float		&DAT_0028a834,param_1 + 0x18,"-10000,10000,.1",0	
+0013be40	cTeleportActor_register_fields	float		&DAT_0028a838,param_1 + 0x14,"-10000,10000,.1",0	
+0013be40	cTeleportActor_register_fields	float		&DAT_0028a84c,param_1 + 0x10,"-10000,10000,.1",0	
+0013be40	cTeleportActor_register_fields	group_begin		"SetLocations"	
+0013be40	cTeleportActor_register_fields	group_end			
+0013be40	cTeleportActor_register_fields	group	GetDebugPlayerRot	"Rotation"	
+0013be40	cTeleportActor_register_fields	group	GetXYZFromCamera	"X#Y#Z"	
+0013be40	cTeleportActor_register_fields	group	SetCameraXYZ	"X#Y#Z"	
+0013be40	cTeleportActor_register_fields	group	SetDebugPlayerRot	"Rotation"	
+0013be40	cTeleportActor_register_fields	hash	Marker	param_1 + 0xc	"cLocationObject"
+0013be40	cTeleportActor_register_fields	info	ScriptInfo	0	0,"UseMarker,Marker,SetHeading"
+0013bfb0	cTransitionWipe_register_fields	enum_list	TransitionType	param_1 + 4	PTR_s_CrossFade_ttFadeToWhite_ttFadeTo_002c664c,0
+0013bfb0	cTransitionWipe_register_fields	float	Duration	param_1 + 8	"0,5,.001",&DAT_0027be50
+0013bfb0	cTransitionWipe_register_fields	info	ScriptInfo	0	0,"TransitionType,Duration"
+0013c030	cWait_register_fields	bool	UseEventDuration	param_1 + 8	0,&DAT_002795c8
+0013c030	cWait_register_fields	bool	UseTimeout	param_1 + 0x11	&DAT_00279b44,&DAT_002795c8
+0013c030	cWait_register_fields	bool	WaitForSuitableBreakInTheAction	param_1 + 0x10	0,&DAT_002795c8
+0013c030	cWait_register_fields	float	TimeOffset	param_1 + 0xc	"-10,10,.01",0
+0013c030	cWait_register_fields	float	Timeout	param_1 + 0x14	"0,60,.01",0
+0013c030	cWait_register_fields	info	ScriptInfo	0	0,"WaitForSuitableBreakInTheAction,Event,TimeOffset"
+0013c030	cWait_register_fields	listed_int	Event	param_1 + 4	PTR_s_SpectacularCatch_GoalScored_OneT_002c663c
+0013c1b0	cScriptParticleEffect_register_fields	enum_list	LocationObject	param_1 + 8	"None,Marker,",0
+0013c1b0	cScriptParticleEffect_register_fields	enum_list	ParticleEffectType	param_1 + 4	"FireworkGlow_A,FireworkParticle_A,FireworkLaunch_A,FireworkGlow_B,FireworkParticle_B,FireworkLaunch_B,FireworkGlow_C,FireworkParticle_C,FireworkLaunch_C,FireworkGlow_D,FireworkParticle_D,FireworkLaunch_D,FireworkGlow_E,FireworkParticle_E,FireworkLaunch_E,FireworkGlow_F,FireworkParticle_F,FireworkLaunch_F," ,0
+0013c1b0	cScriptParticleEffect_register_fields	float	EmitterDur	param_1 + 0x44	0,0
+0013c1b0	cScriptParticleEffect_register_fields	float	ParticleSpeed	param_1 + 0x3c	"100,1500,1",0
+0013c1b0	cScriptParticleEffect_register_fields	float		&DAT_0028a834,param_1 + 0x18,"-1000,6000,.001",0	
+0013c1b0	cScriptParticleEffect_register_fields	float		&DAT_0028a838,param_1 + 0x14,"0,6000,.001",0	
+0013c1b0	cScriptParticleEffect_register_fields	float		&DAT_0028a84c,param_1 + 0x10,"-1000,6000,.001",0	
+0013c1b0	cScriptParticleEffect_register_fields	float		&DAT_00298a7c,param_1 + 0x40,"0,10000,0.5",0	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"EmissionRate"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"EmitterDuration"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"EndColor"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"Location"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"LocationMarker"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"ParticleEffectName"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"RelativeTo"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"Speed"	
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		"StartColor"	
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group_end			
+0013c1b0	cScriptParticleEffect_register_fields	group	GetXYZFromCamera	"X#Y#Z"	
+0013c1b0	cScriptParticleEffect_register_fields	group	SetCameraXYZ	"X#Y#Z"	
+0013c1b0	cScriptParticleEffect_register_fields	hash	LocMarkerName	param_1 + 0xc	"cLocationObject"
+0013c1b0	cScriptParticleEffect_register_fields	int3	EndRGB	param_1 + 0x30	
+0013c1b0	cScriptParticleEffect_register_fields	int3	StartRGB	param_1 + 0x20	
+0013c1b0	cScriptParticleEffect_register_fields	int	EndAlpha	param_1 + 0x2c	"0,255,1",0
+0013c1b0	cScriptParticleEffect_register_fields	int	StartAlpha	param_1 + 0x1c	"0,255,1",0
+0013c3d0	cWaitForActiveActors_register_fields	bool	WaitForSpecificActor	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013c3d0	cWaitForActiveActors_register_fields	listed_int	WaitActor	param_1 + 8	PTR_s_HOME1_HOME2_HOME3_HOME4_HOME5_AW_002c65e0
+0013c420	cWaitForScriptViewport_register_fields	info	ScriptInfo	0	0,"ScriptViewport"
+0013c420	cWaitForScriptViewport_register_fields	listed_int	ScriptViewport	param_1 + 4	PTR_s_RenderToTexture_ViewportMain_Vie_002c65e8
+0013c450	cPauseScriptViewport_register_fields	bool	PauseScriptViewport	param_1 + 4	&DAT_00279b44,&DAT_002795c8
+0013c450	cPauseScriptViewport_register_fields	info	ScriptInfo	0	0,"ScriptViewport,PauseScriptViewport"
+0013c490	cSetFountain_register_fields	enum_list	LocationObject	param_1 + 4	"None,Marker,",0
+0013c490	cSetFountain_register_fields	float	AngleVariation	param_1 + 0xc	"0,1,.001",0
+0013c490	cSetFountain_register_fields	float	Duration	param_1 + 0x18	"0,30,.01",0
+0013c490	cSetFountain_register_fields	float	FadeTime	param_1 + 0x14	"0,30,.01",0
+0013c490	cSetFountain_register_fields	float	Speed	param_1 + 0x10	"100,1500,1",0
+0013c490	cSetFountain_register_fields	float		&DAT_0028a834,param_1 + 0x28,"-1000,6000,.001",0	
+0013c490	cSetFountain_register_fields	float		&DAT_0028a838,param_1 + 0x24,"0,6000,.001",0	
+0013c490	cSetFountain_register_fields	float		&DAT_0028a84c,param_1 + 0x20,"-1000,6000,.001",0	
+0013c490	cSetFountain_register_fields	group_begin		"FountainProperties"	
+0013c490	cSetFountain_register_fields	group_begin		"Location"	
+0013c490	cSetFountain_register_fields	group_begin		"LocationMarker"	
+0013c490	cSetFountain_register_fields	group_begin		"ParticleProperties"	
+0013c490	cSetFountain_register_fields	group_begin		"RelativeTo"	
+0013c490	cSetFountain_register_fields	group_end			
+0013c490	cSetFountain_register_fields	group_end			
+0013c490	cSetFountain_register_fields	group_end			
+0013c490	cSetFountain_register_fields	group_end			
+0013c490	cSetFountain_register_fields	group_end			
+0013c490	cSetFountain_register_fields	group	GetXYZFromCamera	"X#Y#Z"	
+0013c490	cSetFountain_register_fields	group	SetCameraXYZ	"X#Y#Z"	
+0013c490	cSetFountain_register_fields	hash	LocMarkerName	param_1 + 8	"cLocationObject"
+0013c490	cSetFountain_register_fields	int	Counts	param_1 + 0x1c	"1,200,1",0
+0013c620	cSetDepthOfField_register_fields	hash	DepthOfFieldParamName	param_1 + 4	"cDepthOfFieldParameters"
+0013c620	cSetDepthOfField_register_fields	info	ScriptInfo	0	0,"DepthOfFieldParamName"
+0013c800	cScriptLoadAnimations_register_fields	info	BankToLoad	param_1 + 4	0xf,0
+0013c800	cScriptLoadAnimations_register_fields	info	ScriptInfo	0	0,"BankToLoad"
+0013c940	cScriptFireEvent_register_fields	info	ScriptInfo	0	0,"EventType"
+0013c940	cScriptFireEvent_register_fields	listed_int	EventType	param_1 + 4	PTR_s_DisableHud_EnableHud_DisableBehi_002c66b0
+0013c970	cScriptLaunchScript_register_fields	hash	Script	param_1 + 8	"cScript, cScriptSceneEditor"
+0013c970	cScriptLaunchScript_register_fields	info	ScriptInfo	0	0,"ScriptViewport,Script"
+0013c970	cScriptLaunchScript_register_fields	listed_int	ScriptViewport	param_1 + 4	PTR_s_RenderToTexture_ViewportMain_Vie_002c65e8
+0013c9c0	cPlayerText_register_fields	bool	DisplayMyOwnText	param_1 + 0x37	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	bool	DisplayPlayer	param_1 + 0x2d	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	bool	DisplayVenue	param_1 + 0x34	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	bool	RuleTheStreetLegends	param_1 + 0x4c	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	bool	StartDisplay	param_1 + 0x2c	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	bool	UseCity	param_1 + 0x36	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	bool	UseCountry	param_1 + 0x35	&DAT_00279b44,&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	float	AlphaSpeed	param_1 + 0x24	"0.0,1.0,0.01",&PTR_DAT_0028a558
+0013c9c0	cPlayerText_register_fields	float	AlphaStart	param_1 + 0x1c	"0.0,1.0,0.1",&PTR_DAT_0028a558
+0013c9c0	cPlayerText_register_fields	float	AlphaTarget	param_1 + 0x20	"0.0,1.0,0.1",&PTR_DAT_0028a558
+0013c9c0	cPlayerText_register_fields	group_begin		"GameSpecificText"	
+0013c9c0	cPlayerText_register_fields	group_begin		"MyOwnTextInfo"	
+0013c9c0	cPlayerText_register_fields	group_begin		"PlayerInfo"	
+0013c9c0	cPlayerText_register_fields	group_begin		"TextInfo"	
+0013c9c0	cPlayerText_register_fields	group_begin		"VenueInfo"	
+0013c9c0	cPlayerText_register_fields	group_end			
+0013c9c0	cPlayerText_register_fields	group_end			
+0013c9c0	cPlayerText_register_fields	group_end			
+0013c9c0	cPlayerText_register_fields	group_end			
+0013c9c0	cPlayerText_register_fields	group_end			
+0013c9c0	cPlayerText_register_fields	info		&DAT_00297e7c,param_1 + 0x38,0x13,0	
+0013c9c0	cPlayerText_register_fields	int	LaunchDelay	param_1 + 0x18	"0,100,1",&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	int	Speed	param_1 + 0x14	"0,100,1",&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	int	StartX	param_1 + 4	"0,1000,1",&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	int	StartY	param_1 + 8	"0,1000,1",&DAT_002795c8
+0013c9c0	cPlayerText_register_fields	int	TextId	param_1 + 0x28	"1,2,1",&DAT_002794fc
+0013c9c0	cPlayerText_register_fields	int		&DAT_00298cc0,param_1 + 0x10,"0,1000,1",&DAT_002795c8	
+0013c9c0	cPlayerText_register_fields	int		&DAT_00298cc8,param_1 + 0xc,"0,1000,1",&DAT_002795c8	
+0013c9c0	cPlayerText_register_fields	listed_int	Player	param_1 + 0x30	PTR_s_HOME1_HOME2_HOME3_HOME4_HOME5_AW_002c65e0
+0013cc20	cGameBreakerWaitForTimeout_register_fields	bool	WaitForGoalScoredOnly	param_1 + 4	0,&DAT_002795c8
+0013cc40	cLoadCameraSpline_register_fields	info	CameraSplineToLoad	param_1 + 4	0xf,0
+0013cc40	cLoadCameraSpline_register_fields	info	ScriptInfo	0	0,"CameraSplineToLoad"
+0013cc70	cRenderProperties_register_fields	bool	DisableCamAlphaFade	param_1 + 9	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	DisableFrontEndLighting	param_1 + 0xb	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	DisableNISLighting	param_1 + 10	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	DisableRenderEnv	param_1 + 8	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	EnableCamAlphaFade	param_1 + 5	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	EnableFrontEndLighting	param_1 + 7	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	EnableNISLighting	param_1 + 6	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	EnableRenderEnv	param_1 + 4	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	bool	ForceMinAlphaFade	param_1 + 0xc	0,&DAT_002795c8
+0013cc70	cRenderProperties_register_fields	group_begin		"CameraAlphaFade"	
+0013cc70	cRenderProperties_register_fields	group_begin		"NISLighting"	
+0013cc70	cRenderProperties_register_fields	group_begin		"RenderEnvironment"	
+0013cc70	cRenderProperties_register_fields	group_end			
+0013cc70	cRenderProperties_register_fields	group_end			
+0013cc70	cRenderProperties_register_fields	group_end			
+0013cd90	script_random_register_fields	bool	acStack_24	param_1 + 4	
+0013cd90	script_random_register_fields	group_begin		acStack_26 + -10	
+0013cd90	script_random_register_fields	group_end			
+0013cd90	script_random_register_fields	hash			
+0022c820	FUN_0022c820	field	0x12	0	param_1,param_2,0,0,0
+0022d0a0	datafile_register_bool_field	bool		undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4) { datafile_register_field(4,0,param_1,param_2,param_3,param_4,0	
+0022d0d0	datafile_register_int_field	int		undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4) { datafile_register_field(1,0,param_1,param_2,param_3,param_4,0	
+0022d100	FUN_0022d100	field	2	0	param_1,param_2,param_3,param_4,0
+0022d130	datafile_register_float_field	float		undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4) { datafile_register_field(5,0,param_1,param_2,param_3,param_4,0	
+0022d160	datafile_register_group_field	group		undefined4 param_1,undefined4 param_2) { datafile_register_field(0,0,param_1,0,0,param_2,0	
+0022d180	datafile_register_info_field	info		undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4) { datafile_register_field(6,0,param_1,param_2,param_4,0,param_3	
+0022d1b0	datafile_register_hash_field	hash		undefined4 param_1,undefined4 param_2,undefined4 param_3) { datafile_register_field(0xb,0,param_1,param_2,param_3,0,0	
+0022d1d0	FUN_0022d1d0	field	7	0	param_1,param_2,0,0,0
+0022d1f0	FUN_0022d1f0	field	8	0	param_1,param_2,param_3,0,0
+0022d210	datafile_register_enum_list_field	enum_list		undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4) { datafile_register_field(0xd,0,param_1,param_2,param_3,param_4,0	
+0022d240	datafile_register_listed_int_field	listed_int		undefined4 param_1,undefined4 param_2,undefined4 param_3) { datafile_register_field(10,0,param_1,param_2,param_3,0,0	
+0022d260	datafile_register_int3_field	int3		undefined4 param_1,undefined4 param_2) { datafile_register_field(0xe,0,param_1,param_2,0,0,0	
+0022d280	datafile_register_callback_field	callback		undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4) { datafile_register_field(0xc,param_1,param_2,param_3,param_4,0,0	
+0022e2f0	cAnimInfo_register_fields	bool	AnimSnippet	param_1 + 0xb	&DAT_00279b44,&DAT_002795c8
+0022e2f0	cAnimInfo_register_fields	bool	end_on_left_foot	param_1 + 10	&PTR_DAT_002795c4,&DAT_002795c8
+0022e2f0	cAnimInfo_register_fields	bool	mirror	param_1 + 9	&PTR_DAT_002795c4,&DAT_002795c8
+0022e2f0	cAnimInfo_register_fields	callback	event	"anim_tags"	param_1 + 0x18,local_7d0
+0022e2f0	cAnimInfo_register_fields	float	Fitness_Mult	param_1 + 0xc	"0,5,2",&PTR_DAT_00279924
+0022e2f0	cAnimInfo_register_fields	float	FrameDuration	param_1 + 0x14	"0,1000,.01",&PTR_DAT_0028a558
+0022e2f0	cAnimInfo_register_fields	float	StartFrame	param_1 + 0x10	"0,1000,.01",&PTR_DAT_0028a558
+0022e2f0	cAnimInfo_register_fields	float	data_rate	param_1 + 4	"1,200,3",0
+0022e2f0	cAnimInfo_register_fields	group_begin		"PartialAnimation"	
+0022e2f0	cAnimInfo_register_fields	group_end			
+0022fb90	cConnection_register_fields	callback	transitions	"translist"	param_1 + 4,0
+0022fbf0	cConduit_register_fields	callback	transitions	"translist"	param_1 + 4,0
+0022fbf0	cConduit_register_fields	callback		&DAT_002b7ed0,&DAT_002b7ed0,param_1 + 0x14,0	
+0022fc80	cTransition_register_fields	float	blendduration	param_1 + 0xc	0,0
+0022fc80	cTransition_register_fields	float	tooffset	param_1 + 0x10	0,0
+0022fc80	cTransition_register_fields	int	blendingfunction	param_1 + 0x18	0,0
+0022fc80	cTransition_register_fields	int	blendstart	param_1 + 0x14	0,0
+0022fd50	cAnimation_register_fields	callback	connectionlist	"conlist"	param_1 + 4,0
+0022fde0	cState_register_fields	bool	abstrans	param_1 + 0xd	&PTR_DAT_002795c4,&DAT_002795c8
+0022fde0	cState_register_fields	bool	isgamestate	param_1 + 0xe	0,0
+0022fde0	cState_register_fields	bool	snapdefault	param_1 + 0xf	&PTR_DAT_002795c4,&DAT_002795c8
+0022fde0	cState_register_fields	callback		&DAT_002b7ed0,&DAT_002b7ed0,param_1 + 0x10,0	
+0022fde0	cState_register_fields	callback		&DAT_002b7f80,"warplist",iVar1,0	
+0022fde0	cState_register_fields	enum_list	ActionState	param_1 + 0x34	DAT_00306efc,0
