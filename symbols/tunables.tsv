@@ -1,0 +1,233 @@
+# kind	name	variable address	default	step	min	max (select: names array/count/default; vec3: raw args) - debug-menu tunables, read from the registration calls
+float	FakeReflectionScrollScale	002be5b4	0.0020000000949949026	9.999999747378752e-05	0.0	1.0
+bool	Draw2DCrowd	002be5ba	1			
+bool	DrawBehindCamera	002be5bd	1			
+bool	DrawAdditive	002be5be	1			
+int	Level_01	002be790	50	1	0	100000
+int	Level_02	002be794	100	1	0	100000
+int	Level_03	002be798	200	1	0	100000
+int	Level_04	002be79c	300	1	0	100000
+int	Level_05	002be7a0	400	1	0	100000
+int	Level_06	002be7a4	500	1	0	100000
+int	Level_07	002be7a8	600	1	0	100000
+int	Level_08	002be7ac	700	1	0	100000
+int	Level_09	002be7b0	800	1	0	100000
+int	Level_10	002be7b4	900	1	0	100000
+int	DecayLow	002be7c4	2	1	1	16
+int	DecayMed	002be7c8	4	1	1	16
+int	DecayHigh	002be7cc	8	1	1	16
+bool	FixBallPathInReplay	002be7d4	1			
+bool	DrawNetCollision	002be7d5	1			
+bool	DrawBallBlurTrail	002be838	1			
+float	BallTrailVelocityThreshold	002be83c	12.0	0.10000000149011612	0.0	60.0
+bool	DrawGoalCross	002be84c	1			
+bool	PitchRelative	002be8f0	1			
+bool	DrawNetMesh	002be918	1			
+bool	UseGameballInCannon	002be92c	1			
+vec3	CannonOrigin	002be93c				0 0x3f800000 1 DAT_002be93c
+vec3	CannonSpinRPM	002be954				0 0x41200000 1 DAT_002be954
+float	MinAngleToPlayTurnAnim	002bf0c8	150.0	5.0	0.0	360.0
+float	MinAngleToPlayTurnAnimSprinting	002bf0cc	30.0	5.0	0.0	360.0
+float	RotationPerTick	002bf0d0	12.0	0.10000000149011612	0.0	360.0
+float	RotationPerTickWithBall	002bf0d4	12.0	0.10000000149011612	0.0	360.0
+float	RotationPerTickWithBallSprinting	002bf0d8	1.25	0.10000000149011612	0.0	360.0
+float	StartSpeed0To1	002bf0dc	0.4000000059604645	0.009999999776482582	0.0	1.0
+float	AccelTime	002bf0e0	1.5	0.05000000074505806	0.0	10.0
+float	DecelMultiplier	002bf0e4	1.0	0.009999999776482582	0.0	10.0
+float	TurboAccelMultiplier	002bf0e8	1.0	0.009999999776482582	0.0	10.0
+bool	OverridePitchDimensions	002c26d0	0			
+float	PitchHalfLength	002c26d4	787.401611328125	1.0	120.0	2000.0
+float	NetHalfLength	002c26d8	866.1417846679688	1.0	120.0	2000.0
+float	PitchHalfWidth	002c26dc	492.1259765625	1.0	120.0	2000.0
+float	WallHeight	002c26e4	500.0	1.0	0.0	2000.0
+bool	EnableCrowd	002c2c88	1			
+bool	DisableChantReduction	002c2c89	1			
+bool	DisableHeckleReduction	002c2c8a	1			
+bool	DisplaySendCrowdStateSum	002c3378	1			
+bool	ShowManualCameraDebugText	002c4144	1			
+bool	ToggleFEMan	002c4db4	1			
+bool	SubmitFEManObjects	002c4e90	1			
+bool	DrawEnvironment	002c52cc	1			
+bool	DrawPlayers	002c52cd	1			
+bool	FPSCounterVisible	002c52ce	1			
+vec3	GlobalShadowLightPosition	002c56d0				0 0x3f800000 1 0
+float	PlayerShadowBias	002c56f8	0.09000000357627869	0.009999999776482582	-10.0	10.0
+float	PlayerShadowIntensity	002c56fc	0.3799999952316284	0.009999999776482582	0.0	1.0
+bool	DrawProjectiveShadow	002c5700	1			
+bool	DrawOverheadShadow	002c5701	1			
+bool	Draw3DCrowd	002c58dc	1			
+float	AlphaFadeSpeed	002c58e0	1.0	0.009999999776482582	0.0	5.0
+float	MinAlphaFade	002c58e4	0.009999999776482582	0.009999999776482582	0.0	1.0
+bool	UsePitchRelative	002c5934	1			
+float	BallLightScale	002c593c	1.0	0.009999999776482582	0.0	2.0
+bool	DrawParticles	002c5b08	1			
+bool	DrawPiPWindows	002c5b30	1			
+float	MipMapBias	002c5b84	-0.8999999761581421	0.009999999776482582	-8.0	8.0
+bool	EnableMipMapBias	002c5b88	1			
+bool	DrawFog	002c5bbc	1			
+float	HomeTeamGBTintRed	002c5c74	1.0	0.009999999776482582	0.0	1.0
+float	HomeTeamGBTintGreen	002c5c78	0.0	0.009999999776482582	0.0	1.0
+float	HomeTeamGBTintBlue	002c5c7c	0.0	0.009999999776482582	0.0	1.0
+float	HomeTeamGBTintAlpha	002c5c80	0.20000000298023224	0.009999999776482582	0.0	1.0
+float	AwayTeamGBTintRed	002c5c84	0.0	0.009999999776482582	0.0	1.0
+float	AwayTeamGBTintGreen	002c5c88	0.0	0.009999999776482582	0.0	1.0
+float	AwayTeamGBTintBlue	002c5c8c	1.0	0.009999999776482582	0.0	1.0
+float	AwayTeamGBTintAlpha	002c5c90	0.20000000298023224	0.009999999776482582	0.0	1.0
+float	BallTrailMaxAlpha	002c616c	0.25	0.009999999776482582	0.0	1.0
+bool	EaseStickToStrafe	002c6770	1			
+bool	AutoStafeWithoutBallEnabled	002c6771	1			
+select	Camera	002c6908		&PTR_s_SoccerCam1_002c40d4	0xe	DAT_002c6908
+int	SSTileCount	002c6a8c	3	1	1	10
+bool	OverridePlayerHeadIndex	002dbfc0	0			
+bool	DisableDecay	002dbfec	None			
+bool	PointlessCheckOff	002dbffc	None			
+float	ComboTimeFrame	002dc000	None	0.10000000149011612	0.0	25.0
+int	GamebreakerLimit	002dc154	None	1	0	400000
+int	OverridenPlayerHeadIndex	002dc16c	1	1	1	1
+bool	DrawInterceptBallPassPrediction	002dc695	None			
+bool	DrawUserPassesPrediction	002dc696	None			
+bool	DrawReflectionMap	002dc6b4	0			
+bool	DrawCollisionWalls	002dc6b5	0			
+bool	DrawMeasuringPole	002dc6b6	0			
+bool	DrawActiveBallPassPrediction	002dc6d9	None			
+bool	DrawBallPath	002dc6da	0			
+bool	DrawBallHistory	002dc6db	None			
+bool	BallTrapMarkers	002dc6dc	None			
+bool	BallPhysicsInfo	002dc6dd	None			
+bool	SetParmsFromLastLaunch	002dc6de	None			
+bool	OverRideCannonParameters	002dc6e0	None			
+bool	SetParmsFromCamera	002dc6e1	None			
+bool	DrawSpinAxis	002dc6e2	None			
+bool	DrawVelocityVector	002dc6e3	None			
+bool	DrawBallDebugInfo	002dc6e4	0			
+bool	UseDebugPhysics	002dc6f8	0			
+bool	SimOneTickAtATime	002dc6f9	None			
+bool	BigSimOnLaunch	002dc6fa	None			
+bool	DisablePlayerCollisionVolumes	002dc6fc	None			
+bool	DisableCollisions	002dc6fd	0			
+bool	DrawBasicAimInfo	002dc6fe	None			
+bool	DrawDebugAimTuneInfo	002dc6ff	None			
+bool	ShowPlayerBallConstraint	002dc701	None			
+bool	JamesOptimizationTest	002dc70a	0			
+int	PlayerLODMax	002dc718	0	1	0	0
+bool	DisplayCollisionGeometry	002dc71e	0			
+bool	DisplayOnlyPosedCollisionGeometry	002dc71f	0			
+bool	DisplayPlayerLOD	002dc720	0			
+int	ComputationIndex	002dc728	0	1	0	3
+bool	OverrideComputation	002dc72c	None			
+bool	NISLighting	002dc72d	0			
+bool	DrawNetCollisionMesh	002dc739	None			
+bool	DrawNetSpringNetwork	002dc73a	None			
+bool	PrintNetDebugInfo	002dc73b	None			
+bool	IrradianceMesh	002dc743	0			
+vec3	CannonTarget	002dc74c				0 0x3f800000 1 DAT_002dc74c
+bool	GameOver	002dc75a	0			
+bool	SimGameFast	002dc75b	None			
+float	CannonLaunchSpeedMS	002dc8ec	None	0.20000000298023224	0.0	200.0
+vec3	LaunchVector	002dc8f4				0 0x3f800000 1 DAT_002dc8f4
+select	DrawTrapNet	002dcfbc		&PTR_DAT_002bf0a0	4	0
+float	RotationPerTickSharpTurn	002dcfdc	None	1.0	0.0	360.0
+bool	DisableApt	002dea54	0			
+float	MorphWeight	002e28e0	0.0	0.05000000074505806	0.0	1.0
+select	MorphType	002e28e4		&PTR_DAT_002c6a90	4	0
+bool	EnablePBP	002e2a0c	1			
+bool	DisplayTimerTicks	002e2a28	0			
+select	CrowdAttendanceLevel	002e2a6c		&PTR_s_Full_Capacity_Crowd_002c6984	4	0
+bool	AlwaysFollowPlayer	002e3130	None			
+bool	EnablePadRecording	002e3518	None			
+int	OverlayTime	002e41cc	None	1	0	200
+float	TrickSlotSpinSpeed	002e41d0	None	0.009999999776482582	0.0	1.0
+float	GBTextStartScale	002e41d4	None	0.009999999776482582	1.0	10.0
+float	TrickArrowHoldScale	002e41d8	None	0.009999999776482582	1.0	2.0
+float	TrickTextFadeSpeed	002e41e8	None	0.009999999776482582	0.0	1.0
+int	MeterGreen	002e41ec	None	1	0	255
+float	TrickArrowFadeSpeed	002e41f0	None	0.009999999776482582	0.0	1.0
+float	HudFadeInSpeed	002e41f4	None	0.009999999776482582	0.0	1.0
+float	TrickTextScale	002e41f8	None	0.009999999776482582	0.4000000059604645	2.0
+int	MultMoveSpeed	002e4280	None	1	1	10
+float	TrickArrowScaleSpeed	002e4284	None	0.009999999776482582	0.0	1.0
+float	GBTextScaleSpeed	002e4288	None	0.009999999776482582	0.0	1.0
+int	GBColourCycleSpeed	002e428c	None	1	1	25
+int	GBShootDelay	002e4290	None	1	1	25
+int	TrickArrowMoveSpeed	002e4294	None	1	1	20
+float	TrickGlowScaleSpeed	002e4298	None	0.009999999776482582	0.0	1.0
+float	MultFadeSpeed	002e429c	None	0.009999999776482582	0.009999999776482582	1.0
+int	ColourShiftSpeed	002e42a0	None	1	0	10
+float	TrickGlowFadeSpeed	002e42a4	None	0.009999999776482582	0.0	1.0
+int	MaxColourShift	002e42a8	None	1	0	255
+int	MeterBlue	002e42ac	None	1	0	255
+int	MeterRed	002e42b0	None	1	0	255
+float	GBShootScaleSpeed	002e42b4	None	0.009999999776482582	0.0	1.0
+int	TrickTextPause	002e42b8	None	1	0	200
+float	GBTextEndScale	002e42bc	None	0.009999999776482582	0.0	1.5
+float	GBShootInitScale	002e42c0	None	0.10000000149011612	1.0	10.0
+bool	DrawRadar	002e45ac	0			
+bool	DebugTextVisible	002e4642	None			
+bool	Translucent_0	002ea030	1			
+bool	Translucent_1	002ea031	1			
+bool	Translucent_2	002ea032	1			
+bool	Translucent_3	002ea033	1			
+bool	Translucent_4	002ea034	1			
+bool	Translucent_5	002ea035	1			
+bool	Translucent_6	002ea036	1			
+bool	Translucent_7	002ea037	1			
+bool	Translucent_8	002ea038	1			
+bool	Translucent_9	002ea039	1			
+bool	Translucent_10	002ea03a	1			
+bool	Translucent_11	002ea03b	1			
+bool	Translucent_12	002ea03c	1			
+vec3	BoundingBoxTolerance	002ea118				0 0x3f800000 1 0
+float	AptViewScaleY	002ea244	1.0	0.004999999888241291	0.0	2.0
+float	AptViewOffsetZ	002ea25c	-0.5	1.0	-100.0	100.0
+bool	OverrideBonescaleIndex	002ea39c	0			
+float	AptViewOffsetY	002ea3a0	0.0	1.0	-100.0	100.0
+float	AptViewScaleZ	002ea4f8	1.0	0.004999999888241291	0.0	2.0
+int	OverridenBoneScaleIndex	002ebfd4	1	1	1	1
+float	AptViewScaleX	002ec028	0.6949999928474426	0.004999999888241291	0.0	2.0
+bool	OverrideAptViewSettings	002ecad4	0			
+int	Overridden3DCrowdAnimFrame	002ece98	0	1	0	104
+bool	Override3DCrowdAnimFrame	002ece9c	0			
+bool	Draw3DCrowdStatistics	002ece9d	0			
+bool	DrawBoundingBox	002ece9e	0			
+bool	Hide2DObjects	002eceb0	0			
+bool	HideDebugLines	002eceb1	None			
+bool	DrawXboxSafeZone	002eceb2	0			
+bool	DisableVSync	002eceb4	0			
+bool	ReloadPitchRelativeData	002eced9	0			
+bool	DoAssignmentCamAutoReplay	002ed5d8	0			
+bool	DisplayControllerStates	002edae0	None			
+bool	AutoStafeWithBallEnabled	002edae1	None			
+float	DirtyThresholdRate	002edca0	15.0	1.0	0.0	60.0
+int	CrowdTargetAnim	002edcb4	1	1	0	4
+float	GroundBounceSlippage	002edcb8	0.0	0.0010000000474974513	0.0	10.0
+float	MinRollingFriction	002edcc0	0.0	0.0010000000474974513	0.0	10.0
+float	ExcitingThresholdRate	002edcc4	10.0	1.0	0.0	60.0
+float	WallBounceElasticity	002edcc8	0.0	0.0010000000474974513	0.0	10.0
+float	CriticalSpeedMS	002ee538	12.0	0.10000000149011612	0.0	50.0
+float	NetBounceElasticity	002ee53c	0.0	0.0010000000474974513	0.0	10.0
+float	AEMSStreamGreedyLevel	002ee54c	0.33000001311302185	0.009999999776482582	0.0	1.0
+float	NetBounceLateralDamper	002ee558	0.0	0.0010000000474974513	0.0	10.0
+float	BoringThresholdRate	002ee55c	3.0	1.0	0.0	60.0
+float	RollingFrictionCoefficient	002ee560	0.0	0.0010000000474974513	0.0	10.0
+float	GroundBounceElasticity	002ee570	0.0	0.0010000000474974513	0.0	10.0
+float	RollingStopDamper	002ee574	0.0	0.0010000000474974513	0.0	1.0
+float	PBPStreamGreedyLevel	002ee578	0.33000001311302185	0.009999999776482582	0.0	1.0
+float	PAStreamGreedyLevel	002ee580	0.33000001311302185	0.009999999776482582	0.0	1.0
+float	AirDensityKGM3	002ee588	1.2330000400543213	0.0010000000474974513	0.0	1000.0
+bool	UnlockAllVenues	002ee5c1	None			
+bool	UnlockAllKits	002ee5c2	None			
+bool	UnlockTournaments	002ee5c3	None			
+bool	UnlockPlayers	002ee5c4	None			
+bool	MaximumReputation	002ee5c5	None			
+bool	MaximumSkillBills	002ee5c6	None			
+bool	ShowStringID	002ee5c8	0			
+select	SelectLanguage	002ee5cc		&PTR_s_English_002c6910	DAT_002c690c	0
+bool	OverrideAwayPlayers	002ee5d4	0			
+int	AwayPlayer1	002ee5d8	-1	1	-1	241
+int	AwayPlayer2	002ee5dc	-1	1	-1	241
+int	AwayPlayer3	002ee5e0	-1	1	-1	241
+int	AwayPlayer4	002ee5e4	-1	1	-1	241
+bool	UseCameraRelativeShotAiming	002ee5f9	None			
+bool	DisplayFullPerfInfo	002ee601	None			
+bool	ButtonLogOn	002ee652	None			
+select	SelectVenue	002ee7e4		&PTR_s_Amsterdam_002c68dc	DAT_002c68d8	DAT_002c68d8 + -1
