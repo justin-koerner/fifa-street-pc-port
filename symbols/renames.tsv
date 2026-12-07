@@ -1222,3 +1222,6 @@ address	name
 001448b0	script_event_post
 0003ac50	game_world_reset_players
 00056e40	game_world_start_match
+0005a3f0	ball_launch
+00063360	ball_kick_angle
+00067080	ball_player_contact_check
