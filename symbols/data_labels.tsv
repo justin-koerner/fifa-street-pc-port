@@ -758,3 +758,15 @@ address	name
 002f36c0	eagl_global_ViewPort_gpProjectionMatrix
 002f3700	eagl_global_ViewPort_gpModelMatrix
 002f3740	eagl_global_ViewPort_gpViewProjectionMatrix
+002a5b60	Snd_CEALayer3_vtbl
+002a5c80	Snd_CMpegBase_vtbl
+002ae5d4	Snd_CMpegLayer3Base_vtbl
+002b7464	Path_IPathTrack_vtbl
+002b74f4	Path_IPathToSnd_vtbl
+002b7508	Path_PathToSnd_vtbl
+002b751c	Path_PathTrackSnd_vtbl
+002b75ac	Path_PathTrackSndBank_vtbl
+002b7644	Path_PathTrackSndStream_vtbl
+002b76f0	Path_PathToReal5_vtbl
+002b7728	Path_IPathToReal_vtbl
+002b7760	Path_PathToReal_vtbl
