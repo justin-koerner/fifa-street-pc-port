@@ -1186,3 +1186,8 @@ address	name	basis
 000c79f0	audio_bank_open_by_index	picks "AUDIO/<name>.ABK" / ".AST" from the bank table at 0x284e30 (stride 0x70) and opens it; index 4 selects per-nation crowd banks (HOLCR...)
 000c4af0	audio_bank_load_with_stream	creates the sound system singleton DAT_002e2a64 (0x3cc bytes) on first use and calls snd_bank_load for a bank whose samples live in the .ast stream
 000bc3e0	audio_bank_load_plain	bank without stream file (type 0)
+00147c10	script_manager_step	per-sim-step update of one script manager object (0x2ea4+ bytes): counts down the delay at +0x2ea4, resets via script_manager_reset when it reaches 0, runs script_manager_update_threads, then pops/dispatches one event record
+00147050	script_manager_reset	clears the 3 contexts x 15 thread slots (stride 0xac, contexts stride 0xa84 from +0xcec), calls FUN_00145970 per context
+00141f90	script_manager_any_thread_active	true if any of the 3 contexts has an active thread (checks index/flag pairs at +0xcf0/+0xcf4.. and +0xd9c/+0xda0..)
+001479c0	script_manager_update_threads	runs script_thread_update 3 times (once per context) and calls FUN_00146ed0 when the active state changed from true to false
+00142680	script_manager_pop_event	shifts the ring of 0x220-byte event records (6 entries, copy of 0x88 dwords each), decrements the counter at +0xcc0 and returns the oldest record into the caller's buffer
