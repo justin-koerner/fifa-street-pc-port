@@ -1484,3 +1484,7 @@ address	name	basis
 00058130	ai_state_debug_draw	debug text of an AI state machine: state names at +0x5c/+0x60/+0x64 from AI_STATE_NAMES, mode at +0x110 from AI_MODE_NAMES (Default, Defensive, DefensiveGKBall, GoalKeeperHasBall, RotatingV, TopOfField, JustGotBall, Breakaway)
 00040d20	team_ai_ctor	(this, ctx): team AI state machine object: vtables 0x279728 (+0) and 0x2796e0 (+4), state indices at +0x54..0x68 init -1, 0x30 slots at +0x53c, allocates 0x10cc-byte sub-objects (23 slots at +0x90, vtables 0x27ab94, 0x27ac84, ...); inferred name from AI_STATE_NAMES use
 00017650	team_ai_dtor	destroys the 23 sub-objects at +0x90 and resets vtables (inferred)
+00017e50	ai_state_passing_enter	state slot 1: clears frame counter +0x10cc, sets flag +0x50 in owner object (+0x10bc) to 1
+0002fc80	ai_state_passing_exit	state slot 2: clears counter, FUN_0002c110, clears flag +0x50 (slot role inferred)
+000591d0	ai_state_passing_update	state slot 3: counts frames at +0x10cc, copies the 0x50-dword assignment from owner+0x118, switches the ball-owner entry state (+0x74) to 4 and calls passassignment_000265b0
+00059300	ai_state_shooting_enter	state slot 1 of BallOwnerShooting: if the ball owner entry exists and is not kind 3, exits its current state (+0x74), sets state 5 and calls scoregoalassignment_00052160
