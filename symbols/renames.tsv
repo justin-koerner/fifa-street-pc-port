@@ -1683,3 +1683,8 @@ address	name	basis
 00073110	anim_event_id_thunk_slot15	slot 10 of cLaunchBall / cTrapBall: tail-jumps to vtable slot 15 (+0x3c)
 0022e240	anim_event_fire	default slot 11 of animation event classes: id = vtable slot 10 (this, 1, arg), then event_broadcast(id, this, 1, arg)
 00073000	anim_event_fire_with_value	slot 11 of the coolness events (cFacialCoolness, cFeetCoolness, cGenericCoolness): v = ftol(float arg), id = vtable slot 13 (this, v), event_broadcast(id, this, v, arg)
+00212b00	fixed16_mul	(a, b): signed 16.16 fixed-point multiply built from 16-bit partial products
+0014e6e0	color4_set_clamped	(this = float[4], r, g, b, a, max): each component clamped to [0, max] and scaled by 1/max; debug draw callers pass 0/0.5/1.0
+0022f3a0	animctl_get_heading	(animctl): returns the float at +0x818; used everywhere in the player state code as the current facing heading (radians); inferred from use
+0020c2f0	memheap_free_checked	(heap, ptr): validates the block header at ptr-0x10 (magic 0xaa53c5aa, guard bytes Z / 0xf0) and reports error 0x2719 via FUN_0020bfe0 on mismatch before freeing; inferred
+001d5270	refstr_init_cstr	(this, cstr): empty string -> shared empty singleton DAT_002d9668 with refcount++; else allocates (len+12)&~3 via the allocator at DAT_002fb2cc, header {u16 refcount 1, u16 len, u16 capacity, u16 0} then copies the chars
