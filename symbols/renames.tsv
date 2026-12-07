@@ -1408,3 +1408,15 @@ address	name	basis
 000d9b00	pad_recorder_playback	replays recorded change records up to frame param_2: sets each channel via vtable+0x20(ch, short * scale DAT_00279af4); mirror of pad_recorder_capture
 000dc720	pad_clear_channel_flags	per pad: frame counter ++ (+0x3a0), +8 = -1, clears the per-channel record flag bytes (0x1c stride, +0xc/+0xd/+0xf/+0x14 offsets)
 000dc990	pad_manager_clear_flags	if both ids != -1 clears those two pads, else all 5 pads (manager+0xc..)
+0001a8b0	ball_track_time_to_index	time -> ring index: (time-start)*60 floor, wraps modulo capacity (+0x20), ring head +0x30 tail +0x34, start/end time +0x24/+0x28; writes fraction (inferred: keyframe ring of the ball path)
+0001a950	ball_track_sample	copies the two 0x3c-byte keyframes bracketing time into out1/out2 and returns the interpolation fraction
+0001a9c0	ball_track_find_closest	scans the keyframe ring for the keyframe nearest (XZ) to a point; returns its position and time
+0001ac30	ball_track_find_event	first 0x38-byte event record (count +0x80, array +0x84) whose time (+8) is after the given time
+00019830	ball_event_push	pushes a 0x24-byte event record (time, 2 positions, type, flag) into the 0x32-entry ring at ball+0x888 (head +0xf94, tail +0xf90)
+000325f0	ball_track_init	allocates the keyframe ring (capacity from FUN_0001aaf0, 0x3c bytes each) at +0x1728 of the track object
+00032730	ball_track_pos_lerp	linear interpolation of position between the bracketing keyframes at time
+00032c90	ball_track_orient_slerp	interpolates the keyframe orientation (FUN_00014150 = slerp) at time
+00032d20	ball_track_state_at	returns the state word of the keyframe at time; stored by ball_update into ball+0x778
+00032830	ball_track_velocity_at	velocity (finite difference of keyframe positions x 60) at time, lerped between two samples
+0004e0a0	ball_set_owner	(player): clears previous owner player+0x9ac, sets ball+0x374 = player, ball state +0x778 = 1, player+0x9ac = ball, pushes owner history (+0xf98..) and records an event
+0006d100	ball_update	per-step ball update (this = ball): advances ball time (+0x800) by 1/60, applies path events (types 3,4,6) in the window, samples the keyframe track for position/orientation/state (+0x778), updates velocity, then FUN_0005ae20/FUN_0006a080
