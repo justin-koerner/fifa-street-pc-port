@@ -1649,3 +1649,30 @@ address	name	basis
 000842b0	anim_event_classes_static_init	guarded one-time construction (flag words DAT_002ddf68 / DAT_002dddbc) of the 31 animation event singletons (cStyleTrigger, cFeedbackTrigger, cChangeLocoState, cLaunchBall, cAlterSpin, cTrapBall, ... cPannaReaction): named_object_ctor + vtable + <class>_hash = hash_djb2(name) + atexit
 00084d40	anim_tree_classes_static_init	same pattern (flag DAT_002de2f8) for the animation tree node classes: cAnimInfo, cAnimation, cSubContainer, cState, cTransition, cConnection, cConduit, the choosers (cEventChooser, cFootChooser, cRandom, ...) and the warps (cTimeWarp, cLimbLockWarp, cTwoManMoveWarp, ...)
 002379a0	animctl_query_event	(query ctx, anim hash, event class hash, *out time, flags): thunk to FUN_002351a0 with the extra out-params zeroed; callers pass an anim hash and an event class hash (cTrapBall_hash, cDeflectBall_hash, cLaunchBall_hash, cChangeLocoState_hash, ...) and treat return 1 or 2 as "event reached/found", the time is written to *out; exact meaning of 1 vs 2 not verified
+0007cd70	cBlend_event_id	vtable slot 13 of the cBlend animation event class (shared by cBlend1 and cBlend2): returns 0x05, the same id its slot 11 wrapper passes to event_broadcast
+0007d280	cLeft_event_id	vtable slot 13 of the cLeft animation event class: returns 0x06, the same id its slot 11 wrapper passes to event_broadcast
+0007d8a0	cFacialAnim_event_id	vtable slot 13 of the cFacialAnim animation event class: returns 0x08, the same id its slot 11 wrapper passes to event_broadcast
+0007db20	cHandAnim_event_id	vtable slot 13 of the cHandAnim animation event class: returns 0x0b, the same id its slot 11 wrapper passes to event_broadcast
+0007e9d0	cBeginWarp_event_id	vtable slot 13 of the cBeginWarp animation event class: returns 0x0f, the same id its slot 11 wrapper passes to event_broadcast
+00080210	cTacklePlayer_event_id	vtable slot 13 of the cTacklePlayer animation event class: returns 0x17, the same id its slot 11 wrapper passes to event_broadcast
+00080510	cRight_event_id	vtable slot 13 of the cRight animation event class: returns 0x07, the same id its slot 11 wrapper passes to event_broadcast
+00080580	cEndWarp_event_id	vtable slot 13 of the cEndWarp animation event class: returns 0x10, the same id its slot 11 wrapper passes to event_broadcast
+00080710	cHeadTracking_event_id	vtable slot 13 of the cHeadTracking animation event class: returns 0x11, the same id its slot 11 wrapper passes to event_broadcast
+00080790	cAudioTrigger_event_id	vtable slot 13 of the cAudioTrigger animation event class: returns 0x13, the same id its slot 11 wrapper passes to event_broadcast
+00080800	cStyleTrigger_event_id	vtable slot 13 of the cStyleTrigger animation event class: returns 0x1a, the same id its slot 11 wrapper passes to event_broadcast
+00080880	cFeedbackTrigger_event_id	vtable slot 13 of the cFeedbackTrigger animation event class: returns 0x1b, the same id its slot 11 wrapper passes to event_broadcast
+00080900	cChangeLocoState_event_id	vtable slot 13 of the cChangeLocoState animation event class: returns 0x19, the same id its slot 11 wrapper passes to event_broadcast
+00080970	cLaunchParticles_event_id	vtable slot 13 of the cLaunchParticles animation event class: returns 0x1c, the same id its slot 11 wrapper passes to event_broadcast
+000809e0	cNoPlayerCollisions_event_id	vtable slot 13 of the cNoPlayerCollisions animation event class: returns 0x16, the same id its slot 11 wrapper passes to event_broadcast
+00080a50	cPlayersInteract_event_id	vtable slot 13 of the cPlayersInteract animation event class: returns 0x1d, the same id its slot 11 wrapper passes to event_broadcast
+00080ac0	cForceNewChoice_event_id	vtable slot 13 of the cForceNewChoice animation event class: returns 0x1e, the same id its slot 11 wrapper passes to event_broadcast
+00080b30	cFacialCoolness_event_id	vtable slot 13 of the cFacialCoolness animation event class: returns 0x1f, the same id its slot 11 wrapper passes to event_broadcast
+00080ba0	cFeetCoolness_event_id	vtable slot 13 of the cFeetCoolness animation event class: returns 0x20, the same id its slot 11 wrapper passes to event_broadcast
+00080c10	cBeatTranslated_event_id	vtable slot 13 of the cBeatTranslated animation event class: returns 0x22, the same id its slot 11 wrapper passes to event_broadcast
+00080c80	cBeatStart_event_id	vtable slot 13 of the cBeatStart animation event class: returns 0x23, the same id its slot 11 wrapper passes to event_broadcast
+00080cf0	cBeatEnd_event_id	vtable slot 13 of the cBeatEnd animation event class: returns 0x24, the same id its slot 11 wrapper passes to event_broadcast
+00080d60	cBeatFoolEnd_event_id	vtable slot 13 of the cBeatFoolEnd animation event class: returns 0x25, the same id its slot 11 wrapper passes to event_broadcast
+00080dd0	cTackleStart_event_id	vtable slot 13 of the cTackleStart animation event class: returns 0x26, the same id its slot 11 wrapper passes to event_broadcast
+00080e40	cGenericCoolness_event_id	vtable slot 13 of the cGenericCoolness animation event class: returns 0x21, the same id its slot 11 wrapper passes to event_broadcast
+00080eb0	cFakeBallLaunch_event_id	vtable slot 13 of the cFakeBallLaunch animation event class: returns 0x27, the same id its slot 11 wrapper passes to event_broadcast
+00080f20	cPannaReaction_event_id	vtable slot 13 of the cPannaReaction animation event class: returns 0x28, the same id its slot 11 wrapper passes to event_broadcast
