@@ -1468,3 +1468,9 @@ address	name
 00149f30	usercontrolstatetackle_update
 00149e30	usercontrolstateshoot_update
 00149dc0	usercontrolstateshoot_check_modifier
+000dcb40	pad_update_channel_states
+000d9d90	pad_channel_just_pressed
+000d9db0	pad_channel_just_released
+000d9d50	pad_channel_held
+000d9d70	pad_channel_repeat
+000d9dd0	pad_channel_repeat_accel
