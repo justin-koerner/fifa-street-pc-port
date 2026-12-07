@@ -771,3 +771,5 @@ address	name
 002b7728	Path_IPathToReal_vtbl
 002b7760	Path_PathToReal_vtbl
 002e46d4	g_profile
+00278898	UNIT_M_TO_IN
+0027a788	UNIT_IN_TO_M
