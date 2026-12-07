@@ -1717,4 +1717,4 @@ address	name
 00011530	crt_vector_ctor_iterator
 00012610	mat4_transform_point
 00014150	quat_lerp_shortest
-00014c80	anim_node_get_resolved_value
+00014c80	linked_float_resolve
