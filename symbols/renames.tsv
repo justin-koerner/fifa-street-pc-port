@@ -1676,3 +1676,10 @@ address	name
 00080e40	cGenericCoolness_event_id
 00080eb0	cFakeBallLaunch_event_id
 00080f20	cPannaReaction_event_id
+001d1500	stub_return_true
+000e45f0	stub_return_zero
+0007e240	stub_return_this
+00073100	anim_event_id_thunk_slot13
+00073110	anim_event_id_thunk_slot15
+0022e240	anim_event_fire
+00073000	anim_event_fire_with_value
