@@ -1475,3 +1475,6 @@ address	name
 000d9d70	pad_channel_repeat
 000d9dd0	pad_channel_repeat_accel
 00158750	pad_init_xbox_remap
+0014e260	usercontrol_frame_update
+0006e5d0	gw_common_frame_update
+0014e440	usercontrol_idle_state_update
