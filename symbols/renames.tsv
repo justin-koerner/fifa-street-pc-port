@@ -1474,3 +1474,4 @@ address	name	basis
 000d9d50	pad_channel_held	channel record byte +0xe (binding mode 2)
 000d9d70	pad_channel_repeat	channel record byte +0xf (binding mode 3)
 000d9dd0	pad_channel_repeat_accel	channel record byte +0x14 (binding mode 4)
+00158750	pad_init_xbox_remap	vtable slot 0x94 of the Xbox pad: writes the logical->physical remap entries 186..209 of the binding table (logical c -> physical channel: 1->5 2->6 3->9 4->10 5->11 6->12 7->15 8->16 9->14 10->13 11->7 12->8 13->1 14->2 15->3 16->4, 17..24 identity) plus two special entries
