@@ -1255,3 +1255,6 @@ address	name	basis
 0014e7e0	color_from_rgba8	4 x byte (clamped 0..255) * 1/255 -> float4
 001c2360	xapi_mutex_lock	WaitForSingleObject(DAT_002f7b1c, INFINITE)
 001c2370	xapi_mutex_unlock	ReleaseMutex(DAT_002f7b1c)
+0019ef40	debug_printf_level	prints via OutputDebugStringA (or hook DAT_002f3bd0) when level <= DAT_002d6378
+000277b0	world_get_player	(team, slot 0..3) -> world+0x59c+(slot+team*4)*4; matches game_world_reset_players layout
+00014ae0	pitch_axis_b_for_side_negated	pitch_axis_b_for_side * DAT_002789b4
