@@ -1115,4 +1115,15 @@ address	name	basis
 001933c0	render_state_set_chroma_colour_stub	SetChromaColour target; returns 0 (unused)
 00193380	render_state_set_texcoord_type_stub	SetTextureCoordType target; returns 0 (unused)
 001a1990	eagl_exec_render_state_command	dispatches the state-script commands SetPrimitiveType/SetShading/SetCullEnable/SetTextureEnable/SetDepthTestMethod/SetTransparencyMethod/SetAlphaBlendMode/SetAlphaTestEnable/SetAlphaCompareValue/SetAlphaTestMethod to render_state_set_*
-00192f30	eagl_command_name_match	compares the current command name against a literal and arg count (used by eagl_exec_render_state_command)
+00192f30	eagl_command_name_match	compares the current command name against a literal and arg count (used by eagl_exec_render_state_command)00195f30	eagl_exec_texture_command	dispatches texture script commands CLUTNAME/XBOXEXTOBJ_SetStage/SetAnisotropy/SetBumpEnvMatrix/SetClampU/V/W (command-name matches in decompile)
+00196830	eagl_exec_sampler_command	dispatches SetClampMode/SetFilterMode/SetMIPMAPLODBias/SetMIPMAPMode
+001e8e10	apt_tick_interval_timers	contains the string "tickIntervalTimers" (Apt VM)
+001ebe40	apt_register_class	contains the string "registerClass" (Apt VM)
+001ee500	apt_listener_add_remove	contains "addListener"/"removeListener" (Apt VM)
+001f6a30	apt_associate_inst_to_class	contains "associateInstToClass" (Apt VM)
+001ff820	apt_array_sort_script_function	contains "arraySortScriptFunction" (Apt VM)
+00207260	apt_do_frame_controls	contains "doFrameControls" (Apt VM)
+00207390	apt_run_frame_actions	contains "runFrameActions" (Apt VM)
+00207480	apt_button_event_handlers	contains onPress/onRelease/onReleaseOutside (Apt VM button events)
+00202150	apt_handle_focus_button	contains "_handleFocusButton" (Apt VM)
+001e8950	apt_actionscript_error_message	prints "<WARNING> Actionscript error message:" (Apt VM)
