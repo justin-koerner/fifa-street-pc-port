@@ -1191,3 +1191,4 @@ address	name
 00141f90	script_manager_any_thread_active
 001479c0	script_manager_update_threads
 00142680	script_manager_pop_event
+00027670	rng_next_range
