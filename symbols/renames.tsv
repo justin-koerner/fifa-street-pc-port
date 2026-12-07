@@ -1563,3 +1563,6 @@ address	name
 00082fa0	keeper_decide_action
 00083c10	player_onetimer_start
 00087a70	player_dribble_turn_update
+00083740	player_taunt_start
+0007cec0	player_is_trapping
+00082ae0	player_trap_start
