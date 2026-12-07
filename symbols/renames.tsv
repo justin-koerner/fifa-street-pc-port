@@ -1537,3 +1537,4 @@ address	name
 0007c7a0	player_turn_rate_for_current_anim
 00071990	anim_hash_is_run_dribble_dir
 00071a70	anim_hash_is_moving_dir
+0007dd60	beat_anim_hash_select
