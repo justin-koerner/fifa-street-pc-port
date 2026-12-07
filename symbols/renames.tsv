@@ -1094,3 +1094,16 @@ address	name	basis
 001d3ce0	dlist_unlink	removes node from that list
 0023fe60	crt_unlock	RtlLeaveCriticalSection on CRT lock table entry
 001a0790	d3d_set_vs_constants	SetVertexShaderConstant1/4/NotInline by count (param_3)
+00193190	render_state_copy	copies 0x13 dwords (0x4c-byte EAGL render state block)
+001931b0	render_state_set_flags0	stores arg at +0 (values 2/6; copied to DAT_002d5228 on apply); meaning unverified
+001931d0	render_state_set_shade_model	+4: 0 -> 0x1d00 (GL_FLAT), 1 -> 0x1d01 (GL_SMOOTH), 2 -> smooth + DAT_002611dc=1 in render_state_apply
+001931f0	render_state_set_cull_enable	byte at +8 (render_state_apply: CullMode(enable ? +0xc : 0))
+00193210	render_state_set_depth_func	+0x10, GL enum values 0x203/0x204/0x207; written to pushbuffer word 0x261124 (assumed depth func)
+00193230	render_state_set_blend_mode	+0x14 mode 0..5 -> (+0x34 src,+0x38 dst,+0x30 equation): 0 ONE,ZERO; 1 SRC_ALPHA,INV_SRC_ALPHA; 2 SRC_ALPHA,ONE; 3 SRC_ALPHA,ZERO; 4 DST_COLOR(0x306),ZERO; 5 ONE,ONE with 0x800b (reverse subtract); eq 0x8006 = add
+00193300	render_state_set_alpha_test_enable	byte at +0x18 (applied to 0x261130)
+00193320	render_state_set_alpha_ref	+0x1c (applied to 0x261134)
+00193340	render_state_set_alpha_func	+0x20 GL enum (applied to 0x261128)
+00193360	render_state_set_textures_enable	byte at +0x24; when 0, render_state_apply unbinds texture stages 0-3 and clears YUV enable
+001933a0	render_state_set_depth_test	+0x28 (0/1, applied to 0x26112c)
+00193510	render_state_set_field48	+0x48 (0xffffffff takes a special path in apply); meaning unverified
+00193540	render_state_apply	diffs the 0x4c-byte state block against cached globals (0x2d5228-0x2d526c, 0x2f3500..) and emits D3DDevice_SetRenderState_* calls
