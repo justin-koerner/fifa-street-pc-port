@@ -1465,3 +1465,6 @@ address	name
 00028b60	gw_state_598_update
 00147f90	usercontrol_stick_idle
 0014c230	usercontrol_movement_update
+00149f30	usercontrolstatetackle_update
+00149e30	usercontrolstateshoot_update
+00149dc0	usercontrolstateshoot_check_modifier
