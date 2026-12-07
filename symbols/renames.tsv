@@ -1133,3 +1133,41 @@ address	name	basis
 00153050	debug_item_int_ctor	debug menu item "No Text - Int": (name, &variable, default, step, min, max)
 001532f0	debug_item_stringlist_ctor	debug menu item "No Text - StringList": (name, &variable, &names, count, default)
 00152bb0	debug_item_vec3_ctor	debug menu item for a float3 value (name, &variable, ... ranges)
+00161514	mat4_transpose_copy	copies a 4x4 float matrix transposed (out,in)
+001a0390	d3d_set_vs_matrix_constants	transposes ceil(n/4) 4x4 matrices from a source into a scratch buffer and uploads two VS constant ranges (reg1,bytes1,reg2,bytes2)
+001a0740	d3d_set_vertex_shader_cached	SetVertexShader only when the handle changes (cache DAT_002f4a58)
+001a0770	d3d_set_pixel_shader_cached	SetPixelShader only when the handle changes (cache DAT_002f4a54)
+001a08d0	d3d_set_ps_constants	D3DDevice_SetPixelShaderConstant(reg, data, count)
+001a0730	d3d_run_push_buffer	D3DDevice_RunPushBuffer(param+4, 0)
+0019f670	eagl_cmd_nop_a	render-method command: only skips the 8-byte argument pair (opcodes 0,10,12,13)
+0019f680	eagl_cmd_nop_b	render-method command: skips argument pair (opcode 1)
+0019fe50	eagl_cmd_nop_c	render-method command: skips argument pair (opcode 23)
+0019fe60	eagl_cmd_nop_d	render-method command: skips argument pair (opcode 24)
+001a0140	eagl_cmd_set_shaders_indexed	opcode 3: SetVertexShader/PixelShader from the RM's shader tables by 16-bit index
+0019f6f0	eagl_cmd_set_shaders_default	opcode 4: SetVertexShader(rm[0x10][0]) + SetPixelShader(rm[0x18][0])
+0019f720	eagl_cmd_set_vs_constants_a	opcode 5: SetVertexShaderConstants(reg=cmd[2], data via arg pair, count=cmd[3]>>2)
+0019f760	eagl_cmd_set_vs_constants_b	opcode 6: same as opcode 5
+0019f7a0	eagl_cmd_set_vs_constants_c	opcode 7: same as opcode 5
+0019f7e0	eagl_cmd_set_vs_constants_d	opcode 8: same as opcode 5
+001a01a0	eagl_cmd_alloc_dynamic_buffer	opcode 11: allocates/reuses a dynamic 0x30-byte vertex buffer object (size = n*stride*k)
+0019f8a0	eagl_cmd_set_texture	opcode 15: binds a texture (FUN_00195270 + FUN_00194990 with clear of DAT_002f3e38)
+0019f910	eagl_cmd_apply_render_state	opcode 16: render_state_apply then stores render_state flags0 to DAT_002f4a50
+0019f970	eagl_cmd_set_vs_constants_pair_a	opcode 17: two consecutive SetVertexShaderConstants ranges
+0019f9d0	eagl_cmd_set_vs_constants_pair_b	opcode 18: same as 17
+0019fa30	eagl_cmd_set_vs_matrix_a	opcode 19: transposed 4x4 -> VS constants (4 regs)
+0019fb10	eagl_cmd_set_vs_matrix_b	opcode 20: same as 19
+0019fef0	eagl_cmd_set_vs_matrix_c	opcode 27: same as 19
+0019ff50	eagl_cmd_set_vs_matrix_d	opcode 28: same as 19
+0019fcd0	eagl_cmd_set_vs_matrix_ranges_a	opcode 21: d3d_set_vs_matrix_constants from the arg data
+0019fd90	eagl_cmd_set_vs_matrix_ranges_b	opcode 22: same as 21
+0019fa90	eagl_cmd_set_vs_matrix_mvp_a	opcode 37: matrix built from the viewport matrices (FUN_0018bec0/FUN_0018dfd0) -> VS constants
+0019fb70	eagl_cmd_set_vs_matrix_mvp_b	opcode 38: same as 37
+0019fd20	eagl_cmd_set_vs_matrix_ranges_mvp_a	opcode 39: viewport-matrix product then d3d_set_vs_matrix_constants
+0019fde0	eagl_cmd_set_vs_matrix_ranges_mvp_b	opcode 40: same as 39
+0019ffe0	eagl_cmd_set_ps_matrix_a	opcode 32: transposed 4x4 -> pixel shader constants
+001a0040	eagl_cmd_set_ps_matrix_b	opcode 33: same as 32
+001a00a0	eagl_cmd_set_ps_constants_a	opcode 34: SetPixelShaderConstants(reg, data, count>>2)
+001a00e0	eagl_cmd_set_ps_constants_b	opcode 35: same as 34
+001a0120	eagl_cmd_run_push_buffer	opcode 36: if cmd[1] != 0 runs the push buffer in cmd[2]
+001a0340	eagl_cmd_upload_skin_palette_b	opcode 30: eagl_build_skin_palette with the arg pair as source
+0019fbf0	eagl_cmd_compute_viewport_constants	opcode 41: builds the 0x2f3df0 constant block from 4 values divided by element +0x18 (projection/viewport terms)
