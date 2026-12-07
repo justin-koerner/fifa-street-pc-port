@@ -1566,3 +1566,5 @@ address	name
 00083740	player_taunt_start
 0007cec0	player_is_trapping
 00082ae0	player_trap_start
+0007c270	player_kick_anim_select
+0007c650	player_dribble_anim_select
