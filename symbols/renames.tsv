@@ -1314,3 +1314,10 @@ address	name	basis
 000dc540	pad_action_angle	angle (atan2) for stick/dpad-bound actions; 0x52/0x53 special (right/left stick angle gated on button)
 000dd080	pad_action_angle_checked	gated by DAT_002c4210 & action mask table DAT_002c4228, sets pad+8 from DAT_002c4578 then pad_action_angle
 000dd270	pad_action_value_checked	same gating as pad_action_angle_checked but returns pad_eval_action != 0
+00157e30	pad_remap_channel	logical channel 1..24 -> int16 at pad+0xf5c+ch*0x10
+00157e00	pad_get_channel_value	float at pad+0x1120+ch*4
+00157e10	pad_set_channel_value	stores float at pad+0x1120+ch*4
+00157c50	pad_supports_rumble	returns pad+0x11f1
+00157c60	pad_rumble_start_a	(strength, ticks) sets +0x11f8/+0x11f4 and rumble dirty flag
+00157cb0	pad_rumble_start_b	(0..1, ticks) sets +0x1200/+0x11fc and dirty flag
+00157d30	pad_set_rumble_enabled	pad+0x11f0
