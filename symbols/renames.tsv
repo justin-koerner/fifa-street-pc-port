@@ -1718,3 +1718,4 @@ address	name
 00012610	mat4_transform_point
 00014150	quat_lerp_shortest
 00014c80	linked_float_resolve
+0002d3b0	pitch_point_in_goal_box
