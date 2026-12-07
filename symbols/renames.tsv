@@ -1111,7 +1111,6 @@ address	name	basis
 00196670	eagl_parse_enum_cm_fm_mmm	string -> value for EAGL::CM_/FM_/MMM_ (clamp, filter, mip mode)
 001968f0	eagl_parse_enum_stage_xboxcm_xboxtm	string -> value for EAGL::STAGE_/XBOXCM_/XBOXTM_
 001a12b0	eagl_parse_enum_pt_s_abm_atm_tm_dtm_tct_cd_dbt	string -> value for EAGL::PT_/S_/ABM_/ATM_/TM_/DTM_/TCT_/CD_/DBT_
-
 001933c0	render_state_set_chroma_colour_stub	SetChromaColour target; returns 0 (unused)
 00193380	render_state_set_texcoord_type_stub	SetTextureCoordType target; returns 0 (unused)
 001a1990	eagl_exec_render_state_command	dispatches the state-script commands SetPrimitiveType/SetShading/SetCullEnable/SetTextureEnable/SetDepthTestMethod/SetTransparencyMethod/SetAlphaBlendMode/SetAlphaTestEnable/SetAlphaCompareValue/SetAlphaTestMethod to render_state_set_*
@@ -1704,5 +1703,4 @@ address	name	basis
 000e3790	db_record_b_set_field	(record, field, value): setter for the same layout as db_record_b_get_field, value clamped to 0xffff
 000e41b0	db_record_set_field_ex	(this, field, value): if field == 1 (record id) also stores value at +0x404, then db_record_set_field; called by apt_profile_createprofile (field 1 = index + 999) and created_player_to_db_record
 0014e950	text_parse_next_float	(char **cursor, uint *remaining, float *out, delimiters): copies the next token up to a delimiter into DAT_002ee4a8 (max 0x80), terminates it, converts with crt_atof and advances the cursor; returns 1
-
 00096c20	created_player_to_db_record	(this = created player): copies ~120 fields of the in-game created player (+0x1ac.., +0x2b0.., +0x480..) into the DB record via db_record_set_field_ex; field 1 = profile index + 999, fields 2 and 0xd forced to 9999; only when +0xc18 > 0x3e6
