@@ -1171,3 +1171,11 @@ address	name	basis
 001a0120	eagl_cmd_run_push_buffer	opcode 36: if cmd[1] != 0 runs the push buffer in cmd[2]
 001a0340	eagl_cmd_upload_skin_palette_b	opcode 30: eagl_build_skin_palette with the arg pair as source
 0019fbf0	eagl_cmd_compute_viewport_constants	opcode 41: builds the 0x2f3df0 constant block from 4 values divided by element +0x18 (projection/viewport terms)
+00022700	player_set_current_goal	this=player: replaces the goal pointer at +0x5e0 (destroys the old one via FUN_0007bd00) unless flags +0x3f2/+0x3f8/+0x3f9 block it for the given priority (param 3 = 1..4); goal framework, inferred
+0007bcd0	goal_commit_chain	walks the +0x3c back-links (max 100) to the chain head and calls player_set_current_goal; goal framework, inferred
+0007bc80	goal_chain_link	links goal param_2's chain after this goal's chain using +0x38 next / +0x3c prev pointers (max 100 hops)
+0007bf80	goal_ctor_a	constructs a 0x68-byte goal object (vtable 0x27e030) for a player: stores owner (+8), team (+0xc = player+0x9a8), 6-float parameter block (+0x44..0x58), argument (+0x5c), priority; inferred layout
+0007c1b0	goal_ctor_b	constructs a 0x198-byte goal (vtable 0x27e0a8) copying player position (+0x60/0x64/0x68) and a 0x140-byte parameter block; inferred
+00081f40	goal_new_a	allocates 0x68 bytes via memx_alloc_simple and runs goal_ctor_a (args: source file, line, player, 6-float block, ...)
+00081fc0	goal_new_b	allocates 0x198 bytes and runs goal_ctor_b
+00084190	goal_new_basic	builds the default parameter block (team ptr from player+0x9a8 when +0x9ac == 0, globals DAT_002b7a1c..) then allocates and runs goal_ctor_a; used by 31 callers incl. idleassignment.cpp:0x26, passassignment.cpp:0x38
