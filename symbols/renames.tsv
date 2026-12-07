@@ -1719,3 +1719,20 @@ address	name	basis
 00014150	quat_lerp_shortest	(t, a, b, out): component lerp of two quaternions, negating b when dot(a, b) <= 0; no renormalisation inside
 00014c80	linked_float_resolve	(node): follows the +0x48 link chain until a node with flag +0x44 set (or the chain ends / loops) and returns its float +0x4c; owning class not identified
 0002d3b0	pitch_point_in_goal_box	(pitch, point, side, margin): d = point - goal position of side (pitch+0x80 + side*0xc); true when the depth along pitch_axis_a_for_side minus margin is < pitch+0x4c and the lateral distance along axis b minus margin is <= pitch+0x48 * 0.5; users are goalkeeper assignments, keeper code and script conditionals; box meaning (penalty/goal area) inferred
+0003cc50	ai_state_dtor	vtable slot 0 of all 23 team AI state classes: resets the vtable to the base 0x2788ac and frees when flag bit 0 is set (scalar deleting destructor)
+0002fb70	ai_state_enter_start_timer	shared slot 1 (enter) and other slots of several AI states: +0x10c0 = DAT_002bebc0[+0x10c4] (clamped >= 0, -1 when negative) + team(+0x10b8)->ctx(+0x24)+0x78 * DAT_00279658; a per-state timer
+00018060	ai_state_reset_flags	shared enter/exit slot: clears +0x10cc, +0x10cd and +0x10d0
+000592d0	ai_state_clear_owner_target	shared enter/exit slot (BallOwnerMiniBreakaway, BallOwnerReceiving): when a ball owner entry exists sets owner team AI (+0x10bc)+0x260 = -1, then FUN_00058490
+000697f0	ai_state_BallOwnerGoToWaypoint_on_event	vtable slot 5 (event handler, called by team_ai_set_state with the message) of BallOwnerGoToWaypoint
+000699d0	ai_state_BallOwnerApproach_on_event	vtable slot 5 of BallOwnerApproach: latches the message player (+0xc) into +0x10d0 once, then steers between owner and that player
+00069b30	ai_state_BallOwnerGrandstandApproach_on_event	vtable slot 5 of BallOwnerGrandstandApproach
+00069cd0	ai_state_BallOwnerStepWaypoint_on_event	vtable slot 5 of BallOwnerStepWaypoint
+00069da0	ai_state_BallOwnerDodge_on_event	vtable slot 5 of BallOwnerDodge
+00069f10	ai_state_BallOwnerEscape_on_event	vtable slot 5 of BallOwnerEscape
+000591b0	ai_state_BallOwnerPauseForThought_on_event	vtable slot 5 of BallOwnerPauseForThought
+00066d50	ai_state_BallOwnerMiniBreakaway_on_event	vtable slot 5 of BallOwnerMiniBreakaway
+00063200	ai_state_BallOwnerBeating_on_event	vtable slot 5 of BallOwnerBeating: FUN_000630f0(message +0xc, message +0x1c), clears +0x10cc
+000593c0	ai_state_BallOwnerLuring_on_event	vtable slot 5 of BallOwnerLuring
+0006c3c0	ai_state_BallOwnerPauseForThought_update	vtable slot 3 of BallOwnerPauseForThought (was offense_0006c3c0, named from the assert source file)
+0006ca80	ai_state_BallOwnerMiniBreakaway_update	vtable slot 3 of BallOwnerMiniBreakaway (was offense_0006ca80)
+0006c6f0	ai_state_BallOwnerReceiving_update	vtable slot 3 of BallOwnerReceiving (was offense_0006c6f0)
