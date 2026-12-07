@@ -1512,3 +1512,5 @@ address	name
 0006cee0	ai_state_BallOwnerGetBall_update
 00059650	ai_state_Keeper_update
 000596f0	ai_state_KeeperPass_update
+00044ad0	ball_track_ctor
+00054870	ball_object_ctor
