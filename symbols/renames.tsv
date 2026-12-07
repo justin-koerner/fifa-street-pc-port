@@ -1570,3 +1570,6 @@ address	name
 0007c650	player_dribble_anim_select
 00085760	player_idle_anim_select
 00087780	player_auto_tackle_update
+00082340	player_try_block_shot
+00086b50	player_loco_apply_anim
+0007c3f0	player_try_blocking_tackle
