@@ -1533,3 +1533,7 @@ address	name	basis
 00071b80	anim_hash_is_run_fwd_group	(hash): true for locomotiontree BlockFwd, PannaBlockFwd, RunFwd, RunToSprint, SprintToRun
 00071d70	anim_hash_is_block_move	(hash): true for locomotiontree Block45/90/135 L/R, Block180, BlockFwd, BlockIdle
 00071f20	anim_hash_is_keeper_move	(hash): true for goalkeepertree Move45/90/135 L/R, Move180, MoveFwd
+00071bb0	anim_hash_to_move_angle	(hash): move direction in radians of a locomotion/dribble/block animation: Fwd 0, 45 L +0.7854 / R -0.7854, 90 L +1.5708 / R -1.5708, 135 L +2.3562 / R -2.3562, Bwd/180 3.1416; unknown hash 0 (verified from the returned constants; a few leaves parsed by hand)
+0007c7a0	player_turn_rate_for_current_anim	(player ctl): max turn rate from the current animation hash (+0x384->+0x7d4): idle/ready -> DAT_0027a5c8; RunFwd group -> tun_RotationPerTick based or DAT_0027e104/0027b12c depending on speed; dribble directions -> DAT_0027e0fc; DribbleFwdFast -> tun_RotationPerTickWithBallSprinting*DAT_00278934, DribbleFwd -> tun_RotationPerTickWithBall*DAT_00278934
+00071990	anim_hash_is_run_dribble_dir	(hash): true for directional Run/Dribble leaves (45/90/135 L/R, Bwd, Fwd, ToStand variants, DribbleFwdSlow, RunFwd, PannaBlockFwd), not sprint or fast dribble
+00071a70	anim_hash_is_moving_dir	(hash): true for all directional locomotion leaves: Run/Dribble/Block directions, DribbleFwd/Fast/Slow, RunFwd, RunBwd, RunToSprint, SprintToRun
