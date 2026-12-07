@@ -814,3 +814,7 @@ address	name	basis
 002dc6a8	ai_debug_mode_team1	same for team index 1
 002dc6ac	ai_debug_mode_in_possession	same while the team is in possession
 002dc6b0	ai_debug_mode_out_of_possession	same while the team is out of possession
+002bf0f0	loco_move_table_run	8 x {float angle rad, u32 anim hash}: locomotiontree.RunFwd, Run45Lft, Run90Lft, Run135Lft, RunBwd, Run135Rgt, Run90Rgt, Run45Rgt (0..315 deg); read by player_move_anim_select
+002bf130	loco_move_table_block	8 x {angle, hash}: locomotiontree.BlockFwd, Block45L, Block90L, Block135L, Block180, Block135R, Block90R, Block45R
+002bf170	loco_move_table_dribble	8 x {angle, hash}: locoballtree.DribbleFwd, Dribble45Lft, Dribble90Lft, Dribble135Lft, DribbleBwd, Dribble135Rgt, Dribble90Rgt, Dribble45Rgt
+002bf230	keeper_move_table	8 x {angle, hash}: goalkeepertree.MoveFwd, Move45R, Move90R, Move135R, Move180, Move135L, Move90L, Move45L (note: R at 45 deg, mirrored vs the run table); read by keeper_move_anim_select
