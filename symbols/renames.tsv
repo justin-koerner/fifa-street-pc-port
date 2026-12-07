@@ -1179,3 +1179,10 @@ address	name	basis
 00081f40	goal_new_a	allocates 0x68 bytes via memx_alloc_simple and runs goal_ctor_a (args: source file, line, player, 6-float block, ...)
 00081fc0	goal_new_b	allocates 0x198 bytes and runs goal_ctor_b
 00084190	goal_new_basic	builds the default parameter block (team ptr from player+0x9a8 when +0x9ac == 0, globals DAT_002b7a1c..) then allocates and runs goal_ctor_a; used by 31 callers incl. idleassignment.cpp:0x26, passassignment.cpp:0x38
+00173e90	snd_bank_load	loads an ABKC bank image: header dwords [8]/[9] offset/size of block A, [10]/[11] block B (BNKl/stream blocks registered via snd_block_register), calls the allocator callback for the final image and relocates it with snd_bank_relocate
+00171df0	snd_bank_relocate	applies the 3 relocation tables at header [0x30],[0x34],[0x38] (vtable fixups, base-relative pointer fixups, 12-byte stream records), walks the object array at header [0x1c] (u16 count at +10), links the bank into the global bank list DAT_002f2b48
+0016fbf0	snd_block_register	registers a data block (returns 8) in the sound-block table DAT_002f2d48 (slot index, pointer, flag)
+000c7900	audio_bank_open	opens bank file (param_2) and optional stream file (param_4), loads it through asset_load_file_logged, type 0 -> audio_bank_load_plain, type 1 -> audio_bank_load_with_stream
+000c79f0	audio_bank_open_by_index	picks "AUDIO/<name>.ABK" / ".AST" from the bank table at 0x284e30 (stride 0x70) and opens it; index 4 selects per-nation crowd banks (HOLCR...)
+000c4af0	audio_bank_load_with_stream	creates the sound system singleton DAT_002e2a64 (0x3cc bytes) on first use and calls snd_bank_load for a bank whose samples live in the .ast stream
+000bc3e0	audio_bank_load_plain	bank without stream file (type 0)
