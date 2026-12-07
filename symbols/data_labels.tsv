@@ -770,3 +770,4 @@ address	name	basis
 002b76f0	Path_PathToReal5_vtbl	RTTI type descriptor (.?AVPath_PathToReal5) complete-object-locator points here
 002b7728	Path_IPathToReal_vtbl	RTTI type descriptor (.?AVPath_IPathToReal) complete-object-locator points here
 002b7760	Path_PathToReal_vtbl	RTTI type descriptor (.?AVPath_PathToReal) complete-object-locator points here
+002e46d4	g_profile	pointer to the Profile object (vtable 0x28c8b0; 402 references: front-end screens, Apt teaminfo/profile/rules/stadium calls, save load); +4 dirty flag, +8 language index
