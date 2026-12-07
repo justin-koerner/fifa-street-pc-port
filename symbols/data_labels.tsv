@@ -771,3 +771,5 @@ address	name	basis
 002b7728	Path_IPathToReal_vtbl	RTTI type descriptor (.?AVPath_IPathToReal) complete-object-locator points here
 002b7760	Path_PathToReal_vtbl	RTTI type descriptor (.?AVPath_PathToReal) complete-object-locator points here
 002e46d4	g_profile	pointer to the Profile object (vtable 0x28c8b0; 402 references: front-end screens, Apt teaminfo/profile/rules/stadium calls, save load); +4 dirty flag, +8 language index
+00278898	UNIT_M_TO_IN	float 39.3700790 (metres -> inches); 92 references, e.g. 0x26e90, 0x29170
+0027a788	UNIT_IN_TO_M	float 0.0254 (inches -> metres); used by ball_launch (0x5a6a2) to convert internal speeds for the m/s limits
