@@ -1704,3 +1704,11 @@ address	name
 000e41b0	db_record_set_field_ex
 0014e950	text_parse_next_float
 00096c20	created_player_to_db_record
+00018e70	player_set_param
+0002f880	team_ai_set_state
+00156be0	db_table_select_row
+00156cd0	db_table_row_count
+00229540	vec4_zero
+0014f750	stack_push_u32
+000115c0	match_get_team
+000e44d0	get_field_20
