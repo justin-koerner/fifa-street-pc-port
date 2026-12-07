@@ -1404,3 +1404,7 @@ address	name
 0016fe40	snd_lock
 0016fe60	snd_unlock
 0017be10	snd_mixer_init
+000d9a10	pad_recorder_capture
+000d9b00	pad_recorder_playback
+000dc720	pad_clear_channel_flags
+000dc990	pad_manager_clear_flags
