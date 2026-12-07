@@ -1420,3 +1420,7 @@ address	name
 00032830	ball_track_velocity_at
 0004e0a0	ball_set_owner
 0006d100	ball_update
+00054fb0	ball_sim_advance
+0004ff50	ball_sim_move
+00044fa0	ball_sim_forces
+000a9eb0	segment_vs_aabb_classify
