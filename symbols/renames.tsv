@@ -1437,3 +1437,29 @@ address	name	basis
 00027610	rng_seed	(this = rng, seed): w0..w5 at +8..+0x1c = seed + {-0xdd2f1aa, -0x77ced917, -0x39db22d1, +0x702c49c, -0x61cac083, +0x6fdf3b64} (the +0x1c word doubles as the step counter), +4 = 0, +0 = seed
 0023aa21	crt_srand	sets the per-thread CRT rand seed (tiddata+0x14); main_loop calls it with the low 32 bits of rdtsc
 000e4a30	profile_save_to_stream	(stream): vtable slot 1 of the Profile save class (0x28c8b0): writes version, global option bytes/floats from g_profile (+0x26d..+0x27c words, +0x9b9..+0x9bb bytes) through the writer vtable (+0x4c u8, +0x54 u32?, +0x58 f32, +0x64 i32?, +0x40 skip), then the 4 sub-records (g_profile+0x19c stride vtable slot 1), then up to 4 player profiles (0xce4 bytes each, via record object vtable+0x10 -> slot 1); mirror of profile_load_from_stream
+00028550	gw_state_568_enter	enter handler (vtable slot 0) of game_world state object at world+0x568
+00028590	gw_state_56c_enter	enter handler (vtable slot 0) of game_world state object at world+0x56c
+000285c0	gw_state_570_enter	enter handler (vtable slot 0) of game_world state object at world+0x570
+00028660	gw_state_574_enter	enter handler (vtable slot 0) of game_world state object at world+0x574
+000286c0	gw_state_578_enter	enter handler (vtable slot 0) of game_world state object at world+0x578
+00028790	gw_state_57c_enter	enter handler (vtable slot 0) of game_world state object at world+0x57c
+00065070	gw_state_580_enter	enter handler (vtable slot 0) of game_world state object at world+0x580
+00028890	gw_state_584_enter	enter handler (vtable slot 0) of game_world state object at world+0x584
+000650f0	gw_state_588_enter	enter handler (vtable slot 0) of game_world state object at world+0x588
+00065120	gw_state_58c_enter	enter handler (vtable slot 0) of game_world state object at world+0x58c
+00028970	gw_state_590_enter	enter handler (vtable slot 0) of game_world state object at world+0x590
+00028a50	gw_state_594_enter	enter handler (vtable slot 0) of game_world state object at world+0x594
+00028ac0	gw_state_598_enter	enter handler (vtable slot 0) of game_world state object at world+0x598
+0006e790	gw_state_564_update	update handler (vtable slot 1) of game_world state object at world+0x564
+0006e810	gw_state_568_update	update handler (vtable slot 1) of game_world state object at world+0x568
+0006e890	gw_state_56c_update	update handler (vtable slot 1) of game_world state object at world+0x56c
+0006e950	gw_state_570_update	update handler (vtable slot 1) of game_world state object at world+0x570
+0006ea70	gw_state_574_update	update handler (vtable slot 1) of game_world state object at world+0x574
+0006eb40	gw_state_578_update	update handler (vtable slot 1) of game_world state object at world+0x578
+0006ed60	gw_state_57c_update	update handler (vtable slot 1) of game_world state object at world+0x57c
+0006ee40	gw_state_580_update	update handler (vtable slot 1) of game_world state object at world+0x580
+0006ef00	gw_state_584_update	update handler (vtable slot 1) of game_world state object at world+0x584
+0006f070	gw_state_588_update	update handler (vtable slot 1) of game_world state object at world+0x588 (0x588 and 0x58c share it)
+0006f110	gw_state_590_update	update handler (vtable slot 1) of game_world state object at world+0x590
+0006f200	gw_state_594_update	update handler (vtable slot 1) of game_world state object at world+0x594
+00028b60	gw_state_598_update	update handler (vtable slot 1) of game_world state object at world+0x598
