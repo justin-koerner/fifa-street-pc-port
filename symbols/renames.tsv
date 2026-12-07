@@ -1220,3 +1220,5 @@ address	name	basis
 00028b60	gstate_replay_update	game_world state object (vtable slot0 enter, slot1 update; world+0x560 = current state)
 00229110	event_broadcast	calls vtable+4 handler of every listener in the 0x14-stride list at 0x2fc2dc; args (event id, args*, ...)
 001448b0	script_event_post	builds a 0x220-byte script event record and appends it to the 6-entry event ring (+0xcc8 count)
+0003ac50	game_world_reset_players	loops 2 teams x 4 player slots at world+0x59c+team*0x10+slot*4, resets each player, labels "player%d" (slot+4 for team 1), clears 0x34c block at +0x664
+00056e40	game_world_start_match	resets subsystems, zeroes world+0x78, then enters the state stored at world+0x568
