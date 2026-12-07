@@ -1538,3 +1538,4 @@ address	name
 00071990	anim_hash_is_run_dribble_dir
 00071a70	anim_hash_is_moving_dir
 0007dd60	beat_anim_hash_select
+0007db30	anim_cur_is_beat_taunt_or_turn
