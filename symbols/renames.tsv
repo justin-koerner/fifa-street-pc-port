@@ -1468,3 +1468,9 @@ address	name	basis
 00149f30	usercontrolstatetackle_update	usercontrolstatetackle.cpp:0x27: reads action 0x87 (tackle button) and creates the tackle goal (FUN_000834e0) with the pressed flag and the ball owner (team ball +0x374)
 00149e30	usercontrolstateshoot_update	usercontrolstateshoot.cpp:0xa1: shot strength from charge time (DAT_002edae4 threshold) via FUN_000501a0, then creates the shoot goal (FUN_00081f80)
 00149dc0	usercontrolstateshoot_check_modifier	if action 0x90 is pressed (and team/ball conditions hold) sets shot type (this+8) to 4
+000dcb40	pad_update_channel_states	per pad per frame: frame counter +0x3a0, runs the input recorder (mode +0x3a8: 1 capture, 2 playback), then for each channel (count = vtable+0x18) derives the edge flags in the 0x1c-byte channel record from value = vtable+0x1c(ch): +0xc just pressed, +0xd just released, +0xe held (with release latency +0x38c frames), +0xf repeat pulse, +0x14 accelerating repeat pulse
+000d9d90	pad_channel_just_pressed	channel record byte +0xc (binding mode 0)
+000d9db0	pad_channel_just_released	channel record byte +0xd (binding mode 1)
+000d9d50	pad_channel_held	channel record byte +0xe (binding mode 2)
+000d9d70	pad_channel_repeat	channel record byte +0xf (binding mode 3)
+000d9dd0	pad_channel_repeat_accel	channel record byte +0x14 (binding mode 4)
