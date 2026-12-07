@@ -1220,3 +1220,5 @@ address	name
 00028b60	gstate_replay_update
 00229110	event_broadcast
 001448b0	script_event_post
+0003ac50	game_world_reset_players
+00056e40	game_world_start_match
