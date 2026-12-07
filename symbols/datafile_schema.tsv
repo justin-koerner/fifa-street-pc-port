@@ -1,0 +1,1298 @@
+# addr	register function	kind	field	offset (+N: field of the object; address: global)
+00013e40	cEmotionMixer_register_fields	float	AllStarGame	+0x30
+00013e40	cEmotionMixer_register_fields	float	AllStarGameBase	+0x50
+00013e40	cEmotionMixer_register_fields	float	BallsInCount	+0x10
+00013e40	cEmotionMixer_register_fields	float	CloseScore	+0x3c
+00013e40	cEmotionMixer_register_fields	float	GoAheadRunPresent	+0x20
+00013e40	cEmotionMixer_register_fields	float	HomeTeamMomentum	+0x24
+00013e40	cEmotionMixer_register_fields	float	LargeScoreDiff	+0x44
+00013e40	cEmotionMixer_register_fields	float	MaxInningInGame	+0x38
+00013e40	cEmotionMixer_register_fields	float	MediumScoreDiff	+0x40
+00013e40	cEmotionMixer_register_fields	float	MenOnBase	+0x18
+00013e40	cEmotionMixer_register_fields	float	OutsInInning	+0xc
+00013e40	cEmotionMixer_register_fields	float	PlayOffs	+0x28
+00013e40	cEmotionMixer_register_fields	float	PlayOffsBase	+0x48
+00013e40	cEmotionMixer_register_fields	float	RegularGame	+0x34
+00013e40	cEmotionMixer_register_fields	float	RegularGameBase	+0x54
+00013e40	cEmotionMixer_register_fields	float	Scores	+100
+00013e40	cEmotionMixer_register_fields	float	StadiumIntensity	+0x58
+00013e40	cEmotionMixer_register_fields	float	StarBatter	+4
+00013e40	cEmotionMixer_register_fields	float	StarPitcher	+8
+00013e40	cEmotionMixer_register_fields	float	StrikesInCount	+0x14
+00013e40	cEmotionMixer_register_fields	float	TeamMatchup	+0x5c
+00013e40	cEmotionMixer_register_fields	float	TyingRunPresent	+0x1c
+00013e40	cEmotionMixer_register_fields	float	WorldSeries	+0x2c
+00013e40	cEmotionMixer_register_fields	float	WorldSeriesBase	+0x4c
+00013e40	cEmotionMixer_register_fields	float		
+00013e40	cEmotionMixer_register_fields	group_begin		<string>
+00013e40	cEmotionMixer_register_fields	group_begin		<string>
+00013e40	cEmotionMixer_register_fields	group_begin		<string>
+00013e40	cEmotionMixer_register_fields	group_begin		<string>
+00013e40	cEmotionMixer_register_fields	group_begin		<string>
+00013e40	cEmotionMixer_register_fields	group_end		
+00013e40	cEmotionMixer_register_fields	group_end		
+00013e40	cEmotionMixer_register_fields	group_end		
+00013e40	cEmotionMixer_register_fields	group_end		
+00013e40	cEmotionMixer_register_fields	group_end		
+00013e40	cEmotionMixer_register_fields	int	#GameSamples	+0x68
+00013e40	cEmotionMixer_register_fields	int	#TransientSamples	+0x6c
+000144e0	cSkillTunables_register_fields	bool	UseBallTimeWindowMax	+0x14
+000144e0	cSkillTunables_register_fields	bool	UseBallTimeWindowMin	+0x13
+000144e0	cSkillTunables_register_fields	bool	UseCPUFielderCatchAccuracy	+0xd
+000144e0	cSkillTunables_register_fields	bool	UseCPUFielderThrowAccuracy	+0xb
+000144e0	cSkillTunables_register_fields	bool	UseCPUFielderThrowPower	+0xc
+000144e0	cSkillTunables_register_fields	bool	UseHorzBuntContactZone	+0x12
+000144e0	cSkillTunables_register_fields	bool	UseHorzContactZone	+0x11
+000144e0	cSkillTunables_register_fields	bool	UsePitchSpeedApplyMax	+6
+000144e0	cSkillTunables_register_fields	bool	UsePitchSpeedApplyMin	+4
+000144e0	cSkillTunables_register_fields	bool	UsePowerRandomness	+0xe
+000144e0	cSkillTunables_register_fields	bool	UseUserAssistTime	+9
+000144e0	cSkillTunables_register_fields	bool	UseUserCatchAssist	+10
+000144e0	cSkillTunables_register_fields	bool	UseVertBuntContactZone	+0x10
+000144e0	cSkillTunables_register_fields	bool	UseVertContactZone	+0xf
+000144e0	cSkillTunables_register_fields	bool	UseWildThrow	+8
+000144e0	cSkillTunables_register_fields	float	CPUFielderCatchAccuracy	+0x3c
+000144e0	cSkillTunables_register_fields	float	CPUFielderThrowAccuracy	+0x34
+000144e0	cSkillTunables_register_fields	float	CPUFielderThrowPower	+0x38
+000144e0	cSkillTunables_register_fields	float	HorzBuntContactZone	+0x50
+000144e0	cSkillTunables_register_fields	float	HorzContactZone	+0x4c
+000144e0	cSkillTunables_register_fields	float	PitchSpeedApplyMax	+0x20
+000144e0	cSkillTunables_register_fields	float	PitchSpeedApplyMin	+0x18
+000144e0	cSkillTunables_register_fields	float	PitchSpeedFactorMax	+0x24
+000144e0	cSkillTunables_register_fields	float	PitchSpeedFactorMin	+0x1c
+000144e0	cSkillTunables_register_fields	float	PowerRandomness	+0x40
+000144e0	cSkillTunables_register_fields	float	UserAssistTime	+0x2c
+000144e0	cSkillTunables_register_fields	float	UserCatchAssist	+0x30
+000144e0	cSkillTunables_register_fields	float	VertBuntContactZone	+0x48
+000144e0	cSkillTunables_register_fields	float	VertContactZone	+0x44
+000144e0	cSkillTunables_register_fields	float	WildThrow	+0x28
+000144e0	cSkillTunables_register_fields	group_begin		<string>
+000144e0	cSkillTunables_register_fields	group_begin		<string>
+000144e0	cSkillTunables_register_fields	group_begin		<string>
+000144e0	cSkillTunables_register_fields	group_end		
+000144e0	cSkillTunables_register_fields	group_end		
+000144e0	cSkillTunables_register_fields	group_end		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	bool		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	float		
+00014688	FUN_00014688	group_begin		
+00014688	FUN_00014688	group_begin		
+00014688	FUN_00014688	group_end		
+00014688	FUN_00014688	group_end		
+00014688	FUN_00014688	group_end		
+0001a0f0	cBall_register_fields	float	Fatigue	+4
+0001a0f0	cBall_register_fields	float	MaxSpinRPM	+8
+0001a0f0	cBall_register_fields	float	MinSpinRPM	+0xc
+0001a210	cBallTunables_register_fields	float	StrengthAverage	+8
+0001a210	cBallTunables_register_fields	float	StrengthFast	+0xc
+0001a210	cBallTunables_register_fields	float	StrengthPowerful	+0x10
+0001a210	cBallTunables_register_fields	float	StrengthSoft	+4
+0001a210	cBallTunables_register_fields	group_begin		<string>
+0001a210	cBallTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	float	FastSmoothness	002bf044
+0006f560	cClothTunables_register_fields	float	Gravity	002beeac
+0006f560	cClothTunables_register_fields	float	HairBillow	002dcf64
+0006f560	cClothTunables_register_fields	float	HairOutwardFlapping	002dcf9c
+0006f560	cClothTunables_register_fields	float	HairSideFlapping	002dcfa0
+0006f560	cClothTunables_register_fields	float	HairSlide	002dcf50
+0006f560	cClothTunables_register_fields	float	HairVerticalBounce	002bf050
+0006f560	cClothTunables_register_fields	float	ShirtBillow	002bf048
+0006f560	cClothTunables_register_fields	float	ShirtOutwardFlapping	002dcf94
+0006f560	cClothTunables_register_fields	float	ShirtSideFlapping	002dcf98
+0006f560	cClothTunables_register_fields	float	ShirtVerticalBounce	002bf04c
+0006f560	cClothTunables_register_fields	float	ShortsBillow	002dcf7c
+0006f560	cClothTunables_register_fields	float	ShortsOutwardFlapping	002dcfa4
+0006f560	cClothTunables_register_fields	float	ShortsSideFlapping	002dcfa8
+0006f560	cClothTunables_register_fields	float	ShortsVerticalBounce	002bf054
+0006f560	cClothTunables_register_fields	float	SlowSmoothness	002bf040
+0006f560	cClothTunables_register_fields	float		
+0006f560	cClothTunables_register_fields	float		
+0006f560	cClothTunables_register_fields	float		
+0006f560	cClothTunables_register_fields	float		
+0006f560	cClothTunables_register_fields	float		
+0006f560	cClothTunables_register_fields	float		
+0006f560	cClothTunables_register_fields	group_begin		<string>
+0006f560	cClothTunables_register_fields	group_begin		<string>
+0006f560	cClothTunables_register_fields	group_begin		<string>
+0006f560	cClothTunables_register_fields	group_begin		<string>
+0006f560	cClothTunables_register_fields	group_begin		<string>
+0006f560	cClothTunables_register_fields	group_begin		<string>
+0006f560	cClothTunables_register_fields	group_begin		0027bda4
+0006f560	cClothTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	group_end		
+0006f560	cClothTunables_register_fields	group_end		
+0006fc20	FUN_0006fc20	callback	matrix2d	<string>
+0006fc20	FUN_0006fc20	listed_int		
+0006fea0	FUN_0006fea0	callback		
+000700c0	FUN_000700c0	callback	playerIDs	<string>
+000701c0	FUN_000701c0	callback	playerIDs	<string>
+000701c0	FUN_000701c0	listed_int	sigtype	+4
+00070460	FUN_00070460	callback	eventanimpairlist	<string>
+00070490	FUN_00070490	callback	footanimpairlist	<string>
+00070680	FUN_00070680	callback	matrix2pi	<string>
+00070680	FUN_00070680	listed_int		
+00070930	FUN_00070930	callback	matrix1dx	<string>
+00070930	FUN_00070930	listed_int		
+00070a40	FUN_00070a40	callback		0027bfb8,<string>,iVar1,0
+00070a40	FUN_00070a40	enum_list	LogicType	+8
+00070a40	FUN_00070a40	float	FitnessTestMultiplier	+0x20
+00070a40	FUN_00070a40	int	FastestTimeWarp	+0x1c
+00070a40	FUN_00070a40	int	SlowestTimeWarp	+0x18
+00070d20	FUN_00070d20	callback	animChooselist	<string>
+00070d50	FUN_00070d50	callback		
+00070d80	FUN_00070d80	listed_int		
+00070db0	FUN_00070db0	bool	ChooseByRadius	+0x38
+00070db0	FUN_00070db0	callback	matrixcircleradius	<string>
+00070db0	FUN_00070db0	listed_int		
+00070e90	FUN_00070e90	callback	actionstatusanimpairlist	<string>
+00072130	FUN_00072130	bool	enabled	+4
+00072390	FUN_00072390	float	Direction	+4
+00072420	FUN_00072420	bool	SetDir	+5
+00072420	FUN_00072420	bool	SetPos	+4
+00072570	FUN_00072570	bool	Off4UserCtrl	+0x14
+00072660	FUN_00072660	float	MaxWarpPercent	+8
+00072660	FUN_00072660	float	MinWarpPercent	+4
+000727d0	FUN_000727d0	bool	enabled	+4
+000727d0	FUN_000727d0	listed_int		
+00072880	FUN_00072880	bool	direction	+7
+00072880	FUN_00072880	bool	enabled	+4
+00072880	FUN_00072880	bool	timespace	+5
+00072880	FUN_00072880	bool		
+00072960	FUN_00072960	bool	enabled	+4
+00072960	FUN_00072960	bool	heading_warp	+0xe
+00072960	FUN_00072960	bool	use_current_start_end	+0xc
+00072960	FUN_00072960	bool	y_warp	+0xd
+00072ab0	cLaunchBall_register_fields	bool	AddLaunch	+0x20
+00072ab0	cLaunchBall_register_fields	enum_list	LaunchPitch	+0x24
+00072ab0	cLaunchBall_register_fields	enum_list	LaunchStrength	+0x28
+00072b10	cAlterSpin_register_fields	bool	AnimationControl	+0x20
+00072b30	cTacklePlayer_register_fields	bool	BlendAnims	+6
+00072b30	cTacklePlayer_register_fields	bool	RightFootTackle	+4
+00072b30	cTacklePlayer_register_fields	bool	UseBallBoneForTriggering	+5
+00072b90	cSlideTackle_register_fields	bool	StartTackle	+0x20
+00072bb0	cTrapBall_register_fields	bool	Attach	+0x2c
+00072bb0	cTrapBall_register_fields	float	Direction	+0x24
+00072bb0	cTrapBall_register_fields	float	TrapSpread	+0x28
+00072c10	cDeflectBall_register_fields	enum_list	LaunchPitch	+0x28
+00072c10	cDeflectBall_register_fields	enum_list	LaunchStrength	+0x2c
+00072c10	cDeflectBall_register_fields	float	Direction	+0x20
+00072c10	cDeflectBall_register_fields	float	TrapSpread	+0x24
+00072c80	cLeft_register_fields	bool	SetPlayerSpeed	+4
+00072c80	cLeft_register_fields	float	PlayerSpeed	+8
+00072d60	cHeadTracking_register_fields	bool	HeadTrackingOnOff	+4
+00072d60	cHeadTracking_register_fields	float	DurationSeconds	+8
+00072d60	cHeadTracking_register_fields	float	SecondsToTurn	+0xc
+00072de0	cAudioTrigger_register_fields	enum_list	TriggerType	+4
+00072de0	cAudioTrigger_register_fields	int	ExtendedData	+8
+00072e50	cStyleTrigger_register_fields	bool	AlwaysTrigger	+4
+00072e50	cStyleTrigger_register_fields	enum_list	BeatAudio	+0x14
+00072e50	cStyleTrigger_register_fields	enum_list	Category	+0x10
+00072e50	cStyleTrigger_register_fields	enum_list	PointLevel	+0xc
+00072e50	cStyleTrigger_register_fields	enum_list	StyleType	+8
+00072ef0	cFeedbackTrigger_register_fields	hash	Rumble	+4
+00072f30	cChangeLocoState_register_fields	enum_list	LocoState	+4
+00072f70	cLaunchParticles_register_fields	enum_list	ParticleEffect	+4
+00072fe0	cForceNewChoice_register_fields	bool	ChooseBeat	+4
+00073030	cBeatStart_register_fields	float	Offset	+4
+00073080	cGenericCoolness_register_fields	enum_list	EventType	+4
+000ba710	FUN_000ba710	float	AmbBedStrmVol%	002c2804
+000ba710	FUN_000ba710	float	AmbRndVol%	002c2808
+000ba710	FUN_000ba710	float	AmbienceVolume%	002c27e8
+000ba710	FUN_000ba710	float	ApplauseVol%	002c2828
+000ba710	FUN_000ba710	float	AwayIntro	002c2988
+000ba710	FUN_000ba710	float	BadBall	002c29a8
+000ba710	FUN_000ba710	float	BallBounceGroundDirtVol%	002c2894
+000ba710	FUN_000ba710	float	BallBounceGroundStoneVol%	002c2890
+000ba710	FUN_000ba710	float	BallBounceGroundVol%	002c2850
+000ba710	FUN_000ba710	float	BallBounceNetVol%	002c28e0
+000ba710	FUN_000ba710	float	BallBounceObjectChainFenceVol%	002c28b0
+000ba710	FUN_000ba710	float	BallBounceObjectMetalRailVol%	002c28b4
+000ba710	FUN_000ba710	float	BallBounceObjectVol%	002c28b8
+000ba710	FUN_000ba710	float	BallBounceObjectWireFenceVol%	002c28a8
+000ba710	FUN_000ba710	float	BallBounceObjectWoodenFenceVol%	002c28ac
+000ba710	FUN_000ba710	float	BallBouncePlasticPostVol%	002c28a4
+000ba710	FUN_000ba710	float	BallBouncePostVol%	002c2858
+000ba710	FUN_000ba710	float	BallBounceTunnelVol%	002c28e4
+000ba710	FUN_000ba710	float	BallBounceWallBrickVol%	002c2898
+000ba710	FUN_000ba710	float	BallBounceWallStoneVol%	002c289c
+000ba710	FUN_000ba710	float	BallBounceWallVol%	002c2854
+000ba710	FUN_000ba710	float	BallBounceWoodenPostVol%	002c28a0
+000ba710	FUN_000ba710	float	Beat2Players	002c29c0
+000ba710	FUN_000ba710	float	BeatFailure	002c29f8
+000ba710	FUN_000ba710	float	BeatSuccess	002c29f4
+000ba710	FUN_000ba710	float	BeatUnoriginal	002c29fc
+000ba710	FUN_000ba710	float	BirdVol%	002c28c0
+000ba710	FUN_000ba710	float	Breakaway	002c2998
+000ba710	FUN_000ba710	float	CPAttribute	002c2a04
+000ba710	FUN_000ba710	float	CarVol%	002c28c4
+000ba710	FUN_000ba710	float	CatchVol%	002c2874
+000ba710	FUN_000ba710	float	CheckHeadStart	002c2a30
+000ba710	FUN_000ba710	float	CheerOverlayVol%	002c2820
+000ba710	FUN_000ba710	float	CheerVol%	002c280c
+000ba710	FUN_000ba710	float	Clearance	002c299c
+000ba710	FUN_000ba710	float	ComboMultiplier	002c2a08
+000ba710	FUN_000ba710	float	CrowdMeter	002c2958
+000ba710	FUN_000ba710	float	DeflectedGoal	002c29b8
+000ba710	FUN_000ba710	float	DribbleVol	002c284c
+000ba710	FUN_000ba710	float	DryLevelCrowds	002c2848
+000ba710	FUN_000ba710	float	DryLevelPlayers	002c2838
+000ba710	FUN_000ba710	float	DryLevelSFX	002c2844
+000ba710	FUN_000ba710	float	EndGame	002c2910
+000ba710	FUN_000ba710	float	EndOfPlay	002c290c
+000ba710	FUN_000ba710	float	ExertionVol%	002c2888
+000ba710	FUN_000ba710	float	FESfxVol	002c28f4
+000ba710	FUN_000ba710	float	FirstHalfEnd	002c2a20
+000ba710	FUN_000ba710	float	FirstToX	002c29c8
+000ba710	FUN_000ba710	float	FoolBeat	002c2a10
+000ba710	FUN_000ba710	float	FootHitVol%	002c287c
+000ba710	FUN_000ba710	float	GameEnd	002c293c
+000ba710	FUN_000ba710	float	GamePoint	002c2940
+000ba710	FUN_000ba710	float	Gamebreaker	002c2a00
+000ba710	FUN_000ba710	float	GamebreakerCanceled	002c2a44
+000ba710	FUN_000ba710	float	GamebreakerGoal	002c2a1c
+000ba710	FUN_000ba710	float	GamebreakerVol%	002c28e8
+000ba710	FUN_000ba710	float	GamestyleBoring	002c296c
+000ba710	FUN_000ba710	float	GamestyleDirty	002c2968
+000ba710	FUN_000ba710	float	GamestyleExciting	002c298c
+000ba710	FUN_000ba710	float	GamestyleGoals	002c29a0
+000ba710	FUN_000ba710	float	GoalAnticipationVol%	002c28dc
+000ba710	FUN_000ba710	float	GoalVol%	002c281c
+000ba710	FUN_000ba710	float	GoldenGoal	002c29b4
+000ba710	FUN_000ba710	float	GoodTeamwork	002c2944
+000ba710	FUN_000ba710	float	GrainsCrowdVol%	002c2800
+000ba710	FUN_000ba710	float	GroundCobblestoneVol%	002c28bc
+000ba710	FUN_000ba710	float	GroundConcreteVol%	002c28d4
+000ba710	FUN_000ba710	float	GroundDirtVol%	002c28d8
+000ba710	FUN_000ba710	float	GruntsVol%	002c288c
+000ba710	FUN_000ba710	float	HeadHitVol%	002c2884
+000ba710	FUN_000ba710	float	HeaderAir	002c2a2c
+000ba710	FUN_000ba710	float	HeaderGround	002c2a28
+000ba710	FUN_000ba710	float	HomeIntro	002c2984
+000ba710	FUN_000ba710	float	HudVol%	002c28d0
+000ba710	FUN_000ba710	float	IngameSpeechVolume%	002c2b14
+000ba710	FUN_000ba710	float	Intercepted	002c2954
+000ba710	FUN_000ba710	float	Interrupt	002c2a38
+000ba710	FUN_000ba710	float	IntroFinal	002c29d8
+000ba710	FUN_000ba710	float	IntroKickabout	002c29cc
+000ba710	FUN_000ba710	float	IntroQuarterFinal	002c2a34
+000ba710	FUN_000ba710	float	IntroSemifinal	002c29d4
+000ba710	FUN_000ba710	float	IntroUpgradeSquad	002c29d0
+000ba710	FUN_000ba710	float	JuggleFreestyle	002c2a3c
+000ba710	FUN_000ba710	float	KeeperConfused	002c2934
+000ba710	FUN_000ba710	float	KeeperDelay	002c2990
+000ba710	FUN_000ba710	float	KickFootVol%	002c285c
+000ba710	FUN_000ba710	float	KickHeadVol%	002c2864
+000ba710	FUN_000ba710	float	MCHype	002c2978
+000ba710	FUN_000ba710	float	MCIntro	002c2980
+000ba710	FUN_000ba710	float	MasterVolume%	002c27fc
+000ba710	FUN_000ba710	float	MissedShot	002c292c
+000ba710	FUN_000ba710	float	MissedShotBad	002c2924
+000ba710	FUN_000ba710	float	MissedShotNear	002c2928
+000ba710	FUN_000ba710	float	MovementVol%	002c28ec
+000ba710	FUN_000ba710	float	MusicVolume%	002c27e0
+000ba710	FUN_000ba710	float	NewBESong	002c2948
+000ba710	FUN_000ba710	float	Nutmeg	002c291c
+000ba710	FUN_000ba710	float	OhOverlayVol%	002c2824
+000ba710	FUN_000ba710	float	OhVol%	002c2810
+000ba710	FUN_000ba710	float	OneOnOne	002c29bc
+000ba710	FUN_000ba710	float	OneTimePass	002c29a4
+000ba710	FUN_000ba710	float	OpenNet	002c29b0
+000ba710	FUN_000ba710	float	PassVol%	002c2860
+000ba710	FUN_000ba710	float	PauseEnd	002c29f0
+000ba710	FUN_000ba710	float	PauseMenuVolume	002c2840
+000ba710	FUN_000ba710	float	PauseStart	002c29ec
+000ba710	FUN_000ba710	float	PlayerFallVol%	002c2878
+000ba710	FUN_000ba710	float	PlayerSpeechVol	002c2834
+000ba710	FUN_000ba710	float	Pointless	002c2930
+000ba710	FUN_000ba710	float	PostGame	002c2938
+000ba710	FUN_000ba710	float	PostgameFinal	002c29e8
+000ba710	FUN_000ba710	float	PostgameKickabout	002c29dc
+000ba710	FUN_000ba710	float	PostgameSemifinal	002c29e4
+000ba710	FUN_000ba710	float	PostgameUpgradeSquad	002c29e0
+000ba710	FUN_000ba710	float	PreGameScript	002c2914
+000ba710	FUN_000ba710	float	PrevCriticalTime	002c2b20
+000ba710	FUN_000ba710	float	Replay	002c294c
+000ba710	FUN_000ba710	float	SFXVolume%	002c27e4
+000ba710	FUN_000ba710	float	SaveCaught	002c2964
+000ba710	FUN_000ba710	float	SaveParried	002c2960
+000ba710	FUN_000ba710	float	ScooterVol%	002c28cc
+000ba710	FUN_000ba710	float	Score	002c2904
+000ba710	FUN_000ba710	float	SecondHalfStart	002c2a24
+000ba710	FUN_000ba710	float	SetCrowdMomentSfxVol%	002c2830
+000ba710	FUN_000ba710	float	SetPBPLanguage	002c2a0c
+000ba710	FUN_000ba710	float	ShotChance	002c29ac
+000ba710	FUN_000ba710	float	ShoulderHitVol%	002c2880
+000ba710	FUN_000ba710	float	SlideVol%	002c28f0
+000ba710	FUN_000ba710	float	SpeechIntro1	002c2a14
+000ba710	FUN_000ba710	float	SpeechIntro2	002c2a18
+000ba710	FUN_000ba710	float	SpeechVolume%	002c27dc
+000ba710	FUN_000ba710	float	StartGame	002c28f8
+000ba710	FUN_000ba710	float	StartGameIntro	002c297c
+000ba710	FUN_000ba710	float	StartOfPlay	002c2908
+000ba710	FUN_000ba710	float	StopVolume	002c283c
+000ba710	FUN_000ba710	float	Tackle	002c2920
+000ba710	FUN_000ba710	float	TackleLoseBall	002c2974
+000ba710	FUN_000ba710	float	TauntOverlayVol%	002c2818
+000ba710	FUN_000ba710	float	TauntVol%	002c2814
+000ba710	FUN_000ba710	float	Telegraph	002c2950
+000ba710	FUN_000ba710	float	TrainVol%	002c282c
+000ba710	FUN_000ba710	float	TrapChestVol%	002c286c
+000ba710	FUN_000ba710	float	TrapFootVol%	002c2868
+000ba710	FUN_000ba710	float	TrapHeadVol%	002c2870
+000ba710	FUN_000ba710	float	TrickPoints	002c2a40
+000ba710	FUN_000ba710	float	TruckVol%	002c28c8
+000ba710	FUN_000ba710	float	TwoHalves	002c2918
+000ba710	FUN_000ba710	float	VolleyGoal	002c29c4
+000ba710	FUN_000ba710	float	WallPass	002c2994
+000ba710	FUN_000ba710	float		
+000ba710	FUN_000ba710	float		
+000ba710	FUN_000ba710	float		
+000ba710	FUN_000ba710	float		
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_begin		<string>
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	group_end		
+000ba710	FUN_000ba710	int	AmbienceDuck%	002c2b34
+000ba710	FUN_000ba710	int	Cheers_large_attack	002c2acc
+000ba710	FUN_000ba710	int	Cheers_large_intensity	002c2aec
+000ba710	FUN_000ba710	int	Cheers_large_reaction	002c2ae0
+000ba710	FUN_000ba710	int	Cheers_large_release	002c2ad4
+000ba710	FUN_000ba710	int	Cheers_large_sustain	002c2ad0
+000ba710	FUN_000ba710	int	Cheers_med_attack	002c2ac0
+000ba710	FUN_000ba710	int	Cheers_med_intensity	002c2ae8
+000ba710	FUN_000ba710	int	Cheers_med_reaction	002c2adc
+000ba710	FUN_000ba710	int	Cheers_med_release	002c2ac8
+000ba710	FUN_000ba710	int	Cheers_med_sustain	002c2ac4
+000ba710	FUN_000ba710	int	Cheers_small_attack	002c2ab4
+000ba710	FUN_000ba710	int	Cheers_small_intensity	002c2ae4
+000ba710	FUN_000ba710	int	Cheers_small_reaction	002c2ad8
+000ba710	FUN_000ba710	int	Cheers_small_release	002c2abc
+000ba710	FUN_000ba710	int	Cheers_small_sustain	002c2ab8
+000ba710	FUN_000ba710	int	CrowdIntensity	002c2a68
+000ba710	FUN_000ba710	int	Crowds_fx_send	002c2a70
+000ba710	FUN_000ba710	int	FadeInInMS	002c2b28
+000ba710	FUN_000ba710	int	FadeOutInMS	002c2b24
+000ba710	FUN_000ba710	int	Goal_attack	002c2b04
+000ba710	FUN_000ba710	int	Goal_release	002c2b08
+000ba710	FUN_000ba710	int	MusicDuck%	002c2b2c
+000ba710	FUN_000ba710	int	Oh_large_attack	002c2a90
+000ba710	FUN_000ba710	int	Oh_large_intensity	002c2ab0
+000ba710	FUN_000ba710	int	Oh_large_reaction	002c2aa4
+000ba710	FUN_000ba710	int	Oh_large_release	002c2a98
+000ba710	FUN_000ba710	int	Oh_large_sustain	002c2a94
+000ba710	FUN_000ba710	int	Oh_med_attack	002c2a84
+000ba710	FUN_000ba710	int	Oh_med_intensity	002c2aac
+000ba710	FUN_000ba710	int	Oh_med_reaction	002c2aa0
+000ba710	FUN_000ba710	int	Oh_med_release	002c2a8c
+000ba710	FUN_000ba710	int	Oh_med_sustain	002c2a88
+000ba710	FUN_000ba710	int	Oh_small_attack	002c2a78
+000ba710	FUN_000ba710	int	Oh_small_intensity	002c2aa8
+000ba710	FUN_000ba710	int	Oh_small_reaction	002c2a9c
+000ba710	FUN_000ba710	int	Oh_small_release	002c2a80
+000ba710	FUN_000ba710	int	Oh_small_sustain	002c2a7c
+000ba710	FUN_000ba710	int	Player_fx_send	002c2a74
+000ba710	FUN_000ba710	int	RampIn	002c2b0c
+000ba710	FUN_000ba710	int	RampOut	002c2b10
+000ba710	FUN_000ba710	int	SFXDuck%	002c2b30
+000ba710	FUN_000ba710	int	ScaleCrowdIntesity	002c2a60
+000ba710	FUN_000ba710	int	ScaleCrowdRampRate	002c2a64
+000ba710	FUN_000ba710	int	Sfx_fx_send	002c2a6c
+000ba710	FUN_000ba710	int	Taunt_attack	002c2af0
+000ba710	FUN_000ba710	int	Taunt_intensity	002c2b00
+000ba710	FUN_000ba710	int	Taunt_reaction	002c2afc
+000ba710	FUN_000ba710	int	Taunt_release	002c2af8
+000ba710	FUN_000ba710	int	Taunt_sustain	002c2af4
+000bc220	cAmbientAudioMixer_register_fields	float	InactivityRallyFreq	+0xc
+000bc220	cAmbientAudioMixer_register_fields	group_begin		<string>
+000bc220	cAmbientAudioMixer_register_fields	group_begin		<string>
+000bc220	cAmbientAudioMixer_register_fields	group_end		
+000bc220	cAmbientAudioMixer_register_fields	group_end		
+000bc220	cAmbientAudioMixer_register_fields	int	NumOfHecklers	+4
+000bc220	cAmbientAudioMixer_register_fields	int	ShortRally%	+8
+000d0e90	FUN_000d0e90	bool	HideNet	+4
+000d0e90	FUN_000d0e90	bool	SnapOnFocus	+5
+000d0e90	FUN_000d0e90	bool	UpdateOnlyOnce	+6
+000d0e90	FUN_000d0e90	bool		
+000d0e90	FUN_000d0e90	group	UseCamera	0
+000d0e90	FUN_000d0e90	group	UseDefaultCamera	0
+000d0f20	FUN_000d0f20	bool		
+000d0f20	FUN_000d0f20	bool		
+000d0f20	FUN_000d0f20	bool		
+000d0f20	FUN_000d0f20	bool		
+000d0f20	FUN_000d0f20	bool		
+000d0f20	FUN_000d0f20	bool		
+000d0f20	FUN_000d0f20	bool	DistanceRelAngles	+0x25
+000d0f20	FUN_000d0f20	bool	FreezeCameraAtLimit	+0x24
+000d0f20	FUN_000d0f20	bool	LimitHeading	+0x18
+000d0f20	FUN_000d0f20	bool	LimitPitch	+0xc
+000d0f20	FUN_000d0f20	bool	Rel2UseLimits	+0x88
+000d0f20	FUN_000d0f20	bool	UsePlayerHeading	+0x70
+000d0f20	FUN_000d0f20	bool	UseTargetLimits	+0xa0
+000d0f20	FUN_000d0f20	enum_list		
+000d0f20	FUN_000d0f20	enum_list	BodyPart1	+0x5c
+000d0f20	FUN_000d0f20	enum_list	BodyPart2	+0x80
+000d0f20	FUN_000d0f20	enum_list	TargetObject	+0x58
+000d0f20	FUN_000d0f20	enum_list	TargetObject2	+0x7c
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	float	FOVDamp	+0x54
+000d0f20	FUN_000d0f20	float	HeadDamp	+0x4c
+000d0f20	FUN_000d0f20	float	Heading	+4
+000d0f20	FUN_000d0f20	float	MaxHeading	+0x20
+000d0f20	FUN_000d0f20	float	MaxPitch	+0x14
+000d0f20	FUN_000d0f20	float	MinHeading	+0x1c
+000d0f20	FUN_000d0f20	float	MinPitch	+0x10
+000d0f20	FUN_000d0f20	float	Pitch	
+000d0f20	FUN_000d0f20	float	PitchDamp	+0x48
+000d0f20	FUN_000d0f20	float	PlayerHeadingDampen	+0x78
+000d0f20	FUN_000d0f20	float	PlayerHeadingOffset	+0x74
+000d0f20	FUN_000d0f20	float	Rel2MaxAffectY	+0x90
+000d0f20	FUN_000d0f20	float	Rel2MaxY	+0x8c
+000d0f20	FUN_000d0f20	float	RollDamp	+0x50
+000d0f20	FUN_000d0f20	float	SourceLocDampen	+0xcc
+000d0f20	FUN_000d0f20	float	TargetMaxX	+0xb0
+000d0f20	FUN_000d0f20	float	TargetMaxY	+0xb4
+000d0f20	FUN_000d0f20	float	TargetMaxZ	+0xb8
+000d0f20	FUN_000d0f20	float	TargetMinX	+0xa4
+000d0f20	FUN_000d0f20	float	TargetMinY	+0xa8
+000d0f20	FUN_000d0f20	float	TargetMinZ	+0xac
+000d0f20	FUN_000d0f20	float	TargetParm1	+100
+000d0f20	FUN_000d0f20	float	TargetParm2	+0x68
+000d0f20	FUN_000d0f20	float	TargetParm3	+0x6c
+000d0f20	FUN_000d0f20	float	TargetXMult	+0x94
+000d0f20	FUN_000d0f20	float	TargetYMult	+0x98
+000d0f20	FUN_000d0f20	float	TargetZMult	+0x9c
+000d0f20	FUN_000d0f20	float	Weight	+0x84
+000d0f20	FUN_000d0f20	float		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_begin		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group_end		
+000d0f20	FUN_000d0f20	group		
+000d0f20	FUN_000d0f20	group		
+000d0f20	FUN_000d0f20	group	GetRotFromCamera	<string>
+000d0f20	FUN_000d0f20	group	SetCameraRot	<string>
+000d0f20	FUN_000d0f20	hash		
+000d19e0	FUN_000d19e0	bool	RelativeRotation	+8
+000d19e0	FUN_000d19e0	bool	UseAnimationCoordinates	+0x50
+000d19e0	FUN_000d19e0	bool	UseLocLimits	+0x24
+000d19e0	FUN_000d19e0	bool	UseMirrorPlayerHeading	+9
+000d19e0	FUN_000d19e0	enum_list	LocationObject	
+000d19e0	FUN_000d19e0	float	DampingXYZ	+0x4c
+000d19e0	FUN_000d19e0	float	LSpringTensionX	+0x40
+000d19e0	FUN_000d19e0	float	LSpringTensionY	+0x44
+000d19e0	FUN_000d19e0	float	LSpringTensionZ	+0x48
+000d19e0	FUN_000d19e0	float	LocMaxX	+0x34
+000d19e0	FUN_000d19e0	float	LocMaxY	+0x38
+000d19e0	FUN_000d19e0	float	LocMaxZ	+0x3c
+000d19e0	FUN_000d19e0	float	LocMinX	+0x28
+000d19e0	FUN_000d19e0	float	LocMinY	+0x2c
+000d19e0	FUN_000d19e0	float	LocMinZ	+0x30
+000d19e0	FUN_000d19e0	float	XMult	+0x18
+000d19e0	FUN_000d19e0	float	YMult	+0x1c
+000d19e0	FUN_000d19e0	float	ZMult	+0x20
+000d19e0	FUN_000d19e0	float		
+000d19e0	FUN_000d19e0	float		
+000d19e0	FUN_000d19e0	float		
+000d19e0	FUN_000d19e0	group_begin		<string>
+000d19e0	FUN_000d19e0	group_begin		<string>
+000d19e0	FUN_000d19e0	group_begin		<string>
+000d19e0	FUN_000d19e0	group_begin		<string>
+000d19e0	FUN_000d19e0	group_begin		<string>
+000d19e0	FUN_000d19e0	group_end		
+000d19e0	FUN_000d19e0	group_end		
+000d19e0	FUN_000d19e0	group_end		
+000d19e0	FUN_000d19e0	group_end		
+000d19e0	FUN_000d19e0	group_end		
+000d19e0	FUN_000d19e0	group	GetDugoutRelativeXYZFromCamera	<string>
+000d19e0	FUN_000d19e0	group	GetXYZFromCamera	<string>
+000d19e0	FUN_000d19e0	group	SetCameraXYZ	<string>
+000d19e0	FUN_000d19e0	hash	LocMarkerName	+4
+000d21b0	cCameraPole_register_fields	bool	FunkyGameCamLogic	+0x151
+000d21b0	cCameraPole_register_fields	bool	MangleLength	+0x44
+000d21b0	cCameraPole_register_fields	bool	RelativeRotation	+0x10
+000d21b0	cCameraPole_register_fields	bool	TestWallCollisions	+0x150
+000d21b0	cCameraPole_register_fields	callback	splinedata	<string>
+000d21b0	cCameraPole_register_fields	enum_list	RelativeObject	+0xc
+000d21b0	cCameraPole_register_fields	float	MaxLength	+0x4c
+000d21b0	cCameraPole_register_fields	float	MinLength	+0x48
+000d21b0	cCameraPole_register_fields	float	OffsetParm1	+0x30
+000d21b0	cCameraPole_register_fields	float	OffsetParm2	+0x34
+000d21b0	cCameraPole_register_fields	float	OffsetParm3	+0x38
+000d21b0	cCameraPole_register_fields	float	OffsetX	+0x24
+000d21b0	cCameraPole_register_fields	float	OffsetY	+0x28
+000d21b0	cCameraPole_register_fields	float	OffsetZ	+0x2c
+000d21b0	cCameraPole_register_fields	float	PoleHeading	+0x54
+000d21b0	cCameraPole_register_fields	float	PoleLength	+0x40
+000d21b0	cCameraPole_register_fields	float	PolePitch	+0x58
+000d21b0	cCameraPole_register_fields	float	PosDamp	+0x3c
+000d21b0	cCameraPole_register_fields	float	RelativeDomain	+0x50
+000d21b0	cCameraPole_register_fields	float	RotateParm1	+0x14
+000d21b0	cCameraPole_register_fields	group_begin		<string>
+000d21b0	cCameraPole_register_fields	group_begin		<string>
+000d21b0	cCameraPole_register_fields	group_begin		<string>
+000d21b0	cCameraPole_register_fields	group_end		
+000d21b0	cCameraPole_register_fields	group_end		
+000d21b0	cCameraPole_register_fields	group_end		
+000d21b0	cCameraPole_register_fields	group	GetXYZFromCameraFeet	<string>
+000d21b0	cCameraPole_register_fields	group	SetCameraXYZFeet	<string>
+000d25c0	cRunnerCam_register_fields	float		
+000d25c0	cRunnerCam_register_fields	float	OffsetPosX	+0xc
+000d25c0	cRunnerCam_register_fields	float	OffsetPosY	+0x10
+000d25c0	cRunnerCam_register_fields	float	OffsetPosZ	+0x14
+000d25c0	cRunnerCam_register_fields	float	PosDamp	+0x18
+000d25c0	cRunnerCam_register_fields	float		
+000d25c0	cRunnerCam_register_fields	float		
+000d25c0	cRunnerCam_register_fields	float		
+000d25c0	cRunnerCam_register_fields	group_begin		
+000d25c0	cRunnerCam_register_fields	group_begin		
+000d25c0	cRunnerCam_register_fields	group_end		
+000d25c0	cRunnerCam_register_fields	group_end		
+000d2920	cCameraSpline_register_fields	callback	splinedata	<string>
+000d2920	cCameraSpline_register_fields	callback	splinedata	<string>
+000d2920	cCameraSpline_register_fields	callback	splinedata	<string>
+000d2920	cCameraSpline_register_fields	callback	splinedata	<string>
+000d2920	cCameraSpline_register_fields	callback	splinedata	<string>
+000d2920	cCameraSpline_register_fields	callback	splinedata	<string>
+000d2920	cCameraSpline_register_fields	group_begin		<string>
+000d2920	cCameraSpline_register_fields	group_begin		<string>
+000d2920	cCameraSpline_register_fields	group_end		
+000d2920	cCameraSpline_register_fields	group_end		
+000d3120	cCameraGroup_register_fields	bool	CheckForObjects	+0x18
+000d3120	cCameraGroup_register_fields	callback	localscriptassets	<string>
+000d3120	cCameraGroup_register_fields	group_begin		<string>
+000d3120	cCameraGroup_register_fields	group_end		
+000d3120	cCameraGroup_register_fields	listed_int	SelectionCriteria	+0x1c
+000d35c0	cCameraShake_register_fields	callback	splinedata	<string>
+000d35c0	cCameraShake_register_fields	callback	splinedata	<string>
+000d35c0	cCameraShake_register_fields	float	Duration	+4
+000d35c0	cCameraShake_register_fields	float	HeadingFrequency	+0xc
+000d35c0	cCameraShake_register_fields	float	PitchFrequency	+8
+000d35c0	cCameraShake_register_fields	group_begin		<string>
+000d35c0	cCameraShake_register_fields	group_begin		<string>
+000d35c0	cCameraShake_register_fields	group_begin		<string>
+000d35c0	cCameraShake_register_fields	group_end		
+000d35c0	cCameraShake_register_fields	group_end		
+000d35c0	cCameraShake_register_fields	group_end		
+000d9ca0	cForceFeedback_register_fields	callback	splinedata	<string>
+000d9ca0	cForceFeedback_register_fields	callback	splinedata	<string>
+000d9ca0	cForceFeedback_register_fields	float	Duration	+4
+000d9ca0	cForceFeedback_register_fields	group_begin		<string>
+000d9ca0	cForceFeedback_register_fields	group_begin		<string>
+000d9ca0	cForceFeedback_register_fields	group_begin		<string>
+000d9ca0	cForceFeedback_register_fields	group_end		
+000d9ca0	cForceFeedback_register_fields	group_end		
+000d9ca0	cForceFeedback_register_fields	group_end		
+000f76a0	cHudShake_register_fields	callback	splinedata	<string>
+000f76a0	cHudShake_register_fields	callback	splinedata	<string>
+000f76a0	cHudShake_register_fields	float	Duration	+4
+000f76a0	cHudShake_register_fields	group_begin		<string>
+000f76a0	cHudShake_register_fields	group_begin		<string>
+000f76a0	cHudShake_register_fields	group_begin		<string>
+000f76a0	cHudShake_register_fields	group_end		
+000f76a0	cHudShake_register_fields	group_end		
+000f76a0	cHudShake_register_fields	group_end		
+00111b10	FUN_00111b10	bool		
+00111b10	FUN_00111b10	bool		
+00111b10	FUN_00111b10	bool	DebugText	002e4604
+00111b10	FUN_00111b10	bool	DisplayNames	002e4641
+00111b10	FUN_00111b10	bool	FrameNumberOnPreview	00302611
+00111b10	FUN_00111b10	bool	ViewportTest	002dc168
+00111b10	FUN_00111b10	callback		
+00111b10	FUN_00111b10	float		
+00111b10	FUN_00111b10	group_begin		
+00111b10	FUN_00111b10	group_end		
+00122970	FUN_00122970	bool		
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	float		&uStack_18
+00122970	FUN_00122970	float		
+00122970	FUN_00122970	group_begin		
+00122970	FUN_00122970	group_begin		
+00122970	FUN_00122970	group_begin		
+00122970	FUN_00122970	group_begin		<string>
+00122970	FUN_00122970	group_end		
+00122970	FUN_00122970	group_end		
+00122970	FUN_00122970	group_end		
+00122970	FUN_00122970	group_end		
+00122970	FUN_00122970	int3		
+00122970	FUN_00122970	int3		
+00122970	FUN_00122970	int3		
+00123980	FUN_00123980	callback	Irradiance	<string>
+00123be0	cParticleEmitter_register_fields	bool	BurstEmitter	+0xfd
+00123be0	cParticleEmitter_register_fields	bool	DirectionByRadius	+0xfc
+00123be0	cParticleEmitter_register_fields	bool	NewEmitterCalcs	+0xa8
+00123be0	cParticleEmitter_register_fields	float		
+00123be0	cParticleEmitter_register_fields	float	AccelerationY	+0x74
+00123be0	cParticleEmitter_register_fields	float	Angle	+0x80
+00123be0	cParticleEmitter_register_fields	float	AngleVar	+0x84
+00123be0	cParticleEmitter_register_fields	float	EmissionRate	+0x90
+00123be0	cParticleEmitter_register_fields	float	EmitterDuration	+0x94
+00123be0	cParticleEmitter_register_fields	float	EmitterRadius	+0xac
+00123be0	cParticleEmitter_register_fields	float	EndSize	+0x7c
+00123be0	cParticleEmitter_register_fields	float	ParticleLife	+4
+00123be0	cParticleEmitter_register_fields	float	ParticleLifeVar	+8
+00123be0	cParticleEmitter_register_fields	float	SpinVar	+0x8c
+00123be0	cParticleEmitter_register_fields	float	Spread	+0x68
+00123be0	cParticleEmitter_register_fields	float	StartSize	+0x78
+00123be0	cParticleEmitter_register_fields	float	Velocity	+0x6c
+00123be0	cParticleEmitter_register_fields	float	VelocityVariance	+0x70
+00123be0	cParticleEmitter_register_fields	float		
+00123be0	cParticleEmitter_register_fields	float		
+00123be0	cParticleEmitter_register_fields	float		
+00123be0	cParticleEmitter_register_fields	float		
+00123be0	cParticleEmitter_register_fields	float		
+00123be0	cParticleEmitter_register_fields	float	acStack_1c	
+00123be0	cParticleEmitter_register_fields	group_begin		<string>
+00123be0	cParticleEmitter_register_fields	group_begin		<string>
+00123be0	cParticleEmitter_register_fields	group_begin		<string>
+00123be0	cParticleEmitter_register_fields	group_begin		<string>
+00123be0	cParticleEmitter_register_fields	group_begin		auStack_14
+00123be0	cParticleEmitter_register_fields	group_end		
+00123be0	cParticleEmitter_register_fields	group_end		
+00123be0	cParticleEmitter_register_fields	group_end		
+00123be0	cParticleEmitter_register_fields	group_end		
+00123be0	cParticleEmitter_register_fields	group_end		
+00123be0	cParticleEmitter_register_fields	int	MeshCount	+0x1c
+00123be0	cParticleEmitter_register_fields	listed_int	EmitterType	+0x18
+00123be0	cParticleEmitter_register_fields	listed_int	GeoPrimStateType	+0xc
+00123be0	cParticleEmitter_register_fields	listed_int	Texture	+0x14
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float		
+001241c0	cFxSystem_register_fields	float	Friction	+0x24
+001241c0	cFxSystem_register_fields	float	Velocity	+0x20
+001241c0	cFxSystem_register_fields	group_begin		
+001241c0	cFxSystem_register_fields	group_begin		<string>
+001241c0	cFxSystem_register_fields	group_begin		<string>
+001241c0	cFxSystem_register_fields	group_end		
+001241c0	cFxSystem_register_fields	group_end		
+001241c0	cFxSystem_register_fields	group_end		
+001241c0	cFxSystem_register_fields	hash		
+001241c0	cFxSystem_register_fields	int		
+001241c0	cFxSystem_register_fields	int	NumEmitters	+0x28
+001241c0	cFxSystem_register_fields	listed_int	Looping	+5
+00126240	FUN_00126240	bool	DISPLAY_CATCHER_IN_BATTER_PITCHER_VIEW	+0x20
+00126240	FUN_00126240	bool	DISPLAY_CROWDS	+0x1d
+00126240	FUN_00126240	bool	DISPLAY_PIP_WINDOWS	+0x1f
+00126240	FUN_00126240	bool	DISPLAY_UMPIRES	+0x1e
+00126240	FUN_00126240	bool	ENABLE_DUST_CLOUD_EFFECT	+0x19
+00126240	FUN_00126240	bool	ENABLE_FRONTEND_MOVIES	+0x1a
+00126240	FUN_00126240	bool	ENABLE_HELMET_ENVIRONMENT_MAPS	+0x18
+00126240	FUN_00126240	bool	ENABLE_LIVE_JUMBOTRONS	+0x1b
+00126240	FUN_00126240	bool	ENABLE_PLAYER_SHADOWS	+0x1c
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_AT_BAT	+0x2c
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_IN_FIELD	+0x30
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_TEAM_AT_BAT	+0x24
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_TEAM_IN_FIELD	+0x28
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_AT_BAT	+0x34
+00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_IN_FIELD	+0x38
+00126240	FUN_00126240	int	PLAYER_LOD_0_HRD_MIN_IMPORTANCE	iVar1
+00126240	FUN_00126240	int	PLAYER_LOD_0_INGAME_MIN_IMPORTANCE	+4
+00126240	FUN_00126240	int	PLAYER_LOD_0_JUMBOTRON_MIN_IMPORTANCE	iVar2
+00126240	FUN_00126240	int	PLAYER_LOD_0_OUTOFGAME_MIN_IMPORTANCE	+8
+00126240	FUN_00126240	int	PLAYER_LOD_1_HRD_MIN_IMPORTANCE	iVar2
+00126240	FUN_00126240	int	PLAYER_LOD_1_INGAME_MIN_IMPORTANCE	+8
+00126240	FUN_00126240	int	PLAYER_LOD_1_JUMBOTRON_MIN_IMPORTANCE	iVar1
+00126240	FUN_00126240	int	PLAYER_LOD_1_OUTOFGAME_MIN_IMPORTANCE	iVar1
+00126240	FUN_00126240	int	PLAYER_LOD_2_HRD_MIN_IMPORTANCE	iVar1
+00126240	FUN_00126240	int	PLAYER_LOD_2_INGAME_MIN_IMPORTANCE	iVar1
+00126240	FUN_00126240	int	PLAYER_LOD_2_JUMBOTRON_MIN_IMPORTANCE	+0x18
+00126240	FUN_00126240	int	PLAYER_LOD_2_OUTOFGAME_MIN_IMPORTANCE	iVar2
+00126240	FUN_00126240	int	SCREEN_RES_INDEX	iVar1
+0013a130	cScript_register_fields	bool	HideUnusedPlayers	+0x168
+0013a130	cScript_register_fields	bool	HideUnusedPlayers	+0x168
+0013a130	cScript_register_fields	bool	ScalePlayerHeights	+0x161
+0013a130	cScript_register_fields	bool	ScalePlayerHeights	+0x161
+0013a130	cScript_register_fields	bool	ScriptRelativeToPitchEnd	+0x160
+0013a130	cScript_register_fields	bool	ScriptRelativeToPitchEnd	+0x160
+0013a130	cScript_register_fields	bool		
+0013a130	cScript_register_fields	bool		
+0013a130	cScript_register_fields	callback		
+0013a130	cScript_register_fields	callback		
+0013a130	cScript_register_fields	callback	linearscript	<string>
+0013a130	cScript_register_fields	callback	linearscript	<string>
+0013a130	cScript_register_fields	callback	localscriptassets	<string>
+0013a130	cScript_register_fields	callback	localscriptassets	<string>
+0013a130	cScript_register_fields	callback	timedscript	<string>
+0013a130	cScript_register_fields	callback	timedscript	<string>
+0013a130	cScript_register_fields	float	ScalePlayerHeightsValue	+0x164
+0013a130	cScript_register_fields	float	ScalePlayerHeightsValue	+0x164
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		<string>
+0013a130	cScript_register_fields	group_begin		acStack_42 + -0x16
+0013a130	cScript_register_fields	group_begin		acStack_42 + -0x16
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	group_end		
+0013a130	cScript_register_fields	listed_int		
+0013a130	cScript_register_fields	listed_int		
+0013a360	cScriptSceneEditor_register_fields	bool	HideUnusedPlayers	+0x168
+0013a360	cScriptSceneEditor_register_fields	bool	ScalePlayerHeights	+0x161
+0013a360	cScriptSceneEditor_register_fields	bool	ScriptRelativeToPitchEnd	+0x160
+0013a360	cScriptSceneEditor_register_fields	bool	<computed>	+-4
+0013a360	cScriptSceneEditor_register_fields	bool	<computed>	+0x14
+0013a360	cScriptSceneEditor_register_fields	bool	<computed>	+0x15
+0013a360	cScriptSceneEditor_register_fields	callback	linearscript	<string>
+0013a360	cScriptSceneEditor_register_fields	callback	linearscript	
+0013a360	cScriptSceneEditor_register_fields	callback	localscriptassets	<string>
+0013a360	cScriptSceneEditor_register_fields	callback	timedscript	<string>
+0013a360	cScriptSceneEditor_register_fields	float	ScalePlayerHeightsValue	+0x164
+0013a360	cScriptSceneEditor_register_fields	float	<computed>	+0x18
+0013a360	cScriptSceneEditor_register_fields	float	<computed>	+0x1c
+0013a360	cScriptSceneEditor_register_fields	float	<computed>	+0x20
+0013a360	cScriptSceneEditor_register_fields	float	<computed>	+0x24
+0013a360	cScriptSceneEditor_register_fields	group_begin		<string>
+0013a360	cScriptSceneEditor_register_fields	group_begin		<string>
+0013a360	cScriptSceneEditor_register_fields	group_begin		<string>
+0013a360	cScriptSceneEditor_register_fields	group_begin		<string>
+0013a360	cScriptSceneEditor_register_fields	group_begin		
+0013a360	cScriptSceneEditor_register_fields	group_end		
+0013a360	cScriptSceneEditor_register_fields	group_end		
+0013a360	cScriptSceneEditor_register_fields	group_end		
+0013a360	cScriptSceneEditor_register_fields	group_end		
+0013a360	cScriptSceneEditor_register_fields	group_end		
+0013a360	cScriptSceneEditor_register_fields	group	<computed>	
+0013a360	cScriptSceneEditor_register_fields	group	<computed>	
+0013a360	cScriptSceneEditor_register_fields	group	<computed>	
+0013a360	cScriptSceneEditor_register_fields	group	<computed>	
+0013a360	cScriptSceneEditor_register_fields	listed_int	<computed>	+0x28
+0013a360	cScriptSceneEditor_register_fields	listed_int	<computed>	
+0013a780	cActorScriptConditional_register_fields	bool	OnOdds	+4
+0013a780	cActorScriptConditional_register_fields	bool	OnScorerInCreaseOrGoal	+0xc
+0013a780	cActorScriptConditional_register_fields	callback	linearscript	<string>
+0013a780	cActorScriptConditional_register_fields	float	OddsValue	+8
+0013a780	cActorScriptConditional_register_fields	info	ScriptInfo	0
+0013a800	cBlendCameras_register_fields	bool		
+0013a800	cBlendCameras_register_fields	bool	BlendUsingSameCamera	+0x4c
+0013a800	cBlendCameras_register_fields	bool	SetDuration	+0x19
+0013a800	cBlendCameras_register_fields	bool	SnapOnStart	+0x18
+0013a800	cBlendCameras_register_fields	bool	UseGameplayCamera1	+0x24
+0013a800	cBlendCameras_register_fields	bool	UseGameplayCamera2	+0x30
+0013a800	cBlendCameras_register_fields	callback		
+0013a800	cBlendCameras_register_fields	enum_list	EndState	+0x34
+0013a800	cBlendCameras_register_fields	enum_list	StartState	+0x28
+0013a800	cBlendCameras_register_fields	float		
+0013a800	cBlendCameras_register_fields	float		
+0013a800	cBlendCameras_register_fields	float	Duration	+0x1c
+0013a800	cBlendCameras_register_fields	float	FOVDamp	+0x14
+0013a800	cBlendCameras_register_fields	float	HeadDamp	+0xc
+0013a800	cBlendCameras_register_fields	float	PitchDamp	+8
+0013a800	cBlendCameras_register_fields	float	PosDamp	+4
+0013a800	cBlendCameras_register_fields	float	RollDamp	+0x10
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_begin		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	group_end		
+0013a800	cBlendCameras_register_fields	hash		
+0013a800	cBlendCameras_register_fields	hash		
+0013ab00	cBlendViewports_register_fields	bool	UseSplineBlend	+4
+0013ab00	cBlendViewports_register_fields	callback	splinedata	<string>
+0013ab00	cBlendViewports_register_fields	group_begin		<string>
+0013ab00	cBlendViewports_register_fields	group_begin		<string>
+0013ab00	cBlendViewports_register_fields	group_begin		<string>
+0013ab00	cBlendViewports_register_fields	group_end		
+0013ab00	cBlendViewports_register_fields	group_end		
+0013ab00	cBlendViewports_register_fields	group_end		
+0013ab00	cBlendViewports_register_fields	hash	Viewport1Name	+0x14
+0013ab00	cBlendViewports_register_fields	hash	Viewport2Name	+0x18
+0013abd0	cDebugPrint_register_fields	info	ScriptInfo	0
+0013abd0	cDebugPrint_register_fields	info		
+0013ac10	FUN_0013ac10	bool	CameraTargetIsFocDist	+0x10
+0013ac10	FUN_0013ac10	bool	IsActive	+4
+0013ac10	FUN_0013ac10	float	Aperture	+0xc
+0013ac10	FUN_0013ac10	float	BlurStrength	+0x18
+0013ac10	FUN_0013ac10	float	FocalLength	+8
+0013ac10	FUN_0013ac10	float	FocusDistance	+0x14
+0013ac10	FUN_0013ac10	group_begin		00297f2c
+0013ac10	FUN_0013ac10	group_end		
+0013ac10	FUN_0013ac10	group	UseDefaultDepthOfField	0
+0013ac10	FUN_0013ac10	group	UseDepthOfField	0
+0013ac10	FUN_0013ac10	group	VisualizeDepthOfField	0
+0013ace0	cBlendDepthOfField_register_fields	bool	UseSplineBlend	+0xc
+0013ace0	cBlendDepthOfField_register_fields	group_begin		<string>
+0013ace0	cBlendDepthOfField_register_fields	group_end		
+0013ace0	cBlendDepthOfField_register_fields	hash	Start	+4
+0013ace0	cBlendDepthOfField_register_fields	hash		
+0013ace0	cBlendDepthOfField_register_fields	info	ScriptInfo	0
+0013ad70	cGameplayCamera_register_fields	bool	UseZoomFactor	+4
+0013ad70	cGameplayCamera_register_fields	callback	splinedata	<string>
+0013ad70	cGameplayCamera_register_fields	float	OffsetRenderTime	+0x14
+0013ad70	cGameplayCamera_register_fields	group_begin		00297f64
+0013ad70	cGameplayCamera_register_fields	group_end		
+0013ade0	cGeneralScriptConditional_register_fields	bool	AcceptRange	+0x2d
+0013ade0	cGeneralScriptConditional_register_fields	bool	CheckPosWithinEndZone	+0x26
+0013ade0	cGeneralScriptConditional_register_fields	bool	IfNotCoolness	+0x1c
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnCoolness	+0xc
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnOdds	+4
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnPlayerTeam	+0x1d
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnPlayersInRange	+0x2c
+0013ade0	cGeneralScriptConditional_register_fields	bool	OnScoreOnOwnGoal	+0x3a
+0013ade0	cGeneralScriptConditional_register_fields	bool	RejectRange	+0x2e
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd1	+0x24
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd1b	+0x38
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd2	+0x25
+0013ade0	cGeneralScriptConditional_register_fields	bool	SoccerPitchEnd2b	+0x39
+0013ade0	cGeneralScriptConditional_register_fields	bool	UseCoolEvent2	+0x14
+0013ade0	cGeneralScriptConditional_register_fields	callback	linearscript	<string>
+0013ade0	cGeneralScriptConditional_register_fields	float	DistanceWithinEndZone	+0x28
+0013ade0	cGeneralScriptConditional_register_fields	float	OddsValue	+8
+0013ade0	cGeneralScriptConditional_register_fields	float	PlayerRange	+0x30
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		<string>
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		<string>
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		<string>
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		<string>
+0013ade0	cGeneralScriptConditional_register_fields	group_begin		00298134
+0013ade0	cGeneralScriptConditional_register_fields	group_end		
+0013ade0	cGeneralScriptConditional_register_fields	group_end		
+0013ade0	cGeneralScriptConditional_register_fields	group_end		
+0013ade0	cGeneralScriptConditional_register_fields	group_end		
+0013ade0	cGeneralScriptConditional_register_fields	group_end		
+0013ade0	cGeneralScriptConditional_register_fields	info	ScriptInfo	0
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	CoolEvent1	+0x10
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	CoolEvent2	+0x18
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	Player	+0x20
+0013ade0	cGeneralScriptConditional_register_fields	listed_int	Player2	+0x34
+0013b0a0	script_ref_register_fields	hash	Script	+4
+0013b0a0	script_ref_register_fields	info	ScriptInfo	0
+0013b0e0	cLoop_register_fields	bool	ResetRenderTime	+4
+0013b100	cPause_register_fields	bool	OnlyOneTick	+0xc
+0013b100	cPause_register_fields	bool	TransitionCoveringScreen	+0xd
+0013b100	cPause_register_fields	bool	WaitForSpeechToFinish	+0xe
+0013b100	cPause_register_fields	bool	WaitForever	+0xf
+0013b100	cPause_register_fields	float	MaxSeconds	+8
+0013b100	cPause_register_fields	float	MinSeconds	+4
+0013b100	cPause_register_fields	info	ScriptInfo	0
+0013b1b0	cPlayAnimation_register_fields	bool	IgnoreMirrorScript	+0xb
+0013b1b0	cPlayAnimation_register_fields	bool	PlayIdleGoalWhenFinished	+8
+0013b1b0	cPlayAnimation_register_fields	bool	PlayerHasBall	+9
+0013b1b0	cPlayAnimation_register_fields	bool	ScalePlayerPosition	+10
+0013b1b0	cPlayAnimation_register_fields	hash	AnimationState	+4
+0013b1b0	cPlayAnimation_register_fields	info	ScriptInfo	0
+0013b250	cPlayerAttributes_register_fields	bool	AttachBall	+5
+0013b250	cPlayerAttributes_register_fields	bool	NoDirt	+4
+0013b250	cPlayerAttributes_register_fields	info	ScriptInfo	0
+0013b2b0	cPostProcessFX_register_fields	callback	splinedata	<string>
+0013b2b0	cPostProcessFX_register_fields	callback	splinedata	<string>
+0013b2b0	cPostProcessFX_register_fields	callback	splinedata	<string>
+0013b2b0	cPostProcessFX_register_fields	float	Duration	+4
+0013b2b0	cPostProcessFX_register_fields	group_begin		<string>
+0013b2b0	cPostProcessFX_register_fields	group_begin		<string>
+0013b2b0	cPostProcessFX_register_fields	group_begin		<string>
+0013b2b0	cPostProcessFX_register_fields	group_begin		002982d8
+0013b2b0	cPostProcessFX_register_fields	group_end		
+0013b2b0	cPostProcessFX_register_fields	group_end		
+0013b2b0	cPostProcessFX_register_fields	group_end		
+0013b2b0	cPostProcessFX_register_fields	group_end		
+0013b2b0	cPostProcessFX_register_fields	info	ScriptInfo	0
+0013b3a0	cPostProcessDarken_register_fields	callback	splinedata	<string>
+0013b3a0	cPostProcessDarken_register_fields	group_begin		<string>
+0013b3a0	cPostProcessDarken_register_fields	group_end		
+0013b3e0	cScriptCatchGoal_register_fields	group_begin		<string>
+0013b3e0	cScriptCatchGoal_register_fields	group_begin		<string>
+0013b3e0	cScriptCatchGoal_register_fields	group_begin		<string>
+0013b3e0	cScriptCatchGoal_register_fields	group_end		
+0013b3e0	cScriptCatchGoal_register_fields	group_end		
+0013b3e0	cScriptCatchGoal_register_fields	group_end		
+0013b3e0	cScriptCatchGoal_register_fields	info	ScriptInfo	0
+0013b3e0	cScriptCatchGoal_register_fields	listed_int	Accuracy	002ed558
+0013b3e0	cScriptCatchGoal_register_fields	listed_int	Intensity	002ed55c
+0013b3e0	cScriptCatchGoal_register_fields	listed_int	Urgency	002ed588
+0013b4b0	cScriptReplay_register_fields	bool	DisableCameraUpdating	+0x24
+0013b4b0	cScriptReplay_register_fields	bool	ReplayTimeFromScripter	+0x25
+0013b4b0	cScriptReplay_register_fields	bool	UseEvent	+5
+0013b4b0	cScriptReplay_register_fields	bool	UseSplineSpeed	+0x14
+0013b4b0	cScriptReplay_register_fields	bool		
+0013b4b0	cScriptReplay_register_fields	callback	splinedata	<string>
+0013b4b0	cScriptReplay_register_fields	float	DeltaTime	+0xc
+0013b4b0	cScriptReplay_register_fields	float	PlaybackSpeed	+0x10
+0013b4b0	cScriptReplay_register_fields	group_begin		<string>
+0013b4b0	cScriptReplay_register_fields	group_begin		<string>
+0013b4b0	cScriptReplay_register_fields	group_begin		<string>
+0013b4b0	cScriptReplay_register_fields	group_end		
+0013b4b0	cScriptReplay_register_fields	group_end		
+0013b4b0	cScriptReplay_register_fields	group_end		
+0013b4b0	cScriptReplay_register_fields	info	ScriptInfo	0
+0013b4b0	cScriptReplay_register_fields	listed_int	Event	+8
+0013b630	cScriptReplayPause_register_fields	bool	UseSplineSpeed	+8
+0013b630	cScriptReplayPause_register_fields	callback	splinedata	<string>
+0013b630	cScriptReplayPause_register_fields	float	OffsetDuration	+0x18
+0013b630	cScriptReplayPause_register_fields	float	PlaybackSpeed	+4
+0013b630	cScriptReplayPause_register_fields	group_begin		<string>
+0013b630	cScriptReplayPause_register_fields	group_end		
+0013b700	cScriptRunGoal_register_fields	bool	RotateToTargetAfterRun	+0x16
+0013b700	cScriptRunGoal_register_fields	bool	RunImmediately	+0x14
+0013b700	cScriptRunGoal_register_fields	bool	RunToFormation	+0x15
+0013b700	cScriptRunGoal_register_fields	bool	TurnWithLowUrgency	+0x17
+0013b700	cScriptRunGoal_register_fields	float	SpeedPercentage	+0x10
+0013b700	cScriptRunGoal_register_fields	float		
+0013b700	cScriptRunGoal_register_fields	float		
+0013b700	cScriptRunGoal_register_fields	float		
+0013b700	cScriptRunGoal_register_fields	group_begin		<string>
+0013b700	cScriptRunGoal_register_fields	group_begin		<string>
+0013b700	cScriptRunGoal_register_fields	group_end		
+0013b700	cScriptRunGoal_register_fields	group_end		
+0013b700	cScriptRunGoal_register_fields	group	GetXYZFromCamera	<string>
+0013b700	cScriptRunGoal_register_fields	group	SetCameraXYZ	<string>
+0013b700	cScriptRunGoal_register_fields	info	ScriptInfo	0
+0013b850	cScriptThrowGoal_register_fields	group_begin		<string>
+0013b850	cScriptThrowGoal_register_fields	group_begin		<string>
+0013b850	cScriptThrowGoal_register_fields	group_begin		<string>
+0013b850	cScriptThrowGoal_register_fields	group_begin		<string>
+0013b850	cScriptThrowGoal_register_fields	group_end		
+0013b850	cScriptThrowGoal_register_fields	group_end		
+0013b850	cScriptThrowGoal_register_fields	group_end		
+0013b850	cScriptThrowGoal_register_fields	group_end		
+0013b850	cScriptThrowGoal_register_fields	info	ScriptInfo	0
+0013b850	cScriptThrowGoal_register_fields	listed_int	Accuracy	002ed558
+0013b850	cScriptThrowGoal_register_fields	listed_int	DestActor	+4
+0013b850	cScriptThrowGoal_register_fields	listed_int	Intensity	002ed55c
+0013b850	cScriptThrowGoal_register_fields	listed_int	Urgency	002ed588
+0013b940	cSetCamera_register_fields	float	OffsetRenderTime	+8
+0013b940	cSetCamera_register_fields	hash	CamName	+4
+0013b940	cSetCamera_register_fields	info	ScriptInfo	0
+0013b990	cScriptPIP_register_fields	bool	Visible	+4
+0013b990	cScriptPIP_register_fields	group_begin		<string>
+0013b990	cScriptPIP_register_fields	group_begin		<string>
+0013b990	cScriptPIP_register_fields	group_end		
+0013b990	cScriptPIP_register_fields	group_end		
+0013b990	cScriptPIP_register_fields	hash	MainViewport	+8
+0013b990	cScriptPIP_register_fields	hash	PIPScriptName	+0x10
+0013b990	cScriptPIP_register_fields	hash	PIPViewport	+0xc
+0013ba40	cScriptViewport_register_fields	bool	Visible	+4
+0013ba40	cScriptViewport_register_fields	hash	Viewport	+8
+0013ba40	cScriptViewport_register_fields	info	ScriptInfo	0
+0013ba90	cSetOverlay_register_fields	bool	ChargeMoundVisible	+0x4a
+0013ba90	cSetOverlay_register_fields	bool	DefensiveAlignmentIntroVisible	+0x38
+0013ba90	cSetOverlay_register_fields	bool	DueUpVisible	+0x47
+0013ba90	cSetOverlay_register_fields	bool	GameStatusVisible	+0x14
+0013ba90	cSetOverlay_register_fields	bool	NegReaction	+0x46
+0013ba90	cSetOverlay_register_fields	bool	NoReaction	+0x44
+0013ba90	cSetOverlay_register_fields	bool	PlayerVisible	+4
+0013ba90	cSetOverlay_register_fields	bool	PosReaction	+0x45
+0013ba90	cSetOverlay_register_fields	bool	ReplayEnterVisible	+0x48
+0013ba90	cSetOverlay_register_fields	bool	ReplayExitVisible	+0x49
+0013ba90	cSetOverlay_register_fields	bool	StandingsVisible	+0x20
+0013ba90	cSetOverlay_register_fields	bool	TeamsMatchupVisible	+0x2c
+0013ba90	cSetOverlay_register_fields	float	DefensiveAlignmentIntroXPos	+0x3c
+0013ba90	cSetOverlay_register_fields	float	DefensiveAlignmentIntroYPos	+0x40
+0013ba90	cSetOverlay_register_fields	float	GameStatusXPos	+0x18
+0013ba90	cSetOverlay_register_fields	float	GameStatusYPos	+0x1c
+0013ba90	cSetOverlay_register_fields	float	PlayerXPos	+8
+0013ba90	cSetOverlay_register_fields	float	PlayerYPos	+0xc
+0013ba90	cSetOverlay_register_fields	float	StandingsXPos	+0x24
+0013ba90	cSetOverlay_register_fields	float	StandingsYPos	+0x28
+0013ba90	cSetOverlay_register_fields	float	TeamsMatchupXPos	+0x30
+0013ba90	cSetOverlay_register_fields	float	TeamsMatchupYPos	+0x34
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_begin		<string>
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	group_end		
+0013ba90	cSetOverlay_register_fields	info	ScriptInfo	0
+0013ba90	cSetOverlay_register_fields	listed_int	PlayerType	+0x10
+0013bdf0	cStopScript_register_fields	bool	StopMyself	+4
+0013bdf0	cStopScript_register_fields	info	ScriptInfo	0
+0013bdf0	cStopScript_register_fields	listed_int	ScriptViewport	+8
+0013be40	cTeleportActor_register_fields	bool	ForceFlushAnimGoals	+7
+0013be40	cTeleportActor_register_fields	bool	IgnorePosition	+8
+0013be40	cTeleportActor_register_fields	bool	IgnoreRotation	+9
+0013be40	cTeleportActor_register_fields	bool	TeleportImmediately	+10
+0013be40	cTeleportActor_register_fields	bool	UseMarker	+6
+0013be40	cTeleportActor_register_fields	float	Rotation	+0x20
+0013be40	cTeleportActor_register_fields	float		
+0013be40	cTeleportActor_register_fields	float		
+0013be40	cTeleportActor_register_fields	float		
+0013be40	cTeleportActor_register_fields	group_begin		<string>
+0013be40	cTeleportActor_register_fields	group_end		
+0013be40	cTeleportActor_register_fields	group	GetDebugPlayerRot	<string>
+0013be40	cTeleportActor_register_fields	group	GetXYZFromCamera	<string>
+0013be40	cTeleportActor_register_fields	group	SetCameraXYZ	<string>
+0013be40	cTeleportActor_register_fields	group	SetDebugPlayerRot	<string>
+0013be40	cTeleportActor_register_fields	hash	Marker	+0xc
+0013be40	cTeleportActor_register_fields	info	ScriptInfo	0
+0013bfb0	cTransitionWipe_register_fields	enum_list	TransitionType	+4
+0013bfb0	cTransitionWipe_register_fields	float	Duration	+8
+0013bfb0	cTransitionWipe_register_fields	info	ScriptInfo	0
+0013c030	cWait_register_fields	bool	UseEventDuration	+8
+0013c030	cWait_register_fields	bool	UseTimeout	+0x11
+0013c030	cWait_register_fields	bool	WaitForSuitableBreakInTheAction	+0x10
+0013c030	cWait_register_fields	float	TimeOffset	+0xc
+0013c030	cWait_register_fields	float	Timeout	+0x14
+0013c030	cWait_register_fields	info	ScriptInfo	0
+0013c030	cWait_register_fields	listed_int	Event	+4
+0013c1b0	cScriptParticleEffect_register_fields	enum_list	LocationObject	+8
+0013c1b0	cScriptParticleEffect_register_fields	enum_list	ParticleEffectType	+4
+0013c1b0	cScriptParticleEffect_register_fields	float	EmitterDur	+0x44
+0013c1b0	cScriptParticleEffect_register_fields	float	ParticleSpeed	+0x3c
+0013c1b0	cScriptParticleEffect_register_fields	float		
+0013c1b0	cScriptParticleEffect_register_fields	float		
+0013c1b0	cScriptParticleEffect_register_fields	float		
+0013c1b0	cScriptParticleEffect_register_fields	float		
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_begin		<string>
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group_end		
+0013c1b0	cScriptParticleEffect_register_fields	group	GetXYZFromCamera	<string>
+0013c1b0	cScriptParticleEffect_register_fields	group	SetCameraXYZ	<string>
+0013c1b0	cScriptParticleEffect_register_fields	hash	LocMarkerName	+0xc
+0013c1b0	cScriptParticleEffect_register_fields	int3	EndRGB	+0x30
+0013c1b0	cScriptParticleEffect_register_fields	int3	StartRGB	+0x20
+0013c1b0	cScriptParticleEffect_register_fields	int	EndAlpha	+0x2c
+0013c1b0	cScriptParticleEffect_register_fields	int	StartAlpha	+0x1c
+0013c3d0	cWaitForActiveActors_register_fields	bool	WaitForSpecificActor	+4
+0013c3d0	cWaitForActiveActors_register_fields	listed_int	WaitActor	+8
+0013c420	cWaitForScriptViewport_register_fields	info	ScriptInfo	0
+0013c420	cWaitForScriptViewport_register_fields	listed_int	ScriptViewport	+4
+0013c450	cPauseScriptViewport_register_fields	bool	PauseScriptViewport	+4
+0013c450	cPauseScriptViewport_register_fields	info	ScriptInfo	0
+0013c490	cSetFountain_register_fields	enum_list	LocationObject	+4
+0013c490	cSetFountain_register_fields	float	AngleVariation	+0xc
+0013c490	cSetFountain_register_fields	float	Duration	+0x18
+0013c490	cSetFountain_register_fields	float	FadeTime	+0x14
+0013c490	cSetFountain_register_fields	float	Speed	+0x10
+0013c490	cSetFountain_register_fields	float		
+0013c490	cSetFountain_register_fields	float		
+0013c490	cSetFountain_register_fields	float		
+0013c490	cSetFountain_register_fields	group_begin		<string>
+0013c490	cSetFountain_register_fields	group_begin		<string>
+0013c490	cSetFountain_register_fields	group_begin		<string>
+0013c490	cSetFountain_register_fields	group_begin		<string>
+0013c490	cSetFountain_register_fields	group_begin		<string>
+0013c490	cSetFountain_register_fields	group_end		
+0013c490	cSetFountain_register_fields	group_end		
+0013c490	cSetFountain_register_fields	group_end		
+0013c490	cSetFountain_register_fields	group_end		
+0013c490	cSetFountain_register_fields	group_end		
+0013c490	cSetFountain_register_fields	group	GetXYZFromCamera	<string>
+0013c490	cSetFountain_register_fields	group	SetCameraXYZ	<string>
+0013c490	cSetFountain_register_fields	hash	LocMarkerName	+8
+0013c490	cSetFountain_register_fields	int	Counts	+0x1c
+0013c620	cSetDepthOfField_register_fields	hash	DepthOfFieldParamName	+4
+0013c620	cSetDepthOfField_register_fields	info	ScriptInfo	0
+0013c800	cScriptLoadAnimations_register_fields	info	BankToLoad	+4
+0013c800	cScriptLoadAnimations_register_fields	info	ScriptInfo	0
+0013c940	cScriptFireEvent_register_fields	info	ScriptInfo	0
+0013c940	cScriptFireEvent_register_fields	listed_int	EventType	+4
+0013c970	cScriptLaunchScript_register_fields	hash	Script	+8
+0013c970	cScriptLaunchScript_register_fields	info	ScriptInfo	0
+0013c970	cScriptLaunchScript_register_fields	listed_int	ScriptViewport	+4
+0013c9c0	cPlayerText_register_fields	bool	DisplayMyOwnText	+0x37
+0013c9c0	cPlayerText_register_fields	bool	DisplayPlayer	+0x2d
+0013c9c0	cPlayerText_register_fields	bool	DisplayVenue	+0x34
+0013c9c0	cPlayerText_register_fields	bool	RuleTheStreetLegends	+0x4c
+0013c9c0	cPlayerText_register_fields	bool	StartDisplay	+0x2c
+0013c9c0	cPlayerText_register_fields	bool	UseCity	+0x36
+0013c9c0	cPlayerText_register_fields	bool	UseCountry	+0x35
+0013c9c0	cPlayerText_register_fields	float	AlphaSpeed	+0x24
+0013c9c0	cPlayerText_register_fields	float	AlphaStart	+0x1c
+0013c9c0	cPlayerText_register_fields	float	AlphaTarget	+0x20
+0013c9c0	cPlayerText_register_fields	group_begin		<string>
+0013c9c0	cPlayerText_register_fields	group_begin		<string>
+0013c9c0	cPlayerText_register_fields	group_begin		<string>
+0013c9c0	cPlayerText_register_fields	group_begin		<string>
+0013c9c0	cPlayerText_register_fields	group_begin		<string>
+0013c9c0	cPlayerText_register_fields	group_end		
+0013c9c0	cPlayerText_register_fields	group_end		
+0013c9c0	cPlayerText_register_fields	group_end		
+0013c9c0	cPlayerText_register_fields	group_end		
+0013c9c0	cPlayerText_register_fields	group_end		
+0013c9c0	cPlayerText_register_fields	info		
+0013c9c0	cPlayerText_register_fields	int	LaunchDelay	+0x18
+0013c9c0	cPlayerText_register_fields	int	Speed	+0x14
+0013c9c0	cPlayerText_register_fields	int	StartX	+4
+0013c9c0	cPlayerText_register_fields	int	StartY	+8
+0013c9c0	cPlayerText_register_fields	int	TextId	+0x28
+0013c9c0	cPlayerText_register_fields	int		
+0013c9c0	cPlayerText_register_fields	int		
+0013c9c0	cPlayerText_register_fields	listed_int	Player	+0x30
+0013cc20	cGameBreakerWaitForTimeout_register_fields	bool	WaitForGoalScoredOnly	+4
+0013cc40	cLoadCameraSpline_register_fields	info	CameraSplineToLoad	+4
+0013cc40	cLoadCameraSpline_register_fields	info	ScriptInfo	0
+0013cc70	cRenderProperties_register_fields	bool	DisableCamAlphaFade	+9
+0013cc70	cRenderProperties_register_fields	bool	DisableFrontEndLighting	+0xb
+0013cc70	cRenderProperties_register_fields	bool	DisableNISLighting	+10
+0013cc70	cRenderProperties_register_fields	bool	DisableRenderEnv	+8
+0013cc70	cRenderProperties_register_fields	bool	EnableCamAlphaFade	+5
+0013cc70	cRenderProperties_register_fields	bool	EnableFrontEndLighting	+7
+0013cc70	cRenderProperties_register_fields	bool	EnableNISLighting	+6
+0013cc70	cRenderProperties_register_fields	bool	EnableRenderEnv	+4
+0013cc70	cRenderProperties_register_fields	bool	ForceMinAlphaFade	+0xc
+0013cc70	cRenderProperties_register_fields	group_begin		<string>
+0013cc70	cRenderProperties_register_fields	group_begin		<string>
+0013cc70	cRenderProperties_register_fields	group_begin		<string>
+0013cc70	cRenderProperties_register_fields	group_end		
+0013cc70	cRenderProperties_register_fields	group_end		
+0013cc70	cRenderProperties_register_fields	group_end		
+0013cd90	script_random_register_fields	bool	acStack_24	+4
+0013cd90	script_random_register_fields	group_begin		acStack_26 + -10
+0013cd90	script_random_register_fields	group_end		
+0013cd90	script_random_register_fields	hash		
+0022c820	FUN_0022c820	field	0x12	0
+0022d0a0	datafile_register_bool_field	bool		
+0022d0d0	datafile_register_int_field	int		
+0022d100	FUN_0022d100	field	2	0
+0022d130	datafile_register_float_field	float		
+0022d160	datafile_register_group_field	group		
+0022d180	datafile_register_info_field	info		
+0022d1b0	datafile_register_hash_field	hash		
+0022d1d0	FUN_0022d1d0	field	7	0
+0022d1f0	FUN_0022d1f0	field	8	0
+0022d210	datafile_register_enum_list_field	enum_list		
+0022d240	datafile_register_listed_int_field	listed_int		
+0022d260	datafile_register_int3_field	int3		
+0022d280	datafile_register_callback_field	callback		
+0022e2f0	cAnimInfo_register_fields	bool	AnimSnippet	+0xb
+0022e2f0	cAnimInfo_register_fields	bool	end_on_left_foot	+10
+0022e2f0	cAnimInfo_register_fields	bool	mirror	+9
+0022e2f0	cAnimInfo_register_fields	callback	event	<string>
+0022e2f0	cAnimInfo_register_fields	float	Fitness_Mult	+0xc
+0022e2f0	cAnimInfo_register_fields	float	FrameDuration	+0x14
+0022e2f0	cAnimInfo_register_fields	float	StartFrame	+0x10
+0022e2f0	cAnimInfo_register_fields	float	data_rate	+4
+0022e2f0	cAnimInfo_register_fields	group_begin		<string>
+0022e2f0	cAnimInfo_register_fields	group_end		
+0022fb90	cConnection_register_fields	callback	transitions	<string>
+0022fbf0	cConduit_register_fields	callback	transitions	<string>
+0022fbf0	cConduit_register_fields	callback		
+0022fc80	cTransition_register_fields	float	blendduration	+0xc
+0022fc80	cTransition_register_fields	float	tooffset	+0x10
+0022fc80	cTransition_register_fields	int	blendingfunction	+0x18
+0022fc80	cTransition_register_fields	int	blendstart	+0x14
+0022fd50	cAnimation_register_fields	callback	connectionlist	<string>
+0022fde0	cState_register_fields	bool	abstrans	+0xd
+0022fde0	cState_register_fields	bool	isgamestate	+0xe
+0022fde0	cState_register_fields	bool	snapdefault	+0xf
+0022fde0	cState_register_fields	callback		
+0022fde0	cState_register_fields	callback		002b7f80,<string>,iVar1,0
+0022fde0	cState_register_fields	enum_list	ActionState	+0x34
