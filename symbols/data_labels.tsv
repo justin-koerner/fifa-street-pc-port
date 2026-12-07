@@ -799,3 +799,12 @@ address	name
 0027ad74	ai_state_BallOwnerGetBall_vtbl
 0027ad8c	ai_state_Keeper_vtbl
 0027ada4	ai_state_KeeperPass_vtbl
+002beb04	ball_material_ground
+002beb20	ball_material_wall
+002bea8c	ball_material_net_params
+002bea18	ball_material_preset_ground_a
+002bea34	ball_material_preset_b
+002bea50	ball_material_preset_c
+002bea6c	ball_material_preset_wall
+002beadc	ball_aero_preset_a
+002beaf0	ball_aero_preset_b

@@ -1514,3 +1514,8 @@ address	name
 000596f0	ai_state_KeeperPass_update
 00044ad0	ball_track_ctor
 00054870	ball_object_ctor
+0024a090	ball_material_ground_load_preset
+0024a0e0	ball_material_wall_load_preset
+0024a130	ball_aero_load_preset
+00113e40	ball_physics_apply_tunables
+00113d80	ball_physics_fill_tunables
