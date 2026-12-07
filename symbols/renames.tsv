@@ -1179,3 +1179,10 @@ address	name
 00081f40	goal_new_a
 00081fc0	goal_new_b
 00084190	goal_new_basic
+00173e90	snd_bank_load
+00171df0	snd_bank_relocate
+0016fbf0	snd_block_register
+000c7900	audio_bank_open
+000c79f0	audio_bank_open_by_index
+000c4af0	audio_bank_load_with_stream
+000bc3e0	audio_bank_load_plain
