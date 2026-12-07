@@ -818,3 +818,9 @@ address	name
 002bf130	loco_move_table_block
 002bf170	loco_move_table_dribble
 002bf230	keeper_move_table
+002dc1c0	speed_tier_run
+002dc200	speed_tier_run_aux
+002dc664	speed_tier_dribble
+002dbfd4	speed_tier_dribble_aux
+002bec1c	speed_tier_dribble_anim_hashes
+002bec30	speed_tier_run_anim_hash
