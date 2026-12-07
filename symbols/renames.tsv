@@ -1479,3 +1479,5 @@ address	name
 0006e5d0	gw_common_frame_update
 0014e440	usercontrol_idle_state_update
 001f7250	apt_get_builtin_class
+00229be0	plane_distance
+000a8cf0	collmesh_sphere_vs_edge
