@@ -1484,3 +1484,7 @@ address	name
 00058130	ai_state_debug_draw
 00040d20	team_ai_ctor
 00017650	team_ai_dtor
+00017e50	ai_state_passing_enter
+0002fc80	ai_state_passing_exit
+000591d0	ai_state_passing_update
+00059300	ai_state_shooting_enter
