@@ -1588,3 +1588,63 @@ address	name	basis
 000860e0	loco_select_move_hash	(state): returns the movement hash toward the target: the stored hash at +0x9b4+0x214 in one special case, else player_dribble_anim_select, mapping 0x46d810dc to 0x99e7f320 when +0x60 == 2
 00087060	loco_apply_turn	(this, target heading): turns the player toward the target with rate player_turn_rate_for_current_anim * DAT_002c52e0 * constants via FUN_00070140 and FUN_00021110; remainder not analysed
 0007d740	keeper_move_anim_select	(this, angle): picks a keeper move hash from the 8-entry (angle, hash) table at DAT_002bf230 (tolerance 0.393 rad, 0.654 for the current hash); default is the first entry; used by keeper_decide_action
+00072120	cCycleTimeWarp_class_hash	returns the djb2 class-name hash of cCycleTimeWarp (global cCycleTimeWarp_hash, set in the static init); body is a single return of that global
+00072380	cGeneralRotationWarp_class_hash	returns the djb2 class-name hash of cGeneralRotationWarp (global cGeneralRotationWarp_hash, set in the static init); body is a single return of that global
+00072410	cSetPosRotWarp_class_hash	returns the djb2 class-name hash of cSetPosRotWarp (global cSetPosRotWarp_hash, set in the static init); body is a single return of that global
+00072560	cFudgePosRotWarp_class_hash	returns the djb2 class-name hash of cFudgePosRotWarp (global cFudgePosRotWarp_hash, set in the static init); body is a single return of that global
+00072650	cSwingTimeWarp_class_hash	returns the djb2 class-name hash of cSwingTimeWarp (global cSwingTimeWarp_hash, set in the static init); body is a single return of that global
+00072710	cTimeWarp_class_hash	returns the djb2 class-name hash of cTimeWarp (global cTimeWarp_hash, set in the static init); body is a single return of that global
+000727c0	cGenericTimeWarp_class_hash	returns the djb2 class-name hash of cGenericTimeWarp (global cGenericTimeWarp_hash, set in the static init); body is a single return of that global
+00072870	cCycleTimeSpaceWarp_class_hash	returns the djb2 class-name hash of cCycleTimeSpaceWarp (global cCycleTimeSpaceWarp_hash, set in the static init); body is a single return of that global
+00072950	cLimbLockWarp_class_hash	returns the djb2 class-name hash of cLimbLockWarp (global cLimbLockWarp_hash, set in the static init); body is a single return of that global
+00072a50	cTwoManMoveWarp_class_hash	returns the djb2 class-name hash of cTwoManMoveWarp (global cTwoManMoveWarp_hash, set in the static init); body is a single return of that global
+00074d80	cRandom_class_hash	returns the djb2 class-name hash of cRandom (global cRandom_hash, set in the static init); body is a single return of that global
+00075040	cRandomChooserTwice_class_hash	returns the djb2 class-name hash of cRandomChooserTwice (global cRandomChooserTwice_hash, set in the static init); body is a single return of that global
+00075150	cPlayerID_class_hash	returns the djb2 class-name hash of cPlayerID (global cPlayerID_hash, set in the static init); body is a single return of that global
+000752f0	cSignatureChooser_class_hash	returns the djb2 class-name hash of cSignatureChooser (global cSignatureChooser_hash, set in the static init); body is a single return of that global
+000754e0	cEventChooser_class_hash	returns the djb2 class-name hash of cEventChooser (global cEventChooser_hash, set in the static init); body is a single return of that global
+000755d0	cFootChooser_class_hash	returns the djb2 class-name hash of cFootChooser (global cFootChooser_hash, set in the static init); body is a single return of that global
+000758c0	cCircleChooser_class_hash	returns the djb2 class-name hash of cCircleChooser (global cCircleChooser_hash, set in the static init); body is a single return of that global
+000768b0	cLinearChooser_class_hash	returns the djb2 class-name hash of cLinearChooser (global cLinearChooser_hash, set in the static init); body is a single return of that global
+00077730	cFitnessChooser_class_hash	returns the djb2 class-name hash of cFitnessChooser (global cFitnessChooser_hash, set in the static init); body is a single return of that global
+00077890	cAnimationChooser_class_hash	returns the djb2 class-name hash of cAnimationChooser (global cAnimationChooser_hash, set in the static init); body is a single return of that global
+000779e0	cRandomLoaded_class_hash	returns the djb2 class-name hash of cRandomLoaded (global cRandomLoaded_hash, set in the static init); body is a single return of that global
+00077de0	cHashValueChooser_class_hash	returns the djb2 class-name hash of cHashValueChooser (global cHashValueChooser_hash, set in the static init); body is a single return of that global
+00077eb0	cCircleRadiusChooser_class_hash	returns the djb2 class-name hash of cCircleRadiusChooser (global cCircleRadiusChooser_hash, set in the static init); body is a single return of that global
+00078390	cActionStatusChooser_class_hash	returns the djb2 class-name hash of cActionStatusChooser (global cActionStatusChooser_hash, set in the static init); body is a single return of that global
+000784e0	cShortestPathChooser_class_hash	returns the djb2 class-name hash of cShortestPathChooser (global cShortestPathChooser_hash, set in the static init); body is a single return of that global
+00080150	cLaunchBall_class_hash	returns the djb2 class-name hash of cLaunchBall (global cLaunchBall_hash, set in the static init); body is a single return of that global
+00080190	cAlterSpin_class_hash	returns the djb2 class-name hash of cAlterSpin (global cAlterSpin_hash, set in the static init); body is a single return of that global
+00080200	cTacklePlayer_class_hash	returns the djb2 class-name hash of cTacklePlayer (global cTacklePlayer_hash, set in the static init); body is a single return of that global
+00080270	cSlideTackle_class_hash	returns the djb2 class-name hash of cSlideTackle (global cSlideTackle_hash, set in the static init); body is a single return of that global
+000802f0	cTrapBall_class_hash	returns the djb2 class-name hash of cTrapBall (global cTrapBall_hash, set in the static init); body is a single return of that global
+000803b0	cDeflectBall_class_hash	returns the djb2 class-name hash of cDeflectBall (global cDeflectBall_hash, set in the static init); body is a single return of that global
+000803e0	cBlend1_class_hash	returns the djb2 class-name hash of cBlend1 (global cBlend1_hash, set in the static init); body is a single return of that global
+00080440	cBlend2_class_hash	returns the djb2 class-name hash of cBlend2 (global cBlend2_hash, set in the static init); body is a single return of that global
+000804a0	cLeft_class_hash	returns the djb2 class-name hash of cLeft (global cLeft_hash, set in the static init); body is a single return of that global
+00080500	cRight_class_hash	returns the djb2 class-name hash of cRight (global cRight_hash, set in the static init); body is a single return of that global
+00080570	cEndWarp_class_hash	returns the djb2 class-name hash of cEndWarp (global cEndWarp_hash, set in the static init); body is a single return of that global
+000805e0	cBeginWarp_class_hash	returns the djb2 class-name hash of cBeginWarp (global cBeginWarp_hash, set in the static init); body is a single return of that global
+00080640	cFacialAnim_class_hash	returns the djb2 class-name hash of cFacialAnim (global cFacialAnim_hash, set in the static init); body is a single return of that global
+000806a0	cHandAnim_class_hash	returns the djb2 class-name hash of cHandAnim (global cHandAnim_hash, set in the static init); body is a single return of that global
+00080700	cHeadTracking_class_hash	returns the djb2 class-name hash of cHeadTracking (global cHeadTracking_hash, set in the static init); body is a single return of that global
+00080780	cAudioTrigger_class_hash	returns the djb2 class-name hash of cAudioTrigger (global cAudioTrigger_hash, set in the static init); body is a single return of that global
+000807f0	cStyleTrigger_class_hash	returns the djb2 class-name hash of cStyleTrigger (global cStyleTrigger_hash, set in the static init); body is a single return of that global
+00080870	cFeedbackTrigger_class_hash	returns the djb2 class-name hash of cFeedbackTrigger (global cFeedbackTrigger_hash, set in the static init); body is a single return of that global
+000808f0	cChangeLocoState_class_hash	returns the djb2 class-name hash of cChangeLocoState (global cChangeLocoState_hash, set in the static init); body is a single return of that global
+00080960	cLaunchParticles_class_hash	returns the djb2 class-name hash of cLaunchParticles (global cLaunchParticles_hash, set in the static init); body is a single return of that global
+000809d0	cNoPlayerCollisions_class_hash	returns the djb2 class-name hash of cNoPlayerCollisions (global cNoPlayerCollisions_hash, set in the static init); body is a single return of that global
+00080a40	cPlayersInteract_class_hash	returns the djb2 class-name hash of cPlayersInteract (global cPlayersInteract_hash, set in the static init); body is a single return of that global
+00080ab0	cForceNewChoice_class_hash	returns the djb2 class-name hash of cForceNewChoice (global cForceNewChoice_hash, set in the static init); body is a single return of that global
+00080b20	cFacialCoolness_class_hash	returns the djb2 class-name hash of cFacialCoolness (global cFacialCoolness_hash, set in the static init); body is a single return of that global
+00080b90	cFeetCoolness_class_hash	returns the djb2 class-name hash of cFeetCoolness (global cFeetCoolness_hash, set in the static init); body is a single return of that global
+00080c00	cBeatTranslated_class_hash	returns the djb2 class-name hash of cBeatTranslated (global cBeatTranslated_hash, set in the static init); body is a single return of that global
+00080c70	cBeatStart_class_hash	returns the djb2 class-name hash of cBeatStart (global cBeatStart_hash, set in the static init); body is a single return of that global
+00080ce0	cBeatEnd_class_hash	returns the djb2 class-name hash of cBeatEnd (global cBeatEnd_hash, set in the static init); body is a single return of that global
+00080d50	cBeatFoolEnd_class_hash	returns the djb2 class-name hash of cBeatFoolEnd (global cBeatFoolEnd_hash, set in the static init); body is a single return of that global
+00080dc0	cTackleStart_class_hash	returns the djb2 class-name hash of cTackleStart (global cTackleStart_hash, set in the static init); body is a single return of that global
+00080e30	cGenericCoolness_class_hash	returns the djb2 class-name hash of cGenericCoolness (global cGenericCoolness_hash, set in the static init); body is a single return of that global
+00080ea0	cFakeBallLaunch_class_hash	returns the djb2 class-name hash of cFakeBallLaunch (global cFakeBallLaunch_hash, set in the static init); body is a single return of that global
+00080f10	cPannaReaction_class_hash	returns the djb2 class-name hash of cPannaReaction (global cPannaReaction_hash, set in the static init); body is a single return of that global
+000842b0	anim_event_classes_static_init	guarded one-time construction (flag words DAT_002ddf68 / DAT_002dddbc) of the 31 animation event singletons (cStyleTrigger, cFeedbackTrigger, cChangeLocoState, cLaunchBall, cAlterSpin, cTrapBall, ... cPannaReaction): named_object_ctor + vtable + <class>_hash = hash_djb2(name) + atexit
+00084d40	anim_tree_classes_static_init	same pattern (flag DAT_002de2f8) for the animation tree node classes: cAnimInfo, cAnimation, cSubContainer, cState, cTransition, cConnection, cConduit, the choosers (cEventChooser, cFootChooser, cRandom, ...) and the warps (cTimeWarp, cLimbLockWarp, cTwoManMoveWarp, ...)
