@@ -1298,3 +1298,6 @@ address	name
 00158ea0	pad_ctor
 001579b0	pad_reconnect_check
 00157a80	pad_update_rumble
+000da170	pad_bindings_defaults_init
+000dc920	pad_manager_init
+00158fd0	pad_init_devices
