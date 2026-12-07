@@ -1525,3 +1525,4 @@ address	name	basis
 00157da0	pad_set_state	(this, state*): copies a 0x1b-dword channel state buffer (as written by pad_poll) into pad+0x111c; vtable slots +0x1c/+0x24? share it
 00157dc0	pad_clear_state	clears pad+0x111c.. (0x1b dwords) but keeps the connected byte at +0x111c
 00157ec0	pad_poll_thunk	tail-jumps to vtable +0xa0 (pad_poll), keeps the stack argument = output buffer
+000265b0	passassignment_000265b0	copies the 0x50-dword assignment to +0xc, broadcasts event 0x44 when the pass target (record[2]+4) changes (stored +0x14c), builds a goal chain (goal_new_b line 0x37 + basic goal line 0x38) and commits it
