@@ -1171,3 +1171,11 @@ address	name
 001a0120	eagl_cmd_run_push_buffer
 001a0340	eagl_cmd_upload_skin_palette_b
 0019fbf0	eagl_cmd_compute_viewport_constants
+00022700	player_set_current_goal
+0007bcd0	goal_commit_chain
+0007bc80	goal_chain_link
+0007bf80	goal_ctor_a
+0007c1b0	goal_ctor_b
+00081f40	goal_new_a
+00081fc0	goal_new_b
+00084190	goal_new_basic
