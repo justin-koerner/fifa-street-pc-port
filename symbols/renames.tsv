@@ -1736,3 +1736,12 @@ address	name	basis
 0006c3c0	ai_state_BallOwnerPauseForThought_update	vtable slot 3 of BallOwnerPauseForThought (was offense_0006c3c0, named from the assert source file)
 0006ca80	ai_state_BallOwnerMiniBreakaway_update	vtable slot 3 of BallOwnerMiniBreakaway (was offense_0006ca80)
 0006c6f0	ai_state_BallOwnerReceiving_update	vtable slot 3 of BallOwnerReceiving (was offense_0006c6f0)
+00086d70	run_goal_ctor	(this, src file, line, player, target xyz, ?, speed, *6-dword target data, flag): goal base vtable 0x27dfd8 then run goal vtable 0x27eb98; +8 player, +0xc team (player+0x9a8), +0x44 requested speed, +0x48..+0x5c target data; when the player owns the ball the speed snaps to a dribble speed tier (player_get_speed_tier 2/3/4 * rating scale), then clamps to tier 3 unless DAT_002c6949; assert source rungoal.cpp (was rungoal_00086d70)
+00087540	run_goal_ctor_v27ebe8	run_goal_ctor with zero target vector and zero speed, then vtable 0x27ebe8; subclass meaning not identified
+000875c0	run_goal_ctor_v27ec38_a	run_goal_ctor with an explicit target, vtable 0x27ec38, clears +0x20/+0x30 flags when the target is the zero vector
+000876c0	run_goal_ctor_v27ec38_b	second constructor variant for vtable 0x27ec38 (same prologue as run_goal_ctor_v27ec38_a, different tail)
+00087980	run_goal_new_a	allocates 0x6c bytes and runs run_goal_ctor with target data {0, 0, xyz, 3}
+00087a10	run_goal_new	allocates 0x6c bytes and runs run_goal_ctor with the caller arguments
+00088220	run_goal_new_b	allocates 0x6c bytes and runs run_goal_ctor with six explicit target-data dwords
+000882c0	run_goal_new_v27ebe8	allocates 0x6c bytes and runs run_goal_ctor_v27ebe8
+00088380	run_goal_new_v27ec38_b	allocates 0x1b4 bytes and runs run_goal_ctor_v27ec38_b with a 0x140-byte argument block copied on the stack
