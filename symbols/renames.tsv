@@ -1393,3 +1393,14 @@ address	name
 0022315a	Path_IPathToReal_vf0
 002231f1	Path_PathToReal_vf0
 0023999c	crt_purecall
+00175380	snd_hal_init
+00174b20	snd_hal_create_hw_voice
+00174d20	snd_hal_create_output_ring
+00175260	snd_hal_configure
+00175010	snd_hal_voice_range
+001755d0	snd_hal_shutdown
+00177860	snd_pool_alloc
+00178600	snd_memzero
+0016fe40	snd_lock
+0016fe60	snd_unlock
+0017be10	snd_mixer_init
