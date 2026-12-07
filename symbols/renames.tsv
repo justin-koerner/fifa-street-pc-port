@@ -1072,3 +1072,25 @@ address	name	basis
 00075290	playeridchooser_00075290	contains assert string of source file playeridchooser.cpp (verified in decompile)
 00149a20	usercontrolstatepass_00149a20	contains assert string of source file usercontrolstatepass.cpp (verified in decompile)
 0014d920	usercontrolstateonetimerlooseball_0014d920	contains assert string of source file usercontrolstateonetimerlooseball.cpp (verified in decompile)
+000117d0	vec3_add	out = a + b (3 floats); 36 callers
+00011820	vec3_sub	out = a - b (3 floats)
+00011a40	vec3_dist_sq	squared distance of two float3
+00169eaa	crt_sqrt	returns SQRT(x) (fsqrt)
+001c2360	global_mutex_lock	WaitForSingleObject(DAT_002f7b1c, INFINITE)
+001c2370	global_mutex_unlock	ReleaseMutex(DAT_002f7b1c)
+00265ef0	irql_guard_enter	KfRaiseIrql if current IRQL < 2 (flag stored at +4)
+00265f12	irql_guard_leave	KfLowerIrql if guard raised
+002283d0	memx_alloc	"MemoryXAlloc(%s) OUT OF MEMORY" message; fills block with 0xbb55bb55; (heap,file,size,type)
+00228490	memx_alloc_simple	calls memx_alloc(0,0,size,type); 537 callers
+000116e0	fabsf_wrapper	returns |x| (negates when x < 0.0)
+00011a10	vec3_length	sqrt(x*x+y*y+z*z) via crt_sqrt
+000121d0	vec3_from_yaw	out = (sin(a), 0, cos(a))
+000118b0	vec3_scale	out = s * v
+001665ac	ascii_to_wide	widens a zero-terminated byte string to 16-bit chars
+00166505	wcslen16	length of zero-terminated 16-bit string
+0023aa2e	crt_rand	LCG x = x*0x343fd + 0x269ec3; returns (x>>16)&0x7fff (MSVC rand)
+0020bd30	read_u16_be	reads a big-endian 16-bit value from a cursor (buffer,pos) and advances by 2
+001d3cb0	dlist_push_front	doubly linked list with prev/next stored at -8/-4 before the node; head DAT_002fb2b8
+001d3ce0	dlist_unlink	removes node from that list
+0023fe60	crt_unlock	RtlLeaveCriticalSection on CRT lock table entry
+001a0790	d3d_set_vs_constants	SetVertexShaderConstant1/4/NotInline by count (param_3)
