@@ -1463,3 +1463,5 @@ address	name	basis
 0006f110	gw_state_590_update	update handler (vtable slot 1) of game_world state object at world+0x590
 0006f200	gw_state_594_update	update handler (vtable slot 1) of game_world state object at world+0x594
 00028b60	gw_state_598_update	update handler (vtable slot 1) of game_world state object at world+0x598
+00147f90	usercontrol_stick_idle	(controller ctx): reads action 0x81 (move stick magnitude) x DAT_0029a1a4; returns 1 when the stick is negative or below deadzone DAT_002797ec (no movement input)
+0014c230	usercontrol_movement_update	usercontrolstatemovement.cpp: heading = stick angle (action 0x81 via pad_action_angle_checked) - pad vtable+0x40 value - pi/2; dir = (sin, cos); target = player pos + dir*600; speed = min(speed_tier(4)*rating, tier 3 cap unless sprint); spawns a goal_new move-to-point goal (0x88220 / 0x87a10) with the target and speed
