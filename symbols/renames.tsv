@@ -1173,11 +1173,11 @@ address	name	basis
 00022700	player_set_current_goal	this=player: replaces the goal pointer at +0x5e0 (destroys the old one via FUN_0007bd00) unless flags +0x3f2/+0x3f8/+0x3f9 block it for the given priority (param 3 = 1..4); goal framework, inferred
 0007bcd0	goal_commit_chain	walks the +0x3c back-links (max 100) to the chain head and calls player_set_current_goal; goal framework, inferred
 0007bc80	goal_chain_link	links goal param_2's chain after this goal's chain using +0x38 next / +0x3c prev pointers (max 100 hops)
-0007bf80	goal_ctor_a	constructs a 0x68-byte goal object (vtable 0x27e030) for a player: stores owner (+8), team (+0xc = player+0x9a8), 6-float parameter block (+0x44..0x58), argument (+0x5c), priority; inferred layout
-0007c1b0	goal_ctor_b	constructs a 0x198-byte goal (vtable 0x27e0a8) copying player position (+0x60/0x64/0x68) and a 0x140-byte parameter block; inferred
-00081f40	goal_new_a	allocates 0x68 bytes via memx_alloc_simple and runs goal_ctor_a (args: source file, line, player, 6-float block, ...)
-00081fc0	goal_new_b	allocates 0x198 bytes and runs goal_ctor_b
-00084190	goal_new_basic	builds the default parameter block (team ptr from player+0x9a8 when +0x9ac == 0, globals DAT_002b7a1c..) then allocates and runs goal_ctor_a; used by 31 callers incl. idleassignment.cpp:0x26, passassignment.cpp:0x38
+0007bf80	idle_goal_ctor	(was goal_ctor_a; vtable 0x27e030 = idle goal, type 1) constructs a 0x68-byte goal object (vtable 0x27e030) for a player: stores owner (+8), team (+0xc = player+0x9a8), 6-float parameter block (+0x44..0x58), argument (+0x5c), priority; inferred layout
+0007c1b0	kick_goal_ctor	(was goal_ctor_b; vtable 0x27e0a8 = kick goal, type 4) constructs a 0x198-byte goal (vtable 0x27e0a8) copying player position (+0x60/0x64/0x68) and a 0x140-byte parameter block; inferred
+00081f40	idle_goal_new	(was goal_new_a) allocates 0x68 bytes via memx_alloc_simple and runs goal_ctor_a (args: source file, line, player, 6-float block, ...)
+00081fc0	kick_goal_new	(was goal_new_b) allocates 0x198 bytes and runs goal_ctor_b
+00084190	idle_goal_new_default	(was goal_new_basic) builds the default parameter block (team ptr from player+0x9a8 when +0x9ac == 0, globals DAT_002b7a1c..) then allocates and runs goal_ctor_a; used by 31 callers incl. idleassignment.cpp:0x26, passassignment.cpp:0x38
 00173e90	snd_bank_load	loads an ABKC bank image: header dwords [8]/[9] offset/size of block A, [10]/[11] block B (BNKl/stream blocks registered via snd_block_register), calls the allocator callback for the final image and relocates it with snd_bank_relocate
 00171df0	snd_bank_relocate	applies the 3 relocation tables at header [0x30],[0x34],[0x38] (vtable fixups, base-relative pointer fixups, 12-byte stream records), walks the object array at header [0x1c] (u16 count at +10), links the bank into the global bank list DAT_002f2b48
 0016fbf0	snd_block_register	registers a data block (returns 8) in the sound-block table DAT_002f2d48 (slot index, pointer, flag)
@@ -1524,7 +1524,7 @@ address	name	basis
 00157da0	pad_set_state	(this, state*): copies a 0x1b-dword channel state buffer (as written by pad_poll) into pad+0x111c; vtable slots +0x1c/+0x24? share it
 00157dc0	pad_clear_state	clears pad+0x111c.. (0x1b dwords) but keeps the connected byte at +0x111c
 00157ec0	pad_poll_thunk	tail-jumps to vtable +0xa0 (pad_poll), keeps the stack argument = output buffer
-000265b0	passassignment_000265b0	copies the 0x50-dword assignment to +0xc, broadcasts event 0x44 when the pass target (record[2]+4) changes (stored +0x14c), builds a goal chain (goal_new_b line 0x37 + basic goal line 0x38) and commits it
+000265b0	passassignment_000265b0	copies the 0x50-dword assignment to +0xc, broadcasts event 0x44 when the pass target (record[2]+4) changes (stored +0x14c), builds a goal chain (kick_goal_new line 0x37 + basic goal line 0x38) and commits it
 000228d0	anim_cur_is_one_timer	(player): true if the current action hash (+0x384->+0x7d4) is one of the six one-timer animations (Running/Standing/Strafing/BackPedaling OneTimer, Running/Standing TwoTimer); hashes verified against datafile.txt
 0007ce70	anim_cur_is_trap	(state): true if the current action hash is JogTrapJog, JogTrapStand, StandTrapStand, StandingDirectionalTrap, StrafingDirectionalTrap or goalkeepertree.PickUpBall (djb2 verified)
 000718f0	anim_hash_is_stand_to_dribble	(hash): true for locoballtree DribbleStandTo135/45 Lft/Rgt, StandToDribble90 Lft/Rgt, StandToDribbleBwd, StartToDribble
@@ -1744,9 +1744,9 @@ address	name	basis
 00087530	stub_return_3	returns 3; slot 4 (goal type id) of the receive trap goal and slot 15 of cTrapBall
 00085a30	run_goal_predict_anim	vtable slot 18 of the run goal: predicts the animation path via FUN_002351a0 with the current hash (+0x7d4) while the time budget > 0
 00086770	receive_goal_predict_anim	vtable slot 18 of both receive goals: run_goal_predict_anim when +0x20 is set, else 0
-00087780	idle_goal_update	vtable slot 1 of the idle goal (vtable 0x27e030, type id 1, ctor goal_ctor_a): auto tackle (KeeperTackle / AutoPokeTackle) on a near opposing ball owner, else player_try_blocking_tackle, player_try_block_shot, then player_loco_apply_anim; was player_auto_tackle_update
+00087780	idle_goal_update	vtable slot 1 of the idle goal (vtable 0x27e030, type id 1, ctor idle_goal_ctor): auto tackle (KeeperTackle / AutoPokeTackle) on a near opposing ball owner, else player_try_blocking_tackle, player_try_block_shot, then player_loco_apply_anim; was player_auto_tackle_update
 00085760	idle_goal_anim_select	vtable slot 19 (+0x4c, wanted animation hash) of the idle goal; was player_idle_anim_select: keeper Idle/GetUp, field player locomotiontree.Idle or similar, DribbleFwd after DribbleFwdFastBurst
-00082020	kick_goal_update	vtable slot 1 of the kick goal (vtable 0x27e0a8, type id 4, ctors goal_ctor_b and FUN_0007c080); uses cLaunchBall and player_kick_anim_select
+00082020	kick_goal_update	vtable slot 1 of the kick goal (vtable 0x27e0a8, type id 4, ctors kick_goal_ctor and kick_goal_ctor_b); uses cLaunchBall and player_kick_anim_select
 00082320	kick_goal_anim_select	vtable slot 19 of the kick goal: wraps player_kick_anim_select
 0007cd80	place_goal_update	vtable slot 1 of goal type 5 (vtable 0x27e118, allocated by place_goal_new): clears pending animations, plays locomotiontree.Idle (0x3cee0d04), optionally sets the player position (+0x320..) from +0x24..+0x2c and the heading from +0x34; name inferred from that behaviour
 00082a80	place_goal_new	allocates 0x44 bytes, goal_base_ctor, vtable 0x27e118 (goal type 5)
@@ -1763,3 +1763,10 @@ address	name	basis
 0007bdb0	goal_predict_anim_default	vtable slot 18 of the goal base and most goals
 0007bc50	goal_anim_select_default	vtable slot 19 (+0x4c) of the goal base: returns 0 (no wanted animation)
 00086b50	goal_loco_apply_anim	(this = goal): asks the goal slot 19 for the wanted hash and plays/requests it (blend 6.0 on stand/dribble transitions), then decelerates the player speed param when the action class is Idle; was player_loco_apply_anim
+0007d1e0	keeper_goal_ctor	stores the keeper goal vtable 0x27e170 (goal type 6)
+0007d7f0	tackle_goal_ctor	stores the tackle goal vtable 0x27e1d8 (goal type 8)
+0007da30	taunt_goal_ctor	stores the taunt goal vtable 0x27e230 (goal type 0xb)
+0007dc90	beat_goal_ctor	stores the beat goal vtable 0x27e280 (goal type 0xc)
+0007e6d0	beat_reaction_goal_ctor	stores the beat reaction goal vtable 0x27e320 (goal type 0xd)
+0007e950	header_block_goal_ctor	stores the header block goal vtable 0x27e370 (goal type 0xf)
+0007c080	kick_goal_ctor_b	stores the kick goal vtable 0x27e0a8 (goal type 4); second constructor next to kick_goal_ctor
