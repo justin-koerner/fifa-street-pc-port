@@ -1432,3 +1432,5 @@ address	name
 000af7c0	collmesh_sweep_sphere
 000ad900	collmesh_gather_nodes
 000a94c0	collmesh_sphere_vs_tri
+000e70f0	profile_load_from_stream
+000dd480	profile_get_save_name

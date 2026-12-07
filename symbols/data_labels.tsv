@@ -770,3 +770,4 @@ address	name
 002b76f0	Path_PathToReal5_vtbl
 002b7728	Path_IPathToReal_vtbl
 002b7760	Path_PathToReal_vtbl
+002e46d4	g_profile
