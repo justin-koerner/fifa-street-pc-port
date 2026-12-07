@@ -1298,3 +1298,6 @@ address	name	basis
 00158ea0	pad_ctor	pad port index in +0x1188, opens XInput device if XGetDevices bit set, reads capabilities (rumble flag +0x11f1)
 001579b0	pad_reconnect_check	detects hot plug/unplug via XGetDevices and reopens/closes the XInput handle
 00157a80	pad_update_rumble	counts down two rumble timers, builds XINPUT_FEEDBACK (left/right motor 16-bit, 0x259 tick safety timeout) and calls XInputSetState
+000da170	pad_bindings_defaults_init	fills the default input-binding table (0x380 zero bytes at +0xc, 16-byte entries from +0x3cc) via straight-line stores; ends with vtable+0x94 call
+000dc920	pad_manager_init	initialises pad manager (DAT_002e3508): up to 5 pads at +0xc via pad_init_devices, each with a 5-frame history buffer
+00158fd0	pad_init_devices	XInitDevices(gamepad,MU) then allocates (0x120c bytes) and constructs one pad per port
