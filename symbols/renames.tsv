@@ -1173,11 +1173,11 @@ address	name
 00022700	player_set_current_goal
 0007bcd0	goal_commit_chain
 0007bc80	goal_chain_link
-0007bf80	goal_ctor_a
-0007c1b0	goal_ctor_b
-00081f40	goal_new_a
-00081fc0	goal_new_b
-00084190	goal_new_basic
+0007bf80	idle_goal_ctor
+0007c1b0	kick_goal_ctor
+00081f40	idle_goal_new
+00081fc0	kick_goal_new
+00084190	idle_goal_new_default
 00173e90	snd_bank_load
 00171df0	snd_bank_relocate
 0016fbf0	snd_block_register
@@ -1763,3 +1763,10 @@ address	name
 0007bdb0	goal_predict_anim_default
 0007bc50	goal_anim_select_default
 00086b50	goal_loco_apply_anim
+0007d1e0	keeper_goal_ctor
+0007d7f0	tackle_goal_ctor
+0007da30	taunt_goal_ctor
+0007dc90	beat_goal_ctor
+0007e6d0	beat_reaction_goal_ctor
+0007e950	header_block_goal_ctor
+0007c080	kick_goal_ctor_b
