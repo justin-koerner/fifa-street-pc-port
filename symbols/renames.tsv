@@ -1522,3 +1522,6 @@ address	name
 0004ea60	ball_sim_surface_response
 00011260	ball_aero_drag
 00011290	ball_aero_magnus
+00157da0	pad_set_state
+00157dc0	pad_clear_state
+00157ec0	pad_poll_thunk
