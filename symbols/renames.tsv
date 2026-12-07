@@ -1551,3 +1551,5 @@ address	name	basis
 00073050	event_emit_26	thin wrapper: only calls event_broadcast with event id 0x26 (this and the stack argument as payload); event meaning not known
 000730a0	event_emit_27	thin wrapper: only calls event_broadcast with event id 0x27 (this and the stack argument as payload); event meaning not known
 000730d0	event_emit_28	thin wrapper: only calls event_broadcast with event id 0x28 (this and the stack argument as payload); event meaning not known
+00234de0	animctl_play_hash_now	(this = animation controller (player+0x384), hash, blend?, flag): starts the animation named by djb2 `hash` immediately: zeroes +0x7d8/+0x7e0/+0x7e4, checks the clip exists (FUN_00234a50), starts it (FUN_00234a90), stores hash at +0x7d8; hash 0 stops (FUN_002329a0). Returns 1 on success (inferred from use by keeper/ball-owner code)
+002376d0	animctl_request_hash	(this = animation controller, hash, keep flag, blend): transitions to `hash`: when nothing is playing (+0x7d4 == 0) calls animctl_play_hash_now, otherwise records the pending hash (+0x7d8) and queued hash (+0x7dc) if the transition is accepted; returns 1 on success or if already pending (inferred)
