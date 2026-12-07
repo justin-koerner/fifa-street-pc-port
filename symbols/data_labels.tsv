@@ -814,3 +814,7 @@ address	name
 002dc6a8	ai_debug_mode_team1
 002dc6ac	ai_debug_mode_in_possession
 002dc6b0	ai_debug_mode_out_of_possession
+002bf0f0	loco_move_table_run
+002bf130	loco_move_table_block
+002bf170	loco_move_table_dribble
+002bf230	keeper_move_table

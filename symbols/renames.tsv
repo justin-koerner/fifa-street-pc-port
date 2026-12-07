@@ -1567,7 +1567,7 @@ address	name
 0007cec0	player_is_trapping
 00082ae0	player_trap_start
 0007c270	player_kick_anim_select
-0007c650	player_dribble_anim_select
+0007c650	player_move_anim_select
 00085760	player_idle_anim_select
 00087780	player_auto_tackle_update
 00082340	player_try_block_shot
