@@ -1551,3 +1551,5 @@ address	name
 00073050	event_emit_26
 000730a0	event_emit_27
 000730d0	event_emit_28
+00234de0	animctl_play_hash_now
+002376d0	animctl_request_hash
