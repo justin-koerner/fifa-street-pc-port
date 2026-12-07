@@ -1526,3 +1526,10 @@ address	name
 00157dc0	pad_clear_state
 00157ec0	pad_poll_thunk
 000265b0	passassignment_000265b0
+000228d0	anim_cur_is_one_timer
+0007ce70	anim_cur_is_trap
+000718f0	anim_hash_is_stand_to_dribble
+00071940	anim_hash_is_dribble_to_stand
+00071b80	anim_hash_is_run_fwd_group
+00071d70	anim_hash_is_block_move
+00071f20	anim_hash_is_keeper_move
