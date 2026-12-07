@@ -1688,3 +1688,7 @@ address	name
 0022f3a0	animctl_get_heading
 0020c2f0	memheap_free_checked
 001d5270	refstr_init_cstr
+00239cb7	crt_atof
+0017edc0	bitreader_get_bits
+0020c160	memheap_alloc_checked
+0020bfe0	memheap_raise_error
