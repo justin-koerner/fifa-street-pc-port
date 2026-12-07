@@ -808,3 +808,4 @@ address	name	basis
 002bea6c	ball_material_preset_wall	default wall preset: 0.5, 4.0, 116.93, 0.08, 0.99, 1.0
 002beadc	ball_aero_preset_a	3 drag coefficients 0.00129/0.00028/0.00069, critical speed 472.44 in/s (12 m/s), air density 1.229
 002beaf0	ball_aero_preset_b	3 drag coefficients 0.00105/0.00023/0.00057, 551.18 in/s (14 m/s), 1.0 (use unverified); no data item in Ghidra yet
+002dc8d4	ball_aero_live	live aero params copied from ball_aero_preset_a: +0 magnus coefficient, +4 drag above critical, +8 drag below, +0xc critical speed (in/s), +0x10 air density
