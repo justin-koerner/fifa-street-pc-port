@@ -1562,3 +1562,4 @@ address	name
 00088040	player_sharp_turn_update
 00082fa0	keeper_decide_action
 00083c10	player_onetimer_start
+00087a70	player_dribble_turn_update
