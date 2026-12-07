@@ -1294,3 +1294,7 @@ address	name	basis
 00113440	main_delete_fe	prints "MAIN_DeleteFE----------"
 00135b30	cRender_ctor	asserts "Instantiated second cRender"
 00135c60	video_set_signal_standard	"Setting PS2 video signal to NTSC/PAL" (leftover PS2 text)
+00157f40	pad_poll	class pad (ctor 0x158ea0): XInputGetState on handle +0x118c, converts XINPUT_GAMEPAD to normalized floats at out+0x8..0x68 (8 digital, 8 analog buttons, 8 stick half-axes), radial deadzone when DAT_002c48c8!=0, per-channel table DAT_002c6ff4, then pad_update_rumble
+00158ea0	pad_ctor	pad port index in +0x1188, opens XInput device if XGetDevices bit set, reads capabilities (rumble flag +0x11f1)
+001579b0	pad_reconnect_check	detects hot plug/unplug via XGetDevices and reopens/closes the XInput handle
+00157a80	pad_update_rumble	counts down two rumble timers, builds XINPUT_FEEDBACK (left/right motor 16-bit, 0x259 tick safety timeout) and calls XInputSetState
