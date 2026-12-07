@@ -1553,3 +1553,5 @@ address	name
 000730d0	event_emit_28
 00234de0	animctl_play_hash_now
 002376d0	animctl_request_hash
+00047100	player_on_hit_by_ball
+0007e810	player_start_reaction_to_beat
