@@ -1692,3 +1692,10 @@ address	name
 0017edc0	bitreader_get_bits
 0020c160	memheap_alloc_checked
 0020bfe0	memheap_raise_error
+00018a00	beat_interaction_get
+00018950	beat_interaction_ctor
+00018c30	beat_interaction_is_active_for
+00018c60	beat_interaction_player_has_role
+00018d00	beat_interaction_progress
+00018c10	beat_interaction_request
+00212c30	fixed16_div
