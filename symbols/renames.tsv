@@ -1127,3 +1127,9 @@ address	name	basis
 00207480	apt_button_event_handlers	contains onPress/onRelease/onReleaseOutside (Apt VM button events)
 00202150	apt_handle_focus_button	contains "_handleFocusButton" (Apt VM)
 001e8950	apt_actionscript_error_message	prints "<WARNING> Actionscript error message:" (Apt VM)
+0014f6d0	debug_menu_add_item	appends an item to the menu's growable pointer array (+0x44 data, +0x48 capacity, +0x50 count)
+00153200	debug_item_bool_ctor	debug menu item "No Text - YesNo": (name, &variable, default); writes default into the variable
+00152f30	debug_item_float_ctor	debug menu item "No Text - Float": (name, &variable, default, step, min, max)
+00153050	debug_item_int_ctor	debug menu item "No Text - Int": (name, &variable, default, step, min, max)
+001532f0	debug_item_stringlist_ctor	debug menu item "No Text - StringList": (name, &variable, &names, count, default)
+00152bb0	debug_item_vec3_ctor	debug menu item for a float3 value (name, &variable, ... ranges)
