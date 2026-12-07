@@ -1191,3 +1191,4 @@ address	name	basis
 00141f90	script_manager_any_thread_active	true if any of the 3 contexts has an active thread (checks index/flag pairs at +0xcf0/+0xcf4.. and +0xd9c/+0xda0..)
 001479c0	script_manager_update_threads	runs script_thread_update 3 times (once per context) and calls FUN_00146ed0 when the active state changed from true to false
 00142680	script_manager_pop_event	shifts the ring of 0x220-byte event records (6 entries, copy of 0x88 dwords each), decrements the counter at +0xcc0 and returns the oldest record into the caller's buffer
+00027670	rng_next_range	pseudo-random generator step: 6-word additive state at +8..+0x1c (chained add-with-carry, counter +0x1c incremented with ripple carry), result = top word % range stored at +4 (range 0 -> 0); call sites pass (range, source file, line) as tag (25+ callers, e.g. ball.cpp:0x140d)
