@@ -1393,3 +1393,14 @@ address	name	basis
 0022315a	Path_IPathToReal_vf0	unique virtual method of Path::IPathToReal (RTTI vtable 0x2b7728 slot 0)
 002231f1	Path_PathToReal_vf0	unique virtual method of Path::PathToReal (RTTI vtable 0x2b7760 slot 0)
 0023999c	crt_purecall	pure virtual function stub in vtables (filling unimplemented slots of the Path:: interfaces)
+00175380	snd_hal_init	DirectSoundCreate, mix-bin headroom 0..5,0xb,0xc = 0, downloads the DSP effects image (0x2a07c0, 0x5030 bytes), creates the voice pools (hardware voices via snd_hal_create_hw_voice), the software-mix output ring and the mixer thread (priority 0xf)
+00174b20	snd_hal_create_hw_voice	(type): 48 kHz DirectSound voice; type 0 = Xbox ADPCM (wFormatTag 0x69, 2 ch, 4 bit, block 0x24), else 16-bit PCM mono; mix bins 2,1,5,4,3,0xb,0xc; envelope generator set
+00174d20	snd_hal_create_output_ring	creates the looping 16-bit multi-channel (DAT_002f2ba2+DAT_002f2ba5 channels) DirectSound buffer that the EA software mixer fills; size = rate*50ms*0xc; starts playing it looped
+00175260	snd_hal_configure	clamps the sound configuration (sample rate DAT_002f2b9e, voice counts, channel counts) and computes DAT_002f2ce4
+00175010	snd_hal_voice_range	maps a voice-class mask to (first, count) in the voice pool
+001755d0	snd_hal_shutdown	releases voices and IDirectSound
+00177860	snd_pool_alloc	EA sound heap alloc, 16-byte aligned
+00178600	snd_memzero	zero fill (8-byte aligned fast path)
+0016fe40	snd_lock	enters sound critical section, depth counter DAT_002f2ce1
+0016fe60	snd_unlock	leaves sound critical section
+0017be10	snd_mixer_init	allocates mixer state: per-channel buffers (0x20bc each, 64-byte aligned), 0x840 voice scratch, registers callbacks
