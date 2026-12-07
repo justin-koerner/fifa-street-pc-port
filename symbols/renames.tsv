@@ -1676,3 +1676,10 @@ address	name	basis
 00080e40	cGenericCoolness_event_id	vtable slot 13 of the cGenericCoolness animation event class: returns 0x21, the same id its slot 11 wrapper passes to event_broadcast
 00080eb0	cFakeBallLaunch_event_id	vtable slot 13 of the cFakeBallLaunch animation event class: returns 0x27, the same id its slot 11 wrapper passes to event_broadcast
 00080f20	cPannaReaction_event_id	vtable slot 13 of the cPannaReaction animation event class: returns 0x28, the same id its slot 11 wrapper passes to event_broadcast
+001d1500	stub_return_true	returns 1; shared vtable slot 9 of the animation event classes and others
+000e45f0	stub_return_zero	returns 0; shared vtable slot (e.g. slot 12 of the animation event and chooser classes)
+0007e240	stub_return_this	returns its ECX argument unchanged (slot 12 of cLaunchBall / cTrapBall)
+00073100	anim_event_id_thunk_slot13	slot 10 of most animation event classes: tail-jumps to vtable slot 13 (+0x34, <class>_event_id)
+00073110	anim_event_id_thunk_slot15	slot 10 of cLaunchBall / cTrapBall: tail-jumps to vtable slot 15 (+0x3c)
+0022e240	anim_event_fire	default slot 11 of animation event classes: id = vtable slot 10 (this, 1, arg), then event_broadcast(id, this, 1, arg)
+00073000	anim_event_fire_with_value	slot 11 of the coolness events (cFacialCoolness, cFeetCoolness, cGenericCoolness): v = ftol(float arg), id = vtable slot 13 (this, v), event_broadcast(id, this, v, arg)
