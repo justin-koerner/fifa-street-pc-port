@@ -1245,3 +1245,13 @@ address	name
 000149a0	pitch_axis_a_for_side
 00014a70	pitch_axis_b_for_side
 00014a10	pitch_axis_a_for_side_negated
+00228490	mem_alloc
+002283d0	mem_alloc_impl
+00228650	mem_free
+00169eaa	sqrtf_x87
+00011a40	vec3_dist_sq
+00012300	angle_diff_wrap
+0014f6d0	ptr_array_push
+0014e7e0	color_from_rgba8
+001c2360	xapi_mutex_lock
+001c2370	xapi_mutex_unlock
