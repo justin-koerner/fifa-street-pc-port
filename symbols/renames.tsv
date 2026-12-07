@@ -1692,3 +1692,10 @@ address	name	basis
 0017edc0	bitreader_get_bits	(this, n): refills the 32-bit MSB-first bit buffer (+0x30, count +0x34) byte by byte from the pointer at +0x24 until >= 24 bits, then shifts out n bits and returns them
 0020c160	memheap_alloc_checked	(heap, size): allocates size+0x12 via FUN_0020a100, writes header magic 0xaa53c5aa and size, trailing guard bytes 0x5a 0xf0, records the block in the heap table; errors 0x271b/0x2718/0x271c via memheap_raise_error; pairs with memheap_free_checked
 0020bfe0	memheap_raise_error	(ctx, code): stores 0x5500aaff at ctx+0xa8 and longjmps to the jmp_buf at ctx+0x10 with the error code (0x2718..0x271c seen)
+00018a00	beat_interaction_get	lazy singleton: allocates 0xe0 bytes on first use and constructs it with beat_interaction_ctor into g_beat_interaction (DAT_002dc6c0); callers use the pointer in EAX (Ghidra shows void); role inferred from users (player_beat_start, player_try_blocking_tackle, FUN_00063df0)
+00018950	beat_interaction_ctor	vtable 0x279868; clears flags +4/+5, pointers +0x8..+0x20 (+0x10 attacker, +0x14 defender, +0x18 time left, +0x1c duration), +0x34..+0x3c = -1, +0x40 = 1, +0x44 role state 0
+00018c30	beat_interaction_is_active_for	(this, player): true when active (+4), player == attacker (+0x10) and time left (+0x18) > 0
+00018c60	beat_interaction_player_has_role	(this, player): true when player is the defender (+0x14) and +0x44 == 1, or the attacker (+0x10) and +0x44 == 2
+00018d00	beat_interaction_progress	(this): clamp01((duration +0x1c - time left +0x18) / duration), 0 when duration is 0
+00018c10	beat_interaction_request	(this, arg): sets pending flag +5, +8 = DAT_002be7d0, +0xc = arg; called by player_beat_start while a beat animation is already playing
+00212c30	fixed16_div	(a, b): signed 16.16 fixed-point divide (integer part a/b, fraction from the remainder with normalising shifts)
