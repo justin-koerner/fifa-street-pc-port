@@ -1325,3 +1325,9 @@ address	name	basis
 000570c0	team_get_ball_owner_entry	(char noFallback): returns the member entry (+4 player, +8 role, 3=keeper) of the ball owner: ball+0x374, else +0x3c0->+4 if ball state +0x77c==1, else +0x37c if state 3; fallback FUN_00053d10 / FUN_0004a580
 00057180	team_is_in_possession	inferred: world+0x7e14 == team index (or ball owner team == this team when DAT_002dc69c)
 000571d0	team_is_out_of_possession	inferred: complement of 0x57180 with the 3-way (0/1/other) possession index
+0018eef0	imm_batch_end_a	raw NV2A push: writes SET_BEGIN_END(0) (method 0x17fc, hdr 0x417fc) and patches the INLINE_ARRAY header (0x40001818 + words<<18), then D3DDevice_EndPush
+0018ef70	imm_batch_flush_a	same as end_a but only when the batch is open (+0x58)
+0018f1a0	imm_batch_end_b	variant for 6-dword vertices (count<<0x180000 form)
+0018f4c0	imm_batch_push_vertex_a	BeginPush on first vertex (hdr 0x417fc, prim type, 0x1818 INLINE_ARRAY header), appends 5 dwords; auto-flush at DAT_002d51b0 vertices
+0018f690	imm_batch_push_vertex_b	second batcher, appends 4+1+1+2 dwords
+0018f7a0	imm_batch_push_vertex_c	second batcher, appends 3+1+2 dwords
