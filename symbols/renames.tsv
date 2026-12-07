@@ -1309,3 +1309,8 @@ address	name
 000d9dd0	pad_channel_flag_14
 000d98d0	pad_axis_pair_diff
 000dcd00	pad_rumble_pulse
+000dc360	pad_combine_channels
+000dcae0	pad_eval_action
+000dc540	pad_action_angle
+000dd080	pad_action_angle_checked
+000dd270	pad_action_value_checked
