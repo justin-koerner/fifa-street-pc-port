@@ -1186,3 +1186,8 @@ address	name
 000c79f0	audio_bank_open_by_index
 000c4af0	audio_bank_load_with_stream
 000bc3e0	audio_bank_load_plain
+00147c10	script_manager_step
+00147050	script_manager_reset
+00141f90	script_manager_any_thread_active
+001479c0	script_manager_update_threads
+00142680	script_manager_pop_event
