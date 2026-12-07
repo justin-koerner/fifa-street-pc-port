@@ -775,3 +775,4 @@ address	name	basis
 0027a788	UNIT_IN_TO_M	float 0.0254 (inches -> metres); used by ball_launch (0x5a6a2) to convert internal speeds for the m/s limits
 002be5c8	AI_STATE_NAMES	pointer table of 114 name strings (AI states then kSTYLE trick names)
 002be960	AI_MODE_NAMES	pointer table of 8 AI mode names
+002796e0	team_ai_vtbl_b	secondary vtable (slot +0x30 = ai_state_debug_draw) of the team AI object

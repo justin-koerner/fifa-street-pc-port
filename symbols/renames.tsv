@@ -1482,3 +1482,5 @@ address	name	basis
 00229be0	plane_distance	(plane xyzd*, point*): signed distance dot(n,p)+d, used by collmesh_sphere_vs_tri (inferred from use)
 000a8cf0	collmesh_sphere_vs_edge	(from, delta, edge p0, edge p1, radius, out pos*, out normal*, out t*): swept sphere versus a triangle edge/vertex, called per edge by collmesh_sphere_vs_tri (inferred from call pattern)
 00058130	ai_state_debug_draw	debug text of an AI state machine: state names at +0x5c/+0x60/+0x64 from AI_STATE_NAMES, mode at +0x110 from AI_MODE_NAMES (Default, Defensive, DefensiveGKBall, GoalKeeperHasBall, RotatingV, TopOfField, JustGotBall, Breakaway)
+00040d20	team_ai_ctor	(this, ctx): team AI state machine object: vtables 0x279728 (+0) and 0x2796e0 (+4), state indices at +0x54..0x68 init -1, 0x30 slots at +0x53c, allocates 0x10cc-byte sub-objects (23 slots at +0x90, vtables 0x27ab94, 0x27ac84, ...); inferred name from AI_STATE_NAMES use
+00017650	team_ai_dtor	destroys the 23 sub-objects at +0x90 and resets vtables (inferred)
