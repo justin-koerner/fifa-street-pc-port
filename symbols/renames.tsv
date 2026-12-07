@@ -1736,3 +1736,12 @@ address	name
 0006c3c0	ai_state_BallOwnerPauseForThought_update
 0006ca80	ai_state_BallOwnerMiniBreakaway_update
 0006c6f0	ai_state_BallOwnerReceiving_update
+00086d70	run_goal_ctor
+00087540	run_goal_ctor_v27ebe8
+000875c0	run_goal_ctor_v27ec38_a
+000876c0	run_goal_ctor_v27ec38_b
+00087980	run_goal_new_a
+00087a10	run_goal_new
+00088220	run_goal_new_b
+000882c0	run_goal_new_v27ebe8
+00088380	run_goal_new_v27ec38_b
