@@ -1718,3 +1718,4 @@ address	name	basis
 00012610	mat4_transform_point	(m, in vec3, out vec3): out = in * m (row vectors, translation row 12..14), handles in == out
 00014150	quat_lerp_shortest	(t, a, b, out): component lerp of two quaternions, negating b when dot(a, b) <= 0; no renormalisation inside
 00014c80	linked_float_resolve	(node): follows the +0x48 link chain until a node with flag +0x44 set (or the chain ends / loops) and returns its float +0x4c; owning class not identified
+0002d3b0	pitch_point_in_goal_box	(pitch, point, side, margin): d = point - goal position of side (pitch+0x80 + side*0xc); true when the depth along pitch_axis_a_for_side minus margin is < pitch+0x4c and the lateral distance along axis b minus margin is <= pitch+0x48 * 0.5; users are goalkeeper assignments, keeper code and script conditionals; box meaning (penalty/goal area) inferred
