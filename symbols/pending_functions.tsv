@@ -125,3 +125,4 @@ address	name	basis
 00244710	FUN_00244710	gap in Ghidra coverage; referenced by call (1c 0j 0p)
 00246c90	FUN_00246c90	gap in Ghidra coverage; referenced by ptr (0c 0j 1p)
 00251b90	FUN_00251b90	gap in Ghidra coverage; referenced by call (1c 0j 0p)
+001c58b3	xapi_worker_dispatch	XDK service-thread body: switch (jump table 0x1c5a01, 31 job ids from [0x2d907c]+8) over the XAPI job handlers incl. save game (0x1c8dda uses savemeta.xbx), MU mount, device change; not in Ghidra functions because it lies in a coverage gap
