@@ -1573,3 +1573,8 @@ address	name
 00082340	player_try_block_shot
 00086b50	player_loco_apply_anim
 0007c3f0	player_try_blocking_tackle
+0007e770	player_beat_reaction_can_change_loco
+00088990	player_receive_trap_update
+00088ae0	player_receive_onetimer_update
+0007e9e0	player_try_header_block
+000828d0	player_try_block_panna_defense
