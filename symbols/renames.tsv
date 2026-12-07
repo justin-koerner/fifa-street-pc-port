@@ -1514,3 +1514,8 @@ address	name	basis
 000596f0	ai_state_KeeperPass_update	vtable slot 3 (update) of team AI state class KeeperPass (role inferred from BallOwnerPassing)
 00044ad0	ball_track_ctor	(this, ball object): ball track object of 0x1790 bytes: +0 owner, +4..+0x10 zeroed, +0x14/+0x18/+0x1c = 1.0/2.0/3.0, 100 event/keyframe slots at +0xc0 (0x38 stride), copies a 0x22-dword block from +0x16a0 to +0x38, flag +0x1788 = collision enabled; the surface material used by ball_sim_bounce lives at +4 (values loaded elsewhere, unverified)
 00054870	ball_object_ctor	(this, ctx): ball game object: vtables 0x27b080/0x27b038/0x27b02c, allocates the 0x1790-byte track with ball_track_ctor into +0x834, ctx at +0x838
+0024a090	ball_material_ground_load_preset	copies the ground-material preset 0x2bea1c.. (restitution 0.75, rolling 0.002, min rolling 59.06 in/s, slippage 0.08, stop damper 0.99, 1.0) into the live ground material 0x2beb04
+0024a0e0	ball_material_wall_load_preset	copies the wall-material preset 0x2bea70.. (restitution 0.5, 4.0, 116.93, 0.08, 0.99, 1.0) into the live wall material 0x2beb20
+0024a130	ball_aero_load_preset	copies the aerodynamics preset 0x2beadc.. (3 drag coefficients, critical speed 472.44 in/s = 12 m/s, air density 1.229) to 0x2dc8d4..
+00113e40	ball_physics_apply_tunables	debug-menu tunables (tun_*) to live ball materials/aero globals (ground 0x2beb04, wall 0x2beb20, net 0x2bea8c, aero 0x2dc8d4); metres converted with UNIT_M_TO_IN
+00113d80	ball_physics_fill_tunables	live ball materials/aero globals to debug-menu tunables (tun_*); inverse of ball_physics_apply_tunables, metres via UNIT_IN_TO_M

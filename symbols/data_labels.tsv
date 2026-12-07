@@ -799,3 +799,12 @@ address	name	basis
 0027ad74	ai_state_BallOwnerGetBall_vtbl	vtable of team AI state class id 20 (name from AI_STATE_NAMES by index, inferred)
 0027ad8c	ai_state_Keeper_vtbl	vtable of team AI state class id 21 (name from AI_STATE_NAMES by index, inferred)
 0027ada4	ai_state_KeeperPass_vtbl	vtable of team AI state class id 22 (name from AI_STATE_NAMES by index, inferred)
+002beb04	ball_material_ground	live ground bounce/settle material: vtbl 0x2799bc, +4 restitution, +8 rolling friction coefficient, +0xc min rolling friction (in/s), +0x10 bounce slippage, +0x14 rolling stop damper, +0x18 1.0
+002beb20	ball_material_wall	live wall material, same layout as ball_material_ground
+002bea8c	ball_material_net_params	net bounce parameters (NetBounceElasticity 0.05 at +0, lateral damper 0.05 at +0x14)
+002bea18	ball_material_preset_ground_a	default preset: 0.75, 0.002, 59.055, 0.08, 0.99, 1.0
+002bea34	ball_material_preset_b	preset 0.1, 0.01, 3.937, 0.2, 0.99, 0.5 (use unverified)
+002bea50	ball_material_preset_c	preset 0.35, 0, 0, 0, 0.99, 0.5 (use unverified)
+002bea6c	ball_material_preset_wall	default wall preset: 0.5, 4.0, 116.93, 0.08, 0.99, 1.0
+002beadc	ball_aero_preset_a	3 drag coefficients 0.00129/0.00028/0.00069, critical speed 472.44 in/s (12 m/s), air density 1.229
+002beaf0	ball_aero_preset_b	3 drag coefficients 0.00105/0.00023/0.00057, 551.18 in/s (14 m/s), 1.0 (use unverified); no data item in Ghidra yet
