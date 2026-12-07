@@ -1245,3 +1245,13 @@ address	name	basis
 000149a0	pitch_axis_a_for_side	copies pitch+0x14 vector, negated (DAT_002789b4) when side!=0
 00014a70	pitch_axis_b_for_side	copies pitch+0x28 vector, negated when side!=0
 00014a10	pitch_axis_a_for_side_negated	pitch_axis_a_for_side * DAT_002789b4
+00228490	mem_alloc	(size, flags) -> FUN_002283d0; 1301 callers
+002283d0	mem_alloc_impl	MemoryXAlloc: heap pool or fallback, fills 0xbb55bb55, prints "MemoryXAlloc(%s) OUT OF MEMORY"
+00228650	mem_free	allocator free (667 callers incl. destructors via thunk)
+00169eaa	sqrtf_x87	fsqrt
+00011a40	vec3_dist_sq	squared distance
+00012300	angle_diff_wrap	(a-b) wrapped into one period via floor
+0014f6d0	ptr_array_push	growable pointer array: +0x44 data, +0x48 capacity, +0x50 count, grows by 10
+0014e7e0	color_from_rgba8	4 x byte (clamped 0..255) * 1/255 -> float4
+001c2360	xapi_mutex_lock	WaitForSingleObject(DAT_002f7b1c, INFINITE)
+001c2370	xapi_mutex_unlock	ReleaseMutex(DAT_002f7b1c)
