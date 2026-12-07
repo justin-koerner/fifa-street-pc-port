@@ -1474,3 +1474,4 @@ address	name
 000d9d50	pad_channel_held
 000d9d70	pad_channel_repeat
 000d9dd0	pad_channel_repeat_accel
+00158750	pad_init_xbox_remap
