@@ -1699,8 +1699,10 @@ address	name
 00018d00	beat_interaction_progress
 00018c10	beat_interaction_request
 00212c30	fixed16_div
-000e2030	profile_settings_set
-000e3570	profile_settings_get_short
-000e3790	profile_settings_set_short
-000e41b0	profile_set_setting
+000e2030	db_record_set_field
+000e3570	db_record_b_get_field
+000e3790	db_record_b_set_field
+000e41b0	db_record_set_field_ex
 0014e950	text_parse_next_float
+
+00096c20	created_player_to_db_record
