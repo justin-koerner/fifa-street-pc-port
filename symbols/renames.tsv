@@ -1107,3 +1107,7 @@ address	name	basis
 001933a0	render_state_set_depth_test	+0x28 (0/1, applied to 0x26112c)
 00193510	render_state_set_field48	+0x48 (0xffffffff takes a special path in apply); meaning unverified
 00193540	render_state_apply	diffs the 0x4c-byte state block against cached globals (0x2d5228-0x2d526c, 0x2f3500..) and emits D3DDevice_SetRenderState_* calls
+00193d30	eagl_parse_enum_xcd_xfm_xbo_xbf	string -> value for EAGL::XCD_/XFM_/XBO_/XBF_ names (cull dir, fill mode, blend op, blend factor)
+00196670	eagl_parse_enum_cm_fm_mmm	string -> value for EAGL::CM_/FM_/MMM_ (clamp, filter, mip mode)
+001968f0	eagl_parse_enum_stage_xboxcm_xboxtm	string -> value for EAGL::STAGE_/XBOXCM_/XBOXTM_
+001a12b0	eagl_parse_enum_pt_s_abm_atm_tm_dtm_tct_cd_dbt	string -> value for EAGL::PT_/S_/ABM_/ATM_/TM_/DTM_/TCT_/CD_/DBT_
