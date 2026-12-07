@@ -1578,3 +1578,8 @@ address	name
 00088ae0	player_receive_onetimer_update
 0007e9e0	player_try_header_block
 000828d0	player_try_block_panna_defense
+000839c0	player_shield_start
+0007dd30	player_is_shielding
+0007e130	player_shield_event_time
+0007e340	player_anim_reached_deflect_or_launch
+00088510	player_try_auto_poke_tackle
