@@ -1436,3 +1436,4 @@ address	name
 000dd480	profile_get_save_name
 00027610	rng_seed
 0023aa21	crt_srand
+000e4a30	profile_save_to_stream
