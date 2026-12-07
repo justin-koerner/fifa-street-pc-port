@@ -1704,3 +1704,11 @@ address	name	basis
 000e41b0	db_record_set_field_ex	(this, field, value): if field == 1 (record id) also stores value at +0x404, then db_record_set_field; called by apt_profile_createprofile (field 1 = index + 999) and created_player_to_db_record
 0014e950	text_parse_next_float	(char **cursor, uint *remaining, float *out, delimiters): copies the next token up to a delimiter into DAT_002ee4a8 (max 0x80), terminates it, converts with crt_atof and advances the cursor; returns 1
 00096c20	created_player_to_db_record	(this = created player): copies ~120 fields of the in-game created player (+0x1ac.., +0x2b0.., +0x480..) into the DB record via db_record_set_field_ex; field 1 = profile index + 999, fields 2 and 0xd forced to 9999; only when +0xc18 > 0x3e6
+00018e70	player_set_param	(player, id, value): writes value into the double-buffered per-player parameter array at +0x40c + id*8 + slot*4 (slot index +0x5c4; when the slot is 1 it also writes slot 0); ids seen: 0 loco/anim state (+0x40c), 1 speed (+0x414), 3 target heading (+0x424), 0xe (+0x47c), 0x13 (+0x4a4), 0x16, 0x21 (+0x514), 0x30 (+0x58c); id meanings beyond 1 and 3 unverified
+0002f880	team_ai_set_state	(this = AI state object, state id, arg): via the owner team AI (+0x10bc) switches the current state index (+0x58): calls slot 2 (exit) of the old state and slot 1 (enter) of the new one when it changes, then always calls slot 5 (+0x14) of the current state with arg
+00156be0	db_table_select_row	(table, row): if loaded and row < row count, sets the row pointer +0x1c = rows_at + row * cols * 2 and the current row +0x20 (see adf-database.md)
+00156cd0	db_table_row_count	(table): row count from the ADF header ([1]) or 0 when not loaded
+00229540	vec4_zero	clears four dwords
+0014f750	stack_push_u32	(this, value): stores value at +0x54 + n*4 with n = +0xcc, then n++ (no bounds check)
+000115c0	match_get_team	(match, side): returns the team pointer at +0x20c (side 0) or +0x210 (side 1), else 0; inferred from callers that pass a team side flag
+000e44d0	get_field_20	returns the dword at +0x20 of its ECX object (shared trivial getter, many unrelated callers)
