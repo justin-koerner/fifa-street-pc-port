@@ -1583,3 +1583,8 @@ address	name	basis
 0007e130	player_beat_event_time	(state): while shielding, returns the time of the anim event named by DAT_0030261c via FUN_002379a0, else -1.0
 0007e340	player_anim_reached_deflect_or_launch	(state): true when the current animation has passed its cDeflectBall (0xaee7c27a) event, or its cLaunchBall (0xd098b39e) event; FUN_002379a0 result 1/2
 00088510	player_try_auto_poke_tackle	(state): stores the per-slot speed, returns early for FUN_00023260/FUN_00023210; with action class < 5 and an opposing non-keeper ball owner within DAT_0027eb58 (squared), plays tackletree.AutoPokeTackle (0x7fdab393); remainder not analysed
+00084250	loco_desired_heading	(this = locomotion state, player): returns the wanted heading by mode +0x14: 0 = FUN_0022f3a0 (current facing), 1 = FUN_00083bb0, 2 = FUN_00083be0, 3 = FUN_0007e2a0(player, this+8); mode meanings unverified
+00086010	loco_heading_needs_turn	(state): computes the angle from the player to the target (+0x24/+0x2c) and returns 0 when player_dribble_anim_select gives a forward hash (0x46d810dc, DribbleFwd, DribbleFwdFast), else 1
+000860e0	loco_select_move_hash	(state): returns the movement hash toward the target: the stored hash at +0x9b4+0x214 in one special case, else player_dribble_anim_select, mapping 0x46d810dc to 0x99e7f320 when +0x60 == 2
+00087060	loco_apply_turn	(this, target heading): turns the player toward the target with rate player_turn_rate_for_current_anim * DAT_002c52e0 * constants via FUN_00070140 and FUN_00021110; remainder not analysed
+0007d740	keeper_move_anim_select	(this, angle): picks a keeper move hash from the 8-entry (angle, hash) table at DAT_002bf230 (tolerance 0.393 rad, 0.654 for the current hash); default is the first entry; used by keeper_decide_action
