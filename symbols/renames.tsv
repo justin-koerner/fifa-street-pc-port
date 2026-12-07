@@ -1272,3 +1272,25 @@ address	name	basis
 001a7830	scratch_buffer_alloc	allocates "ScratchBuffer::mBuffer"
 0018e4e0	render_method_copy_from_parent	"EAGL::RenderMethod(RenderMethod &parent) allocating PCode block"
 001a2c20	eagl_viewport_register_globals	registers EAGL::ViewPort::gpProjectionMatrix etc. in the global registry
+0002cce0	cSkillTunables_get_name	returns class name string
+00073150	cDeflectBall_get_name	returns class name string
+000d3220	cCameraShake_get_name	returns class name string
+000d37f0	cRunnerCam_get_name	returns class name string
+00031210	cBallTunables_get_name	returns class name string
+00073120	cLaunchBall_get_name	returns class name string
+00073260	cSlideTackle_get_name	returns class name string
+000d37c0	cCameraBasic_get_name	returns class name string
+00125750	cFxSystem_get_name	returns class name string
+00073130	cAlterSpin_get_name	returns class name string
+00073330	cClothTunables_get_name	returns class name string
+000c0110	cAmbientAudioMixer_get_name	returns class name string
+000d37d0	cDebugCameraManual_get_name	returns class name string
+000d3100	cCameraGroup_get_name	returns class name string
+000d37e0	cCameraPole_get_name	returns class name string
+00049540	ball_tunables_load	loads datafile cBallTunables into DAT_002dc130 (soft/avg/fast/powerful release speeds at +4/+8/+0xc/+0x10)
+00027a70	tpscene_load_team	prints start/end cTPScene::LoadTeam, creates "player%d"
+00027d40	tpscene_load_scene	prints start/end cTPScene::LoadScene
+00113070	load_game_assets	logs "end of LoadGameAssets"
+00113440	main_delete_fe	prints "MAIN_DeleteFE----------"
+00135b30	cRender_ctor	asserts "Instantiated second cRender"
+00135c60	video_set_signal_standard	"Setting PS2 video signal to NTSC/PAL" (leftover PS2 text)
