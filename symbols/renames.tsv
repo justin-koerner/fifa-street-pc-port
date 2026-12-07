@@ -1321,3 +1321,7 @@ address	name	basis
 00157c60	pad_rumble_start_a	(strength, ticks) sets +0x11f8/+0x11f4 and rumble dirty flag
 00157cb0	pad_rumble_start_b	(0..1, ticks) sets +0x1200/+0x11fc and dirty flag
 00157d30	pad_set_rumble_enabled	pad+0x11f0
+0006dec0	team_ai_update	teamai.cpp:0xedf per-team update (4 members at team+0x30, team index +0x2c, world +0x28); debug modes DAT_002dc6a0..b0 (1 skip, 2 keeper only, 3 outfield only)
+000570c0	team_get_ball_owner_entry	(char noFallback): returns the member entry (+4 player, +8 role, 3=keeper) of the ball owner: ball+0x374, else +0x3c0->+4 if ball state +0x77c==1, else +0x37c if state 3; fallback FUN_00053d10 / FUN_0004a580
+00057180	team_is_in_possession	inferred: world+0x7e14 == team index (or ball owner team == this team when DAT_002dc69c)
+000571d0	team_is_out_of_possession	inferred: complement of 0x57180 with the 3-way (0/1/other) possession index
