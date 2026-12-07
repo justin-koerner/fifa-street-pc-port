@@ -1463,3 +1463,5 @@ address	name
 0006f110	gw_state_590_update
 0006f200	gw_state_594_update
 00028b60	gw_state_598_update
+00147f90	usercontrol_stick_idle
+0014c230	usercontrol_movement_update
