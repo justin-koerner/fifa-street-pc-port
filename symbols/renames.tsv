@@ -1309,3 +1309,8 @@ address	name	basis
 000d9dd0	pad_channel_flag_14	byte at +0x14
 000d98d0	pad_axis_pair_diff	value(channel a) - value(channel b) through vtable+0x5c/+0x1c
 000dcd00	pad_rumble_pulse	clamps strength to 0..3, calls pad vtable +0x50/+0x54 (rumble motors) for the given port
+000dc360	pad_combine_channels	(chanA,chanB,op,modeA,modeB,scale): op -1 single; 0 A||B; 1 A&&B; 2 B&&!A; 3 A-B; 4 A?B:0; 5 !A?B:0; times scale
+000dcae0	pad_eval_action	(action id) -> evaluates binding entry at manager+0x3cc+action*0x10 via pad_combine_channels
+000dc540	pad_action_angle	angle (atan2) for stick/dpad-bound actions; 0x52/0x53 special (right/left stick angle gated on button)
+000dd080	pad_action_angle_checked	gated by DAT_002c4210 & action mask table DAT_002c4228, sets pad+8 from DAT_002c4578 then pad_action_angle
+000dd270	pad_action_value_checked	same gating as pad_action_angle_checked but returns pad_eval_action != 0
