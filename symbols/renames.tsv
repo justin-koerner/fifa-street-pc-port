@@ -1261,3 +1261,14 @@ address	name	basis
 00034fb0	player_get_speed_tier	(player, tier 0..4, *outAux, mode): lazy-builds speed tier tables from locomotion animation data (hash -0x20b57250 etc.), returns AI table DAT_002dc1c0 or user table DAT_002dc664 (mode 0 -> user; mode 2 -> by player+0x9ac AI flag)
 000350f0	player_speed_rating_scale	lerp(DAT_002dc1ac, DAT_002dc180, clamp01(f(player rating +0x668)))
 00074810	speed_tiers_build_from_anims	collects run-animation speeds in range, qsorts them, writes 4-stride tier arrays
+00197e30	DeviceExtension_DeleteTextureRenderContext	prints "%s has been deprecated"
+00197d80	DeviceExtension_NewTextureRenderContext	prints "%s has been deprecated"
+0018fe40	dynamic_loader_get_addr	assert string "DynamicLoader::GetAddr()"
+00190400	dynamic_loader_add_patch_address	assert string
+00196300	tar_constructor	"Constructors::TARConstructor()" validates wrap/clamp (EAGL::FilterMode)
+0019cff0	eagl_tar_register	registers "EAGL::TAR" with constructor 0x196300 via FUN_001a0f60
+001a09c0	eagl_symbol_pool_init	allocates "EAGL::SymbolPool::mpSymbolTable"
+001a0b00	eagl_symbol_entry_new	allocates "EAGL::SymbolEntry"
+001a7830	scratch_buffer_alloc	allocates "ScratchBuffer::mBuffer"
+0018e4e0	render_method_copy_from_parent	"EAGL::RenderMethod(RenderMethod &parent) allocating PCode block"
+001a2c20	eagl_viewport_register_globals	registers EAGL::ViewPort::gpProjectionMatrix etc. in the global registry
