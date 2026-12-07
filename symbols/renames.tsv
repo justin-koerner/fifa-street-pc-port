@@ -1712,3 +1712,9 @@ address	name
 0014f750	stack_push_u32
 000115c0	match_get_team
 000e44d0	get_field_20
+0003cbb0	ai_state_base_ctor
+00043df0	ball_predict_pos
+00011530	crt_vector_ctor_iterator
+00012610	mat4_transform_point
+00014150	quat_lerp_shortest
+00014c80	anim_node_get_resolved_value
