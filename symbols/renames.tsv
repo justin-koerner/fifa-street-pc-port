@@ -1481,3 +1481,4 @@ address	name	basis
 001f7250	apt_get_builtin_class	(id): lazy singleton factory; ids 0x64..0x7e (and 0xe) create one global class/function object each (globals DAT_002fb6f4..DAT_002fb758, constructed with FUN_001cc630(callback), flag bits |= 0x40); NOT an opcode dispatcher. Callbacks at 0x1f3600..0x1f6e70 (0x79 = _level0 object)
 00229be0	plane_distance	(plane xyzd*, point*): signed distance dot(n,p)+d, used by collmesh_sphere_vs_tri (inferred from use)
 000a8cf0	collmesh_sphere_vs_edge	(from, delta, edge p0, edge p1, radius, out pos*, out normal*, out t*): swept sphere versus a triangle edge/vertex, called per edge by collmesh_sphere_vs_tri (inferred from call pattern)
+00058130	ai_state_debug_draw	debug text of an AI state machine: state names at +0x5c/+0x60/+0x64 from AI_STATE_NAMES, mode at +0x110 from AI_MODE_NAMES (Default, Defensive, DefensiveGKBall, GoalKeeperHasBall, RotatingV, TopOfField, JustGotBall, Breakaway)
