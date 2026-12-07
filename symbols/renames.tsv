@@ -1648,3 +1648,4 @@ address	name
 00080f10	cPannaReaction_class_hash
 000842b0	anim_event_classes_static_init
 00084d40	anim_tree_classes_static_init
+002379a0	animctl_query_event
