@@ -1321,3 +1321,7 @@ address	name
 00157c60	pad_rumble_start_a
 00157cb0	pad_rumble_start_b
 00157d30	pad_set_rumble_enabled
+0006dec0	team_ai_update
+000570c0	team_get_ball_owner_entry
+00057180	team_is_in_possession
+000571d0	team_is_out_of_possession
