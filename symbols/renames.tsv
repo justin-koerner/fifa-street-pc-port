@@ -1533,3 +1533,7 @@ address	name
 00071b80	anim_hash_is_run_fwd_group
 00071d70	anim_hash_is_block_move
 00071f20	anim_hash_is_keeper_move
+00071bb0	anim_hash_to_move_angle
+0007c7a0	player_turn_rate_for_current_anim
+00071990	anim_hash_is_run_dribble_dir
+00071a70	anim_hash_is_moving_dir
