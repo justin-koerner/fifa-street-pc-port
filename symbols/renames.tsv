@@ -1301,3 +1301,11 @@ address	name	basis
 000da170	pad_bindings_defaults_init	fills the default input-binding table (0x380 zero bytes at +0xc, 16-byte entries from +0x3cc) via straight-line stores; ends with vtable+0x94 call
 000dc920	pad_manager_init	initialises pad manager (DAT_002e3508): up to 5 pads at +0xc via pad_init_devices, each with a 5-frame history buffer
 00158fd0	pad_init_devices	XInitDevices(gamepad,MU) then allocates (0x120c bytes) and constructs one pad per port
+000dc0b0	pad_get_binding_value	(channel int16, mode int16): channel<0xb5 -> per-channel flags (modes 0-4) or analog (mode 5); 0xb5..0xc0 virtual stick/dpad aggregates (magnitude, angle via fpatan, X, Y) for L stick, R stick, D-pad
+000d9d90	pad_channel_flag_0c	byte at channel*0x1c+0xc (32 channels from pad+0)
+000d9db0	pad_channel_flag_0d	byte at +0xd
+000d9d50	pad_channel_flag_0e	byte at +0xe
+000d9d70	pad_channel_flag_0f	byte at +0xf
+000d9dd0	pad_channel_flag_14	byte at +0x14
+000d98d0	pad_axis_pair_diff	value(channel a) - value(channel b) through vtable+0x5c/+0x1c
+000dcd00	pad_rumble_pulse	clamps strength to 0..3, calls pad vtable +0x50/+0x54 (rumble motors) for the given port
