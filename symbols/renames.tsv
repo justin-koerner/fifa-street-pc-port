@@ -1683,3 +1683,8 @@ address	name
 00073110	anim_event_id_thunk_slot15
 0022e240	anim_event_fire
 00073000	anim_event_fire_with_value
+00212b00	fixed16_mul
+0014e6e0	color4_set_clamped
+0022f3a0	animctl_get_heading
+0020c2f0	memheap_free_checked
+001d5270	refstr_init_cstr
