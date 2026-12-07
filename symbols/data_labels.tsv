@@ -818,3 +818,9 @@ address	name	basis
 002bf130	loco_move_table_block	8 x {angle, hash}: locomotiontree.BlockFwd, Block45L, Block90L, Block135L, Block180, Block135R, Block90R, Block45R
 002bf170	loco_move_table_dribble	8 x {angle, hash}: locoballtree.DribbleFwd, Dribble45Lft, Dribble90Lft, Dribble135Lft, DribbleBwd, Dribble135Rgt, Dribble90Rgt, Dribble45Rgt
 002bf230	keeper_move_table	8 x {angle, hash}: goalkeepertree.MoveFwd, Move45R, Move90R, Move135R, Move180, Move135L, Move90L, Move45L (note: R at 45 deg, mirrored vs the run table); read by keeper_move_anim_select
+002dc1c0	speed_tier_run	5 floats, running speed per tier, built by speed_tiers_build_from_anims from locomotiontree.RunFwd.SquareMatrix; read by player_get_speed_tier
+002dc200	speed_tier_run_aux	5 floats, aux value per running tier (returned via *outAux)
+002dc664	speed_tier_dribble	5 floats, dribble speed per tier, filled from speed_tier_dribble_anim_hashes; entry 0 forced to 0
+002dbfd4	speed_tier_dribble_aux	5 floats, aux value per dribble tier
+002bec1c	speed_tier_dribble_anim_hashes	5 hashes: locoballtree.DribbleFwdSlow x3, DribbleFwd, DribbleFwdFast
+002bec30	speed_tier_run_anim_hash	hash of locomotiontree.RunFwd.SquareMatrix (0xdf4a8db0)
