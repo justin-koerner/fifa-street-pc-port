@@ -1519,3 +1519,4 @@ address	name	basis
 0024a130	ball_aero_load_preset	copies the aerodynamics preset 0x2beadc.. (3 drag coefficients, critical speed 472.44 in/s = 12 m/s, air density 1.229) to 0x2dc8d4..
 00113e40	ball_physics_apply_tunables	debug-menu tunables (tun_*) to live ball materials/aero globals (ground 0x2beb04, wall 0x2beb20, net 0x2bea8c, aero 0x2dc8d4); metres converted with UNIT_M_TO_IN
 00113d80	ball_physics_fill_tunables	live ball materials/aero globals to debug-menu tunables (tun_*); inverse of ball_physics_apply_tunables, metres via UNIT_IN_TO_M
+0004ea60	ball_sim_surface_response	regs: ESI velocity*, EDI spin*, EDX hit normal*; stack: record (track+4: [+4] ground material, [+8] wall material, [+0xc] third), surface id. Settle (rolling) if normal ~up and slow, else ball_sim_bounce with material by id (0 ground, 7 third, else wall); debug flag DAT_002dc6f8 forces the global materials 0x2beb04/0x2beb20
