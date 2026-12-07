@@ -1583,3 +1583,8 @@ address	name
 0007e130	player_beat_event_time
 0007e340	player_anim_reached_deflect_or_launch
 00088510	player_try_auto_poke_tackle
+00084250	loco_desired_heading
+00086010	loco_heading_needs_turn
+000860e0	loco_select_move_hash
+00087060	loco_apply_turn
+0007d740	keeper_move_anim_select
