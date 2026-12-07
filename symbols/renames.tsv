@@ -1261,3 +1261,14 @@ address	name
 00034fb0	player_get_speed_tier
 000350f0	player_speed_rating_scale
 00074810	speed_tiers_build_from_anims
+00197e30	DeviceExtension_DeleteTextureRenderContext
+00197d80	DeviceExtension_NewTextureRenderContext
+0018fe40	dynamic_loader_get_addr
+00190400	dynamic_loader_add_patch_address
+00196300	tar_constructor
+0019cff0	eagl_tar_register
+001a09c0	eagl_symbol_pool_init
+001a0b00	eagl_symbol_entry_new
+001a7830	scratch_buffer_alloc
+0018e4e0	render_method_copy_from_parent
+001a2c20	eagl_viewport_register_globals
