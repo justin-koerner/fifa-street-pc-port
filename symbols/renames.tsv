@@ -1094,3 +1094,16 @@ address	name
 001d3ce0	dlist_unlink
 0023fe60	crt_unlock
 001a0790	d3d_set_vs_constants
+00193190	render_state_copy
+001931b0	render_state_set_flags0
+001931d0	render_state_set_shade_model
+001931f0	render_state_set_cull_enable
+00193210	render_state_set_depth_func
+00193230	render_state_set_blend_mode
+00193300	render_state_set_alpha_test_enable
+00193320	render_state_set_alpha_ref
+00193340	render_state_set_alpha_func
+00193360	render_state_set_textures_enable
+001933a0	render_state_set_depth_test
+00193510	render_state_set_field48
+00193540	render_state_apply
