@@ -1127,3 +1127,9 @@ address	name
 00207480	apt_button_event_handlers
 00202150	apt_handle_focus_button
 001e8950	apt_actionscript_error_message
+0014f6d0	debug_menu_add_item
+00153200	debug_item_bool_ctor
+00152f30	debug_item_float_ctor
+00153050	debug_item_int_ctor
+001532f0	debug_item_stringlist_ctor
+00152bb0	debug_item_vec3_ctor
