@@ -1573,15 +1573,12 @@ address	name	basis
 00086b50	player_loco_apply_anim	(this = locomotion state): calls virtual slot +0x4c to get the wanted hash, plays it with blend 0x40c00000 or requests it with no blend depending on stand/dribble transitions and speed, then applies deceleration (tun_AccelTime, tun_DecelMultiplier) to the per-slot speed at player+0x414 when action class is Idle(2); inferred
 0007c3f0	player_try_blocking_tackle	(player): if player_is_blocking_move, action class < 5 and an opposing ball carrier is within DAT_0027e0f8 (squared distance), plays tackletree.LeftBlockingTackle (0x6a5c291f) or RightBlockingTackle (0xc10e8652) by the carrier move side (+0x34 = 3 or 2), links the two players and sets player+0x9f4; returns 1 on success
 0007e770	player_beat_reaction_can_change_loco	(state): true when the current hash is beatdefensetree.RunningReactionToBeat (0xa44f76ee) and the anim event query FUN_002379a0 for cChangeLocoState (0x737d60bc) returns 1 or 2
-00088990	player_receive_trap_update	(state): ball-receive update on the trap path; clears the reason code at +0x898, skips when trapping already; if a header block is pending for this player (match+0x17e10) requests blockshottree.HeaderBlock (0xfc3f1f40, code 2); otherwise runs player_trap_start, then FUN_00088510 and a sub-state vtable call
-00088ae0	player_receive_onetimer_update	(state): same structure as player_receive_trap_update but on the one-timer path: pending HeaderBlock (0xfc3f1f40) first, else player_onetimer_start, then FUN_00088510 and a sub-state vtable call; while a one-timer animation runs defers to FUN_0007e340 / FUN_0007e690
 0007e9e0	player_try_header_block	(state): when no one holds the ball and the action class is not HeaderBlock (20) or FailedHeaderBlock (21) and < 5, predicts the ball path ahead of the player and requests blockshottree.HeaderBlock (0xfc3f1f40); remainder not analysed
 000828d0	player_try_block_panna_defense	(player): tries player_try_block_shot first; else with action class < 5 checks the ball path against the own goal and requests blockshottree.BlockFromPannaDefense; remainder not analysed
 000839c0	player_beat_start	(state): ball owner with action class < 5: picks a beat hash via beat_anim_hash_select, then plays beatoffensetree.ShieldingBeat (0x4d170fd8, blend 6.0) when FUN_00030950 allows it, otherwise beatoffensetree.RunningBeat (0x0cb6d262) when action class is Run, else beatoffensetree.StandingBeat (0x0f5094b9), blend 4.0; returns 0 while already shielding
 0007dd30	player_is_beating	(state): true when the current hash is ShieldingBeat (0x4d170fd8) RunningBeat (0x0cb6d262) or StandingBeat (0x0f5094b9)
 0007e130	player_beat_event_time	(state): while shielding, returns the time of the anim event named by DAT_0030261c via FUN_002379a0, else -1.0
 0007e340	player_anim_reached_deflect_or_launch	(state): true when the current animation has passed its cDeflectBall (0xaee7c27a) event, or its cLaunchBall (0xd098b39e) event; FUN_002379a0 result 1/2
-00088510	player_try_auto_poke_tackle	(state): stores the per-slot speed, returns early for FUN_00023260/FUN_00023210; with action class < 5 and an opposing non-keeper ball owner within DAT_0027eb58 (squared), plays tackletree.AutoPokeTackle (0x7fdab393); remainder not analysed
 00084250	loco_desired_heading	(this = locomotion state, player): returns the wanted heading by mode +0x14: 0 = FUN_0022f3a0 (current facing), 1 = FUN_00083bb0, 2 = FUN_00083be0, 3 = FUN_0007e2a0(player, this+8); mode meanings unverified
 00086010	loco_heading_needs_turn	(state): computes the angle from the player to the target (+0x24/+0x2c) and returns 0 when player_dribble_anim_select gives a forward hash (0x46d810dc, DribbleFwd, DribbleFwdFast), else 1
 000860e0	loco_select_move_hash	(state): returns the movement hash toward the target: the stored hash at +0x9b4+0x214 in one special case, else player_dribble_anim_select, mapping 0x46d810dc to 0x99e7f320 when +0x60 == 2
@@ -1737,11 +1734,21 @@ address	name	basis
 0006ca80	ai_state_BallOwnerMiniBreakaway_update	vtable slot 3 of BallOwnerMiniBreakaway (was offense_0006ca80)
 0006c6f0	ai_state_BallOwnerReceiving_update	vtable slot 3 of BallOwnerReceiving (was offense_0006c6f0)
 00086d70	run_goal_ctor	(this, src file, line, player, target xyz, ?, speed, *6-dword target data, flag): goal base vtable 0x27dfd8 then run goal vtable 0x27eb98; +8 player, +0xc team (player+0x9a8), +0x44 requested speed, +0x48..+0x5c target data; when the player owns the ball the speed snaps to a dribble speed tier (player_get_speed_tier 2/3/4 * rating scale), then clamps to tier 3 unless DAT_002c6949; assert source rungoal.cpp (was rungoal_00086d70)
-00087540	run_goal_ctor_v27ebe8	run_goal_ctor with zero target vector and zero speed, then vtable 0x27ebe8; subclass meaning not identified
-000875c0	run_goal_ctor_v27ec38_a	run_goal_ctor with an explicit target, vtable 0x27ec38, clears +0x20/+0x30 flags when the target is the zero vector
-000876c0	run_goal_ctor_v27ec38_b	second constructor variant for vtable 0x27ec38 (same prologue as run_goal_ctor_v27ec38_a, different tail)
 00087980	run_goal_new_a	allocates 0x6c bytes and runs run_goal_ctor with target data {0, 0, xyz, 3}
 00087a10	run_goal_new	allocates 0x6c bytes and runs run_goal_ctor with the caller arguments
 00088220	run_goal_new_b	allocates 0x6c bytes and runs run_goal_ctor with six explicit target-data dwords
-000882c0	run_goal_new_v27ebe8	allocates 0x6c bytes and runs run_goal_ctor_v27ebe8
-00088380	run_goal_new_v27ec38_b	allocates 0x1b4 bytes and runs run_goal_ctor_v27ec38_b with a 0x140-byte argument block copied on the stack
+00088510	run_goal_update	vtable slot 1 (update) of the run goal (vtable 0x27eb98): stores the per-slot speed in +0x68, returns early for FUN_00023260/FUN_00023210, tries tackletree.AutoPokeTackle (0x7fdab393) on a nearby opposing non-keeper ball owner while action class < 5, then runs toward the target; was player_try_auto_poke_tackle
+00088990	receive_trap_goal_update	vtable slot 1 of the receive goal with trap (vtable 0x27ebe8, type id 3); was player_receive_trap_update: pending HeaderBlock first, else player_trap_start, then run_goal_update and the sub-goal at +0x38
+00088ae0	receive_onetimer_goal_update	vtable slot 1 of the receive goal with one-timer (vtable 0x27ec38, type id 0xe); was player_receive_onetimer_update
+00087540	receive_trap_goal_ctor	run_goal_ctor with zero target and speed, then vtable 0x27ebe8 (receive with trap, type id 3); was run_goal_ctor_v27ebe8
+000875c0	receive_onetimer_goal_ctor_a	run_goal_ctor with a target, then vtable 0x27ec38 (receive with one-timer, type id 0xe); was run_goal_ctor_v27ec38_a
+000876c0	receive_onetimer_goal_ctor_b	second constructor variant for vtable 0x27ec38; was run_goal_ctor_v27ec38_b
+000882c0	receive_trap_goal_new	allocates 0x6c bytes and runs receive_trap_goal_ctor; was run_goal_new_v27ebe8
+00088380	receive_onetimer_goal_new	allocates 0x1b4 bytes and runs receive_onetimer_goal_ctor_b with a 0x140-byte argument block; was run_goal_new_v27ec38_b
+0007bd60	goal_update_default	vtable slot 1 of the goal base (0x27dfd8): asks slot 19 (+0x4c) for the wanted animation hash and requests it via animctl_request_hash when the result is 1
+0007bc40	goal_get_done_flag	vtable slot 3 shared by 14 goal vtables: returns the byte at +4 (cleared in the constructor); meaning "done" inferred
+00111f40	stub_return_2	returns 2; slot 4 (goal type id) of the run goal and slot of other vtables
+000876b0	receive_onetimer_goal_type_id	vtable slot 4 of the receive one-timer goal: returns 0xe
+00087530	stub_return_3	returns 3; slot 4 (goal type id) of the receive trap goal and slot 15 of cTrapBall
+00085a30	run_goal_predict_anim	vtable slot 18 of the run goal: predicts the animation path via FUN_002351a0 with the current hash (+0x7d4) while the time budget > 0
+00086770	receive_goal_predict_anim	vtable slot 18 of both receive goals: run_goal_predict_anim when +0x20 is set, else 0
