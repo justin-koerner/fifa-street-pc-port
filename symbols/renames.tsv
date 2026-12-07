@@ -1540,3 +1540,14 @@ address	name	basis
 0007dd60	beat_anim_hash_select	(player, move index 0..23, shielding flag): returns the beat-tree animation hash: index = move*4+level-1 with move order Over, Panna, AroundLeft, AroundRight, WallLeft, WallRight (levels 1-4); running variants (RunningBeat.*) when player+0x384->+0x7cc == 3, else StandingBeat.*; shielding flag selects ShieldingBeat.*; default locoballtree.Idle (0xbd457069)
 0007db30	anim_cur_is_beat_taunt_or_turn	(state): true if the current action hash is one of 26 beatoffensetree leaves: Taunt Fwd/Bwd/Left/Right (+Shift) and the StFwd/T90L/T90R/TBwd/TFwd turn transitions (+Shift); djb2 verified
 000f6360	geomlib_build_from_chunk	(this = geom loader, ctx, chunk*): recursive builder that switches on the chunk tag (4CC compared as big-endian ints: CONE 0x434f4e45, HULL 0x48554c4c, OBB  0x4f424220, SKEL 0x534b454c, SPHG 0x53504847), fixes up offsets to pointers and allocates the matching geomlib object (e.g. OBB 0x174 bytes with a 16-dword matrix at +0x60); replaces the assert-only name geomlib_000f6360
+00072cc0	event_emit_08	thin wrapper: only calls event_broadcast with event id 0x8 (this and the stack argument as payload); event meaning not known
+00072d40	event_emit_0b	thin wrapper: only calls event_broadcast with event id 0xb (this and the stack argument as payload); event meaning not known
+00072dc0	event_emit_11	thin wrapper: only calls event_broadcast with event id 0x11 (this and the stack argument as payload); event meaning not known
+00072ed0	event_emit_1a	thin wrapper: only calls event_broadcast with event id 0x1a (this and the stack argument as payload); event meaning not known
+00072f10	event_emit_1b	thin wrapper: only calls event_broadcast with event id 0x1b (this and the stack argument as payload); event meaning not known
+00072f50	event_emit_19	thin wrapper: only calls event_broadcast with event id 0x19 (this and the stack argument as payload); event meaning not known
+00072f90	event_emit_1c	thin wrapper: only calls event_broadcast with event id 0x1c (this and the stack argument as payload); event meaning not known
+00072fb0	event_emit_16	thin wrapper: only calls event_broadcast with event id 0x16 (this and the stack argument as payload); event meaning not known
+00073050	event_emit_26	thin wrapper: only calls event_broadcast with event id 0x26 (this and the stack argument as payload); event meaning not known
+000730a0	event_emit_27	thin wrapper: only calls event_broadcast with event id 0x27 (this and the stack argument as payload); event meaning not known
+000730d0	event_emit_28	thin wrapper: only calls event_broadcast with event id 0x28 (this and the stack argument as payload); event meaning not known
