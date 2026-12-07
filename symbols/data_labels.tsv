@@ -809,3 +809,8 @@ address	name
 002beadc	ball_aero_preset_a
 002beaf0	ball_aero_preset_b
 002dc8d4	ball_aero_live
+002dc6a0	ai_debug_mode_all
+002dc6a4	ai_debug_mode_team0
+002dc6a8	ai_debug_mode_team1
+002dc6ac	ai_debug_mode_in_possession
+002dc6b0	ai_debug_mode_out_of_possession
