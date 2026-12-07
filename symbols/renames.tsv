@@ -1116,3 +1116,14 @@ address	name
 00193380	render_state_set_texcoord_type_stub
 001a1990	eagl_exec_render_state_command
 00192f30	eagl_command_name_match
+00196830	eagl_exec_sampler_command
+001e8e10	apt_tick_interval_timers
+001ebe40	apt_register_class
+001ee500	apt_listener_add_remove
+001f6a30	apt_associate_inst_to_class
+001ff820	apt_array_sort_script_function
+00207260	apt_do_frame_controls
+00207390	apt_run_frame_actions
+00207480	apt_button_event_handlers
+00202150	apt_handle_focus_button
+001e8950	apt_actionscript_error_message
