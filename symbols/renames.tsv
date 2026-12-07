@@ -1424,3 +1424,8 @@ address	name
 0004ff50	ball_sim_move
 00044fa0	ball_sim_forces
 000a9eb0	segment_vs_aabb_classify
+0004ec00	ball_sim_collide
+0004ea60	ball_sim_surface_response
+000457f0	ball_sim_bounce
+00045370	ball_sim_settle
+00044ee0	ball_path_event_add
