@@ -1712,3 +1712,9 @@ address	name	basis
 0014f750	stack_push_u32	(this, value): stores value at +0x54 + n*4 with n = +0xcc, then n++ (no bounds check)
 000115c0	match_get_team	(match, side): returns the team pointer at +0x20c (side 0) or +0x210 (side 1), else 0; inferred from callers that pass a team side flag
 000e44d0	get_field_20	returns the dword at +0x20 of its ECX object (shared trivial getter, many unrelated callers)
+0003cbb0	ai_state_base_ctor	(this, ...): common constructor of the 23 team AI state objects (only caller team_ai_ctor, 23 calls): base vtable 0x2788ac, 12 per-entry blocks of 0x59 dwords (+4..) each initialised with 0xc, flags and zero vectors via FUN_00029d20, then owner/context fields at +0x10bc..+0x10cc
+00043df0	ball_predict_pos	(ball, out vec3, time): keeps the max requested time in DAT_002dcb18; when nobody owns the ball (+0x374 == 0) returns ball_track_pos_lerp at time + ball+0x800, otherwise the current position +0x60
+00011530	crt_vector_ctor_iterator	(ptr, size, count, ctor): MSVC eh vector constructor iterator, calls ctor count times
+00012610	mat4_transform_point	(m, in vec3, out vec3): out = in * m (row vectors, translation row 12..14), handles in == out
+00014150	quat_lerp_shortest	(t, a, b, out): component lerp of two quaternions, negating b when dot(a, b) <= 0; no renormalisation inside
+00014c80	anim_node_get_resolved_value	(node): follows the +0x48 link chain until a node with flag +0x44 set (or the chain ends / loops) and returns its float +0x4c; owning class not identified
