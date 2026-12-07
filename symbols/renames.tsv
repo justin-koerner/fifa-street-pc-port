@@ -1258,3 +1258,6 @@ address	name	basis
 0019ef40	debug_printf_level	prints via OutputDebugStringA (or hook DAT_002f3bd0) when level <= DAT_002d6378
 000277b0	world_get_player	(team, slot 0..3) -> world+0x59c+(slot+team*4)*4; matches game_world_reset_players layout
 00014ae0	pitch_axis_b_for_side_negated	pitch_axis_b_for_side * DAT_002789b4
+00034fb0	player_get_speed_tier	(player, tier 0..4, *outAux, mode): lazy-builds speed tier tables from locomotion animation data (hash -0x20b57250 etc.), returns AI table DAT_002dc1c0 or user table DAT_002dc664 (mode 0 -> user; mode 2 -> by player+0x9ac AI flag)
+000350f0	player_speed_rating_scale	lerp(DAT_002dc1ac, DAT_002dc180, clamp01(f(player rating +0x668)))
+00074810	speed_tiers_build_from_anims	collects run-animation speeds in range, qsorts them, writes 4-stride tier arrays
