@@ -1699,3 +1699,8 @@ address	name	basis
 00018d00	beat_interaction_progress	(this): clamp01((duration +0x1c - time left +0x18) / duration), 0 when duration is 0
 00018c10	beat_interaction_request	(this, arg): sets pending flag +5, +8 = DAT_002be7d0, +0xc = arg; called by player_beat_start while a beat animation is already playing
 00212c30	fixed16_div	(a, b): signed 16.16 fixed-point divide (integer part a/b, fraction from the remainder with normalising shifts)
+000e2030	profile_settings_set	(this, id, value): big switch on the setting id writing a clamped value into packed bitfields/shorts of the settings block (id 0 = 1-bit flag at +4 bit 0, id 1 = 16-bit field at +4 bits 1..16, ...); 121 calls via profile_set_setting from apt_profile_createprofile and FUN_00096c20; per-id meaning not decoded
+000e3570	profile_settings_get_short	(this, id): returns the signed short field for setting ids 4.. (id 4 -> +4, 5 -> +6, ... 2 bytes per id); counterpart of profile_settings_set_short
+000e3790	profile_settings_set_short	(this, id, value): stores min(value, 0xffff) into the short field for setting ids 4.. (id 4 -> +4, 5 -> +6, ...)
+000e41b0	profile_set_setting	(this, id, value): if id == 1 also stores value at +0x404, then profile_settings_set
+0014e950	text_parse_next_float	(char **cursor, uint *remaining, float *out, delimiters): copies the next token up to a delimiter into DAT_002ee4a8 (max 0x80), terminates it, converts with crt_atof and advances the cursor; returns 1
