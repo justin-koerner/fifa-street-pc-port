@@ -1688,3 +1688,7 @@ address	name	basis
 0022f3a0	animctl_get_heading	(animctl): returns the float at +0x818; used everywhere in the player state code as the current facing heading (radians); inferred from use
 0020c2f0	memheap_free_checked	(heap, ptr): validates the block header at ptr-0x10 (magic 0xaa53c5aa, guard bytes Z / 0xf0) and reports error 0x2719 via FUN_0020bfe0 on mismatch before freeing; inferred
 001d5270	refstr_init_cstr	(this, cstr): empty string -> shared empty singleton DAT_002d9668 with refcount++; else allocates (len+12)&~3 via the allocator at DAT_002fb2cc, header {u16 refcount 1, u16 len, u16 capacity, u16 0} then copies the chars
+00239cb7	crt_atof	CRT atof: skips whitespace via the ctype table (or the locale path when DAT_002db4e8 >= 2), converts with FUN_0023dd7a and returns the double at +0x10 of the result
+0017edc0	bitreader_get_bits	(this, n): refills the 32-bit MSB-first bit buffer (+0x30, count +0x34) byte by byte from the pointer at +0x24 until >= 24 bits, then shifts out n bits and returns them
+0020c160	memheap_alloc_checked	(heap, size): allocates size+0x12 via FUN_0020a100, writes header magic 0xaa53c5aa and size, trailing guard bytes 0x5a 0xf0, records the block in the heap table; errors 0x271b/0x2718/0x271c via memheap_raise_error; pairs with memheap_free_checked
+0020bfe0	memheap_raise_error	(ctx, code): stores 0x5500aaff at ctx+0xa8 and longjmps to the jmp_buf at ctx+0x10 with the error code (0x2718..0x271c seen)
