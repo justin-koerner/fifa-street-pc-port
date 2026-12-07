@@ -1560,3 +1560,4 @@ address	name
 000235c0	player_is_blocking_move
 000858e0	player_standing_turn_update
 00088040	player_sharp_turn_update
+00082fa0	keeper_decide_action
