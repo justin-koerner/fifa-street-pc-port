@@ -758,3 +758,15 @@ address	name	basis
 002f36c0	eagl_global_ViewPort_gpProjectionMatrix	registered by name in the EAGL shader-global registry (FUN_001903b0 ("EAGL::ViewPort::gpProjectionMatrix", &global))
 002f3700	eagl_global_ViewPort_gpModelMatrix	registered by name in the EAGL shader-global registry (FUN_001903b0 ("EAGL::ViewPort::gpModelMatrix", &global))
 002f3740	eagl_global_ViewPort_gpViewProjectionMatrix	registered by name in the EAGL shader-global registry (FUN_001903b0 ("EAGL::ViewPort::gpViewProjectionMatrix", &global))
+002a5b60	Snd_CEALayer3_vtbl	RTTI type descriptor (.?AVSnd_CEALayer3) complete-object-locator points here
+002a5c80	Snd_CMpegBase_vtbl	RTTI type descriptor (.?AVSnd_CMpegBase) complete-object-locator points here
+002ae5d4	Snd_CMpegLayer3Base_vtbl	RTTI type descriptor (.?AVSnd_CMpegLayer3Base) complete-object-locator points here
+002b7464	Path_IPathTrack_vtbl	RTTI type descriptor (.?AVPath_IPathTrack) complete-object-locator points here
+002b74f4	Path_IPathToSnd_vtbl	RTTI type descriptor (.?AVPath_IPathToSnd) complete-object-locator points here
+002b7508	Path_PathToSnd_vtbl	RTTI type descriptor (.?AVPath_PathToSnd) complete-object-locator points here
+002b751c	Path_PathTrackSnd_vtbl	RTTI type descriptor (.?AVPath_PathTrackSnd) complete-object-locator points here
+002b75ac	Path_PathTrackSndBank_vtbl	RTTI type descriptor (.?AVPath_PathTrackSndBank) complete-object-locator points here
+002b7644	Path_PathTrackSndStream_vtbl	RTTI type descriptor (.?AVPath_PathTrackSndStream) complete-object-locator points here
+002b76f0	Path_PathToReal5_vtbl	RTTI type descriptor (.?AVPath_PathToReal5) complete-object-locator points here
+002b7728	Path_IPathToReal_vtbl	RTTI type descriptor (.?AVPath_IPathToReal) complete-object-locator points here
+002b7760	Path_PathToReal_vtbl	RTTI type descriptor (.?AVPath_PathToReal) complete-object-locator points here
