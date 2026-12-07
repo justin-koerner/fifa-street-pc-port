@@ -1557,3 +1557,6 @@ address	name
 0007e810	player_start_reaction_to_beat
 00018e10	ball_aero_set
 0007d8b0	player_tackle_start
+000235c0	player_is_blocking_move
+000858e0	player_standing_turn_update
+00088040	player_sharp_turn_update
