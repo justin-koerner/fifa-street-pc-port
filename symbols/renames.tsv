@@ -2265,3 +2265,27 @@ address	name	basis
 0022e510	cSubContainer_vf3	structural: only referenced from cSubContainer_vtbl (0x002b7ff0) slot 3; behaviour not analysed
 00230590	cSubContainer_vf14	structural: only referenced from cSubContainer_vtbl (0x002b7ff0) slot 14; behaviour not analysed
 00237980	cSubContainer_vf22	structural: only referenced from cSubContainer_vtbl (0x002b7ff0) slot 22; behaviour not analysed
+001c2310	save_lock_create	CreateMutexA(0,0,0) into DAT_002f7b1c (save library mutex), sets DAT_002f7b24 = 1 (initialised)
+001c2340	save_lock_destroy	CloseHandle(DAT_002f7b1c), clears DAT_002f7b24
+001c2360	save_lock_acquire	WaitForSingleObject(DAT_002f7b1c, INFINITE)
+001c2370	save_lock_release	ReleaseMutex(DAT_002f7b1c)
+001c66d4	savedev_check_present	(device {port u16, slot u16}): XGetDevices(MU) bitmask test per port/slot; 0 = present, 2 = absent
+001c676c	savedev_mount	(savedev, device): device 4 = hard disk, drive letter 'U:' (0x5c3a55) into +0x534; else XMountMUA(port, slot, +0x534); maps XAPI errors to 3/5/6
+001c68b7	savedev_unmount	(savedev, device): if mounted (+0x548) and the device matches the current one (+0x53c..+0x544): XUnmountAlternateTitleA when +0x549, XUnmountMU for memory units
+001c6d74	savefile_write	(file obj, buf, len, *written): WriteFile on the handle at obj-4+0x30; 0 ok, 1 error, 2 device removed (0x48f ERROR_DEVICE_NOT_CONNECTED)
+001c6dcf	savefile_read	(file obj, buf, len, *read): ReadFile on the handle at obj-4+0x30; 0 ok, 1 error, 2 device removed (0x48f), 10 short read
+001c6f3e	savedev_delete_save	(savedev, save, name): builds the save path (+0x538 root + name via FUN_001c633b) and deletes it (XDeleteSaveGame)
+001c6fd4	savedev_get_mu_name	(savedev, device, out name): temporarily mounts the device and reads its name with XMUNameFromDriveLetter (0x21 chars), restores the previous mount
+001c7059	savedev_create_save	(savedev, ?, save name, sub name, user): XCreateSaveGame(root +0x538, name, OPEN_ALWAYS 3) and opens files in the returned directory
+001c7271	savedev_find_first	(savedev, *out entry): XFindFirstSaveGame(root +0x538, +0x1e0); handle in +0x524; 0xb = found, 0xc = none, 2 = not mounted
+001c72e3	savedev_find_next	(savedev): XFindNextSaveGame on +0x524; 0xb = found, 0xc = end (handle closed)
+001c734a	savedev_find_close	(savedev): XFindClose(+0x524) unless 0 / -1, clears it
+001c761f	savedev_save_size_blocks	(savedev, ?, save): XCreateSaveGame for the save name, then XGetDisplayBlocks on the returned path (size shown in the dashboard's blocks)
+001c3990	save_calc_signature	(save ctx, *out digest, data, len): XCalculateSignatureBegin (or BeginEx with the alternate title id at +0x1e4) / Update / End over the data
+001c2ab0	save_locked_001c2540	save API entry: save_lock_acquire, FUN_001c2540, save_lock_release
+001c2d40	save_locked_001c27d0	save API entry: save_lock_acquire, FUN_001c27d0, save_lock_release
+001c2e90	save_locked_001c2c00	save API entry: save_lock_acquire, FUN_001c2c00, save_lock_release
+001c2cc0	save_locked_001c26c0	save API entry: save_lock_acquire, FUN_001c26c0, save_lock_release
+001c2e10	save_locked_001c29f0	save API entry: save_lock_acquire, FUN_001c29f0, save_lock_release
+001c2d00	save_locked_001c26c0_b	save API entry: save_lock_acquire, FUN_001c26c0, save_lock_release
+001c2e50	save_locked_001c2b90	save API entry: save_lock_acquire, FUN_001c2b90, save_lock_release
