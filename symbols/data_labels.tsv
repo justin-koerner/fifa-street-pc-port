@@ -885,3 +885,4 @@ address	name	basis
 00302618	Start_hash	djb2("Start") stored by the static init (anim_event_classes_static_init 0x842b0 / anim_tree_classes_static_init 0x84d40 or the class ctor)
 00302620	LeaveCurrent_hash	djb2("LeaveCurrent") stored by the static init (anim_event_classes_static_init 0x842b0 / anim_tree_classes_static_init 0x84d40 or the class ctor)
 002dc6c0	g_beat_interaction	pointer to the 0xe0-byte beat interaction singleton (beat_interaction_get); role inferred
+0030261c	End_hash	djb2("End") (string at 0x27cc00) stored by cConnection_ctor 0x233330 between Start_hash and LeaveCurrent_hash
