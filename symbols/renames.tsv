@@ -1715,13 +1715,13 @@ address	name	basis
 000697f0	ai_state_BallOwnerGoToWaypoint_on_event	vtable slot 5 (event handler, called by team_ai_set_state with the message) of BallOwnerGoToWaypoint
 000699d0	ai_state_BallOwnerApproach_on_event	vtable slot 5 of BallOwnerApproach: latches the message player (+0xc) into +0x10d0 once, then steers between owner and that player
 00069b30	ai_state_BallOwnerGrandstandApproach_on_event	vtable slot 5 of BallOwnerGrandstandApproach
-00069cd0	ai_state_BallOwnerStepWaypoint_on_event	vtable slot 5 of BallOwnerStepWaypoint
-00069da0	ai_state_BallOwnerDodge_on_event	vtable slot 5 of BallOwnerDodge
-00069f10	ai_state_BallOwnerEscape_on_event	vtable slot 5 of BallOwnerEscape
-000591b0	ai_state_BallOwnerPauseForThought_on_event	vtable slot 5 of BallOwnerPauseForThought
-00066d50	ai_state_BallOwnerMiniBreakaway_on_event	vtable slot 5 of BallOwnerMiniBreakaway
+00069cd0	ai_state_BallOwnerStepWaypoint_on_event	vtable slot 5 of BallOwnerStepWaypoint: ai_entry_run_to_location for the ball owner to the current waypoint (+0x10bc +0x264 + index(+0x260)*0x24), facing the side's goal point (team +0x24 -> +0x5c8 +0x80/+0x8c), speed = tier 1 * rating scale
+00069da0	ai_state_BallOwnerDodge_on_event	vtable slot 5 of BallOwnerDodge: on the first message latches its direction (+0x10, normalised) and +0x1c, then runs the owner to owner pos + direction * DAT_00279b2c at tier-3 speed (ai_entry_run_to_location)
+00069f10	ai_state_BallOwnerEscape_on_event	vtable slot 5 of BallOwnerEscape: runs the owner to owner pos + message direction (+0x10, normalised) * DAT_00277750 with no speed cap (FLT_MAX)
+000591b0	ai_state_BallOwnerPauseForThought_on_event	vtable slot 5 of BallOwnerPauseForThought: ai_entry_set_idle for the ball owner entry's kind (stops the owner)
+00066d50	ai_state_BallOwnerMiniBreakaway_on_event	vtable slot 5 of BallOwnerMiniBreakaway: runs the owner to owner pos + message direction (+0x10) * DAT_00277750 at tier-3 speed; exact-target flag from the per-side setting DAT_002dc0c4/5
 00063200	ai_state_BallOwnerBeating_on_event	vtable slot 5 of BallOwnerBeating: FUN_000630f0(message +0xc, message +0x1c), clears +0x10cc
-000593c0	ai_state_BallOwnerLuring_on_event	vtable slot 5 of BallOwnerLuring
+000593c0	ai_state_BallOwnerLuring_on_event	vtable slot 5 of BallOwnerLuring: on the first message latches the message player (+0xc) into +0x10d0 and a duration from waypoint data (+0x10bc +0x48 +0x78, int to float * DAT_00279658) into +0x10d4, then FUN_00058bf0
 0006c3c0	ai_state_BallOwnerPauseForThought_update	vtable slot 3 of BallOwnerPauseForThought (was offense_0006c3c0, named from the assert source file)
 0006ca80	ai_state_BallOwnerMiniBreakaway_update	vtable slot 3 of BallOwnerMiniBreakaway (was offense_0006ca80)
 0006c6f0	ai_state_BallOwnerReceiving_update	vtable slot 3 of BallOwnerReceiving (was offense_0006c6f0)
@@ -1775,3 +1775,6 @@ address	name	basis
 0007cad0	goal_set_target_heading	(goal): writes player param 0x22 (+0x51c) = atan2(goal+0x24 - player x, goal+0x2c - player z), the heading from the player to the goal's target point
 0007cb50	goal_clamp_target_heading	(goal): when FUN_00071990 holds, wraps param 0x22 relative to the current heading (FUN_0022f3a0 + FUN_00071bb0) into one turn and clamps it to [DAT_0027b014, DAT_0027adec]; limits not read
 0007b430	anim_set_pick_nearest	(anim set, player, *anim request): picks the entry (0x40 bytes each, list at +4, count at +8, sorted once with qsort) whose point is closest to player params 7/8 (+0x444/+0x44c) and writes its hash to request+4; inferred: params 7/8 are a 2D target offset
+000667a0	ai_entry_run_to_location	(ai state, entry kind, *target pos, exact target, cap tier2, allow tier2, look target, cap flag, max speed): finds the team entry (+0x10b8 team, entries +0x30..) whose kind (+8) matches, skips when player+0x3f2 is set, computes the speed from the distance (FUN_00047060) capped by player_get_speed_tier tiers 2/3 (tier 3 when the turn to the target is over 22.5 deg), exits the entry's current sub-state (+0x74, slot 2) and sets sub-state 1, optionally adjusts the target via FUN_0005e470 (exact target == 0), then runtolocationassignment_00048300; returns the float FUN_0005e470 wrote (0 otherwise)
+00042310	ai_entry_set_idle	(ai state, entry kind): finds the team entry with that kind, exits its current sub-state (+0x74, vtable slot 2) and sets sub-state 0
+00012340	angle_diff_wrapped	(a, b): returns b - a wrapped into [-pi, pi] (floor with 1/2pi = 0.159155, 2pi = 6.283185)
