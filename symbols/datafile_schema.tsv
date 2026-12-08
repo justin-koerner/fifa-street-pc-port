@@ -152,17 +152,17 @@
 00070680	FUN_00070680	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection,TackleCollisionDirection,BeatInterceptDirection,RunDisplacementDirection,DirectionToBall,HitByBallDirection,DesiredTrapRunHeading,DirectionToBallTwice,DirectionToBeater,VisibleStrafingDirection,CenterOfPitchDirection,ScorerDirection,OneTimerDirection" 	
 00070930	FUN_00070930	callback	matrix1dx	"scale"	param_1 + 0xc,0
 00070930	FUN_00070930	listed_int		&DAT_0027bf68,param_1 + 8, "SharpTurn,ThrowAngle,ThrowDist,StartAngle,StartSpeed,AnimStyle,IsBareHand,FielderCallBall,LeadOffDist,TeamMomentum,StartAngleSnap,DroppedBall,CatchIntensity,IdleIntensity,ByTheWallType,SmallStepIntensity,HasBall,OnPlaceRotation,UmpireSignal,StopAngle,StopSpeed,RunnerReachStyle,RunnerSlideStyle,StopAngleSnap,HitByBall,OnPlaceRotationIntensity,LeadRetreatStyle,ShortReachDistance,ThrowAngleSnap,RunnerReachIntensity,DodgePitchType,BullpenPitcherCatchType,DoublePlayEvade,ManualActionStick,CatchPerformance,CatchExtension,ThrowAngleSpecial,LeftRightStickDifference,RightStick,IsBaserunner,UseStartToStrafe,ManualWallClimb,RunYAxis,RunYAxisDest,PassDistance,BeatSelect,KickStrength,BallPlaySide,StandRunSprint,TacklerStandRunSprint,TackleFallOrStumble,TrickAbility,RunAction,PrimedDirectionBool,BallHeight,BeatSide,StandRunSprintAlwaysUpdate,StandRunSprintDest,StandRunSprintSmooth,DistanceToBeater,RunningForward" 	
-00070a40	FUN_00070a40	callback		&DAT_0027bfb8,"animlist",iVar1,0	
-00070a40	FUN_00070a40	enum_list	LogicType	param_1 + 8	"Trap,Tackle,Save,AutoTackle,ReflexSave,BeatReaction,",0
-00070a40	FUN_00070a40	float	FitnessTestMultiplier	param_1 + 0x20	"0.1,10",&DAT_002794fc
-00070a40	FUN_00070a40	int	FastestTimeWarp	param_1 + 0x1c	"50,100",&PTR_DAT_0027956c
-00070a40	FUN_00070a40	int	SlowestTimeWarp	param_1 + 0x18	"100,200",&PTR_DAT_0027956c
+00070a40	cFitnessChooser_register_fields	callback		&DAT_0027bfb8,"animlist",iVar1,0	
+00070a40	cFitnessChooser_register_fields	enum_list	LogicType	param_1 + 8	"Trap,Tackle,Save,AutoTackle,ReflexSave,BeatReaction,",0
+00070a40	cFitnessChooser_register_fields	float	FitnessTestMultiplier	param_1 + 0x20	"0.1,10",&DAT_002794fc
+00070a40	cFitnessChooser_register_fields	int	FastestTimeWarp	param_1 + 0x1c	"50,100",&PTR_DAT_0027956c
+00070a40	cFitnessChooser_register_fields	int	SlowestTimeWarp	param_1 + 0x18	"100,200",&PTR_DAT_0027956c
 00070d20	FUN_00070d20	callback	animChooselist	"animsChoosers"	param_1 + 4,0
 00070d50	FUN_00070d50	callback		&DAT_0027bfb8,"weights",param_1 + 4,0	
 00070d80	FUN_00070d80	listed_int		&DAT_0027bf68,param_1 + 4,"BeatSelect"	
-00070db0	FUN_00070db0	bool	ChooseByRadius	param_1 + 0x38	0,0
-00070db0	FUN_00070db0	callback	matrixcircleradius	"angleradiuslist"	param_1 + 0xc,0
-00070db0	FUN_00070db0	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection" 	
+00070db0	cCircleRadiusChooser_register_fields	bool	ChooseByRadius	param_1 + 0x38	0,0
+00070db0	cCircleRadiusChooser_register_fields	callback	matrixcircleradius	"angleradiuslist"	param_1 + 0xc,0
+00070db0	cCircleRadiusChooser_register_fields	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection" 	
 00070e90	FUN_00070e90	callback	actionstatusanimpairlist	"actionstatusanimpairs"	param_1 + 8,local_400
 00072130	FUN_00072130	bool	enabled	param_1 + 4	0,0
 00072390	FUN_00072390	float	Direction	param_1 + 4	"-6.29,6.29,3",0
@@ -173,14 +173,14 @@
 00072660	FUN_00072660	float	MinWarpPercent	param_1 + 4	"0.01,1.0,2",0
 000727d0	FUN_000727d0	bool	enabled	param_1 + 4	0,0
 000727d0	FUN_000727d0	listed_int		&DAT_0027cdf4,param_1 + 8,"ScaleRunSpeed,DetachBall,AttachBall,DeflectBall"	
-00072880	FUN_00072880	bool	direction	param_1 + 7	0,0
-00072880	FUN_00072880	bool	enabled	param_1 + 4	0,0
-00072880	FUN_00072880	bool	timespace	param_1 + 5	0,0
-00072880	FUN_00072880	bool		&DAT_0027ce70,param_1 + 6,0,0	
-00072960	FUN_00072960	bool	enabled	param_1 + 4	0,&DAT_002794fc
-00072960	FUN_00072960	bool	heading_warp	param_1 + 0xe	0,&DAT_002795c8
-00072960	FUN_00072960	bool	use_current_start_end	param_1 + 0xc	0,&DAT_002795c8
-00072960	FUN_00072960	bool	y_warp	param_1 + 0xd	0,&DAT_002795c8
+00072880	cCycleTimeSpaceWarp_register_fields	bool	direction	param_1 + 7	0,0
+00072880	cCycleTimeSpaceWarp_register_fields	bool	enabled	param_1 + 4	0,0
+00072880	cCycleTimeSpaceWarp_register_fields	bool	timespace	param_1 + 5	0,0
+00072880	cCycleTimeSpaceWarp_register_fields	bool		&DAT_0027ce70,param_1 + 6,0,0	
+00072960	cLimbLockWarp_register_fields	bool	enabled	param_1 + 4	0,&DAT_002794fc
+00072960	cLimbLockWarp_register_fields	bool	heading_warp	param_1 + 0xe	0,&DAT_002795c8
+00072960	cLimbLockWarp_register_fields	bool	use_current_start_end	param_1 + 0xc	0,&DAT_002795c8
+00072960	cLimbLockWarp_register_fields	bool	y_warp	param_1 + 0xd	0,&DAT_002795c8
 00072ab0	cLaunchBall_register_fields	bool	AddLaunch	param_1 + 0x20	&DAT_00279b44,&DAT_002794fc
 00072ab0	cLaunchBall_register_fields	enum_list	LaunchPitch	param_1 + 0x24	"PitchDown,PitchFlat,PitchLow,PitchMedium,PitchHigh", "PitchLow"
 00072ab0	cLaunchBall_register_fields	enum_list	LaunchStrength	param_1 + 0x28	"StrengthSoft,StrengthAverage,StrengthFast", "StrengthAverage"
