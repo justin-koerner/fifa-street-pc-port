@@ -142,12 +142,12 @@
 0006f560	cClothTunables_register_fields	group_end			
 0006fc20	cMatrixChooser_register_fields	callback	matrix2d	"positions"	param_1 + 0xc,0
 0006fc20	cMatrixChooser_register_fields	listed_int		&DAT_0027bf68,param_1 + 8, "Run,MissedSave,BallPlay,BeatReaction,BeatPosition,BlockPosition"	
-0006fea0	FUN_0006fea0	callback		&DAT_0027bfb8,"weights",param_1 + 8,0	
-000700c0	FUN_000700c0	callback	playerIDs	"sigids"	param_1 + 4,0
-000701c0	FUN_000701c0	callback	playerIDs	"sigids"	param_1 + 8,0
-000701c0	FUN_000701c0	listed_int	sigtype	param_1 + 4	"Batting,Pitching,Fielding,Celebration,PowerSwing,BodyType"
-00070460	FUN_00070460	callback	eventanimpairlist	"eventanimpairs"	param_1 + 8,0
-00070490	FUN_00070490	callback	footanimpairlist	"footanimpairs"	param_1 + 8,0
+0006fea0	cRandomChooserTwice_register_fields	callback		&DAT_0027bfb8,"weights",param_1 + 8,0	
+000700c0	cPlayerID_register_fields	callback	playerIDs	"sigids"	param_1 + 4,0
+000701c0	cSignatureChooser_register_fields	callback	playerIDs	"sigids"	param_1 + 8,0
+000701c0	cSignatureChooser_register_fields	listed_int	sigtype	param_1 + 4	"Batting,Pitching,Fielding,Celebration,PowerSwing,BodyType"
+00070460	cEventChooser_register_fields	callback	eventanimpairlist	"eventanimpairs"	param_1 + 8,0
+00070490	cFootChooser_register_fields	callback	footanimpairlist	"footanimpairs"	param_1 + 8,0
 00070680	cCircleChooser_register_fields	callback	matrix2pi	"angles"	param_1 + 0xc,0
 00070680	cCircleChooser_register_fields	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection,TackleCollisionDirection,BeatInterceptDirection,RunDisplacementDirection,DirectionToBall,HitByBallDirection,DesiredTrapRunHeading,DirectionToBallTwice,DirectionToBeater,VisibleStrafingDirection,CenterOfPitchDirection,ScorerDirection,OneTimerDirection" 	
 00070930	cLinearChooser_register_fields	callback	matrix1dx	"scale"	param_1 + 0xc,0
@@ -157,22 +157,22 @@
 00070a40	cFitnessChooser_register_fields	float	FitnessTestMultiplier	param_1 + 0x20	"0.1,10",&DAT_002794fc
 00070a40	cFitnessChooser_register_fields	int	FastestTimeWarp	param_1 + 0x1c	"50,100",&PTR_DAT_0027956c
 00070a40	cFitnessChooser_register_fields	int	SlowestTimeWarp	param_1 + 0x18	"100,200",&PTR_DAT_0027956c
-00070d20	FUN_00070d20	callback	animChooselist	"animsChoosers"	param_1 + 4,0
-00070d50	FUN_00070d50	callback		&DAT_0027bfb8,"weights",param_1 + 4,0	
-00070d80	FUN_00070d80	listed_int		&DAT_0027bf68,param_1 + 4,"BeatSelect"	
+00070d20	cAnimationChooser_register_fields	callback	animChooselist	"animsChoosers"	param_1 + 4,0
+00070d50	cRandomLoaded_register_fields	callback		&DAT_0027bfb8,"weights",param_1 + 4,0	
+00070d80	cHashValueChooser_register_fields	listed_int		&DAT_0027bf68,param_1 + 4,"BeatSelect"	
 00070db0	cCircleRadiusChooser_register_fields	bool	ChooseByRadius	param_1 + 0x38	0,0
 00070db0	cCircleRadiusChooser_register_fields	callback	matrixcircleradius	"angleradiuslist"	param_1 + 0xc,0
 00070db0	cCircleRadiusChooser_register_fields	listed_int		&DAT_0027bf68,param_1 + 8, "SmallStepDirection,SmallStepRotation,MedDistLocDirection,CatchDirection,RecoverAfterDiving,StrafingDirection,StartToRunDirection,SharpTurnAngle,KickDirection,TackleDirection,StoppingDirection" 	
-00070e90	FUN_00070e90	callback	actionstatusanimpairlist	"actionstatusanimpairs"	param_1 + 8,local_400
-00072130	FUN_00072130	bool	enabled	param_1 + 4	0,0
-00072390	FUN_00072390	float	Direction	param_1 + 4	"-6.29,6.29,3",0
-00072420	FUN_00072420	bool	SetDir	param_1 + 5	0,0
-00072420	FUN_00072420	bool	SetPos	param_1 + 4	0,0
-00072570	FUN_00072570	bool	Off4UserCtrl	param_1 + 0x14	"Disables this warper for user controlled players.", &DAT_002795c8
-00072660	FUN_00072660	float	MaxWarpPercent	param_1 + 8	"1.0,99,2",0
-00072660	FUN_00072660	float	MinWarpPercent	param_1 + 4	"0.01,1.0,2",0
-000727d0	FUN_000727d0	bool	enabled	param_1 + 4	0,0
-000727d0	FUN_000727d0	listed_int		&DAT_0027cdf4,param_1 + 8,"ScaleRunSpeed,DetachBall,AttachBall,DeflectBall"	
+00070e90	cActionStatusChooser_register_fields	callback	actionstatusanimpairlist	"actionstatusanimpairs"	param_1 + 8,local_400
+00072130	cCycleTimeWarp_register_fields	bool	enabled	param_1 + 4	0,0
+00072390	cGeneralRotationWarp_register_fields	float	Direction	param_1 + 4	"-6.29,6.29,3",0
+00072420	cSetPosRotWarp_register_fields	bool	SetDir	param_1 + 5	0,0
+00072420	cSetPosRotWarp_register_fields	bool	SetPos	param_1 + 4	0,0
+00072570	cFudgePosRotWarp_register_fields	bool	Off4UserCtrl	param_1 + 0x14	"Disables this warper for user controlled players.", &DAT_002795c8
+00072660	cSwingTimeWarp_register_fields	float	MaxWarpPercent	param_1 + 8	"1.0,99,2",0
+00072660	cSwingTimeWarp_register_fields	float	MinWarpPercent	param_1 + 4	"0.01,1.0,2",0
+000727d0	cGenericTimeWarp_register_fields	bool	enabled	param_1 + 4	0,0
+000727d0	cGenericTimeWarp_register_fields	listed_int		&DAT_0027cdf4,param_1 + 8,"ScaleRunSpeed,DetachBall,AttachBall,DeflectBall"	
 00072880	cCycleTimeSpaceWarp_register_fields	bool	direction	param_1 + 7	0,0
 00072880	cCycleTimeSpaceWarp_register_fields	bool	enabled	param_1 + 4	0,0
 00072880	cCycleTimeSpaceWarp_register_fields	bool	timespace	param_1 + 5	0,0
@@ -214,226 +214,226 @@
 00072fe0	cForceNewChoice_register_fields	bool	ChooseBeat	param_1 + 4	&PTR_DAT_002795c4,&DAT_002794fc
 00073030	cBeatStart_register_fields	float	Offset	param_1 + 4	&DAT_0027d738,&DAT_002795c8
 00073080	cGenericCoolness_register_fields	enum_list	EventType	param_1 + 4	"Beat,OneTimeShot,OneTimePass,GK_Save",&DAT_0027bbbc
-000ba710	FUN_000ba710	float	AmbBedStrmVol%	&DAT_002c2804	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	AmbRndVol%	&DAT_002c2808	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	AmbienceVolume%	&DAT_002c27e8	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	ApplauseVol%	&DAT_002c2828	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	AwayIntro	&DAT_002c2988	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	BadBall	&DAT_002c29a8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceGroundDirtVol%	&DAT_002c2894	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceGroundStoneVol%	&DAT_002c2890	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceGroundVol%	&DAT_002c2850	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceNetVol%	&DAT_002c28e0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceObjectChainFenceVol%	&DAT_002c28b0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceObjectMetalRailVol%	&DAT_002c28b4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceObjectVol%	&DAT_002c28b8	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceObjectWireFenceVol%	&DAT_002c28a8	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceObjectWoodenFenceVol%	&DAT_002c28ac	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBouncePlasticPostVol%	&DAT_002c28a4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBouncePostVol%	&DAT_002c2858	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceTunnelVol%	&DAT_002c28e4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceWallBrickVol%	&DAT_002c2898	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceWallStoneVol%	&DAT_002c289c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceWallVol%	&DAT_002c2854	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	BallBounceWoodenPostVol%	&DAT_002c28a0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Beat2Players	&DAT_002c29c0	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	BeatFailure	&DAT_002c29f8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	BeatSuccess	&DAT_002c29f4	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	BeatUnoriginal	&DAT_002c29fc	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	BirdVol%	&DAT_002c28c0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Breakaway	&DAT_002c2998	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	CPAttribute	&DAT_002c2a04	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	CarVol%	&DAT_002c28c4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	CatchVol%	&DAT_002c2874	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	CheckHeadStart	&DAT_002c2a30	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	CheerOverlayVol%	&DAT_002c2820	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	CheerVol%	&DAT_002c280c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Clearance	&DAT_002c299c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	ComboMultiplier	&DAT_002c2a08	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	CrowdMeter	&DAT_002c2958	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	DeflectedGoal	&DAT_002c29b8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	DribbleVol	&DAT_002c284c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	DryLevelCrowds	&DAT_002c2848	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	DryLevelPlayers	&DAT_002c2838	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	DryLevelSFX	&DAT_002c2844	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	EndGame	&DAT_002c2910	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	EndOfPlay	&DAT_002c290c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	ExertionVol%	&DAT_002c2888	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	FESfxVol	&DAT_002c28f4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	FirstHalfEnd	&DAT_002c2a20	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	FirstToX	&DAT_002c29c8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	FoolBeat	&DAT_002c2a10	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	FootHitVol%	&DAT_002c287c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GameEnd	&DAT_002c293c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamePoint	&DAT_002c2940	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	Gamebreaker	&DAT_002c2a00	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamebreakerCanceled	&DAT_002c2a44	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamebreakerGoal	&DAT_002c2a1c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamebreakerVol%	&DAT_002c28e8	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GamestyleBoring	&DAT_002c296c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamestyleDirty	&DAT_002c2968	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamestyleExciting	&DAT_002c298c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GamestyleGoals	&DAT_002c29a0	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GoalAnticipationVol%	&DAT_002c28dc	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GoalVol%	&DAT_002c281c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GoldenGoal	&DAT_002c29b4	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GoodTeamwork	&DAT_002c2944	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	GrainsCrowdVol%	&DAT_002c2800	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GroundCobblestoneVol%	&DAT_002c28bc	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GroundConcreteVol%	&DAT_002c28d4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GroundDirtVol%	&DAT_002c28d8	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	GruntsVol%	&DAT_002c288c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	HeadHitVol%	&DAT_002c2884	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	HeaderAir	&DAT_002c2a2c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	HeaderGround	&DAT_002c2a28	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	HomeIntro	&DAT_002c2984	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	HudVol%	&DAT_002c28d0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	IngameSpeechVolume%	&DAT_002c2b14	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Intercepted	&DAT_002c2954	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	Interrupt	&DAT_002c2a38	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	IntroFinal	&DAT_002c29d8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	IntroKickabout	&DAT_002c29cc	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	IntroQuarterFinal	&DAT_002c2a34	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	IntroSemifinal	&DAT_002c29d4	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	IntroUpgradeSquad	&DAT_002c29d0	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	JuggleFreestyle	&DAT_002c2a3c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	KeeperConfused	&DAT_002c2934	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	KeeperDelay	&DAT_002c2990	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	KickFootVol%	&DAT_002c285c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	KickHeadVol%	&DAT_002c2864	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	MCHype	&DAT_002c2978	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	MCIntro	&DAT_002c2980	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	MasterVolume%	&DAT_002c27fc	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	MissedShot	&DAT_002c292c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	MissedShotBad	&DAT_002c2924	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	MissedShotNear	&DAT_002c2928	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	MovementVol%	&DAT_002c28ec	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	MusicVolume%	&DAT_002c27e0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	NewBESong	&DAT_002c2948	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	Nutmeg	&DAT_002c291c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	OhOverlayVol%	&DAT_002c2824	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	OhVol%	&DAT_002c2810	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	OneOnOne	&DAT_002c29bc	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	OneTimePass	&DAT_002c29a4	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	OpenNet	&DAT_002c29b0	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PassVol%	&DAT_002c2860	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	PauseEnd	&DAT_002c29f0	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PauseMenuVolume	&DAT_002c2840	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	PauseStart	&DAT_002c29ec	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PlayerFallVol%	&DAT_002c2878	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	PlayerSpeechVol	&DAT_002c2834	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Pointless	&DAT_002c2930	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PostGame	&DAT_002c2938	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PostgameFinal	&DAT_002c29e8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PostgameKickabout	&DAT_002c29dc	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PostgameSemifinal	&DAT_002c29e4	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PostgameUpgradeSquad	&DAT_002c29e0	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PreGameScript	&DAT_002c2914	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	PrevCriticalTime	&DAT_002c2b20	"0.00, 2.00, 0.98",0
-000ba710	FUN_000ba710	float	Replay	&DAT_002c294c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	SFXVolume%	&DAT_002c27e4	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	SaveCaught	&DAT_002c2964	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	SaveParried	&DAT_002c2960	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	ScooterVol%	&DAT_002c28cc	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Score	&DAT_002c2904	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	SecondHalfStart	&DAT_002c2a24	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	SetCrowdMomentSfxVol%	&DAT_002c2830	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	SetPBPLanguage	&DAT_002c2a0c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	ShotChance	&DAT_002c29ac	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	ShoulderHitVol%	&DAT_002c2880	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	SlideVol%	&DAT_002c28f0	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	SpeechIntro1	&DAT_002c2a14	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	SpeechIntro2	&DAT_002c2a18	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	SpeechVolume%	&DAT_002c27dc	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	StartGame	&DAT_002c28f8	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	StartGameIntro	&DAT_002c297c	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	StartOfPlay	&DAT_002c2908	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	StopVolume	&DAT_002c283c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Tackle	&DAT_002c2920	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	TackleLoseBall	&DAT_002c2974	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	TauntOverlayVol%	&DAT_002c2818	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	TauntVol%	&DAT_002c2814	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	Telegraph	&DAT_002c2950	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	TrainVol%	&DAT_002c282c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	TrapChestVol%	&DAT_002c286c	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	TrapFootVol%	&DAT_002c2868	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	TrapHeadVol%	&DAT_002c2870	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	TrickPoints	&DAT_002c2a40	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	TruckVol%	&DAT_002c28c8	"0.0, 1.0, 2",0
-000ba710	FUN_000ba710	float	TwoHalves	&DAT_002c2918	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	VolleyGoal	&DAT_002c29c4	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float	WallPass	&DAT_002c2994	"0.0, 3.0, 2",0
-000ba710	FUN_000ba710	float		&DAT_0027bbbc,&DAT_002c295c,"0.0, 3.0, 2",0	
-000ba710	FUN_000ba710	float		&DAT_00288b44,&DAT_002c2970,"0.0, 3.0, 2",0	
-000ba710	FUN_000ba710	float		&DAT_00288c80,&DAT_002c2900,"0.0, 3.0, 2",0	
-000ba710	FUN_000ba710	float		&DAT_00288c88,&DAT_002c28fc,"0.0, 3.0, 2",0	
-000ba710	FUN_000ba710	group_begin		"Ducker"	
-000ba710	FUN_000ba710	group_begin		"JukeBox"	
-000ba710	FUN_000ba710	group_begin		"MasterVolume"	
-000ba710	FUN_000ba710	group_begin		"PossibleDuplicate"	
-000ba710	FUN_000ba710	group_begin		"SFXGlobals"	
-000ba710	FUN_000ba710	group_begin		"SfxMix"	
-000ba710	FUN_000ba710	group_begin		"SpeechEventDelay"	
-000ba710	FUN_000ba710	group_begin		"SubMasterVolume"	
-000ba710	FUN_000ba710	group_begin		"Volume"	
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	group_end			
-000ba710	FUN_000ba710	int	AmbienceDuck%	&DAT_002c2b34	"0,100,1",0
-000ba710	FUN_000ba710	int	Cheers_large_attack	&DAT_002c2acc	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_large_intensity	&DAT_002c2aec	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_large_reaction	&DAT_002c2ae0	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_large_release	&DAT_002c2ad4	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_large_sustain	&DAT_002c2ad0	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_med_attack	&DAT_002c2ac0	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_med_intensity	&DAT_002c2ae8	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_med_reaction	&DAT_002c2adc	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_med_release	&DAT_002c2ac8	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_med_sustain	&DAT_002c2ac4	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_small_attack	&DAT_002c2ab4	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_small_intensity	&DAT_002c2ae4	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_small_reaction	&DAT_002c2ad8	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_small_release	&DAT_002c2abc	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Cheers_small_sustain	&DAT_002c2ab8	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	CrowdIntensity	&DAT_002c2a68	"0, 1000, 1",0
-000ba710	FUN_000ba710	int	Crowds_fx_send	&DAT_002c2a70	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	FadeInInMS	&DAT_002c2b28	"0,1000,10",0
-000ba710	FUN_000ba710	int	FadeOutInMS	&DAT_002c2b24	"0,1000,10",0
-000ba710	FUN_000ba710	int	Goal_attack	&DAT_002c2b04	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Goal_release	&DAT_002c2b08	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	MusicDuck%	&DAT_002c2b2c	"0,100,1",0
-000ba710	FUN_000ba710	int	Oh_large_attack	&DAT_002c2a90	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_large_intensity	&DAT_002c2ab0	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_large_reaction	&DAT_002c2aa4	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_large_release	&DAT_002c2a98	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_large_sustain	&DAT_002c2a94	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_med_attack	&DAT_002c2a84	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_med_intensity	&DAT_002c2aac	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_med_reaction	&DAT_002c2aa0	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_med_release	&DAT_002c2a8c	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_med_sustain	&DAT_002c2a88	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_small_attack	&DAT_002c2a78	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_small_intensity	&DAT_002c2aa8	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_small_reaction	&DAT_002c2a9c	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_small_release	&DAT_002c2a80	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Oh_small_sustain	&DAT_002c2a7c	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Player_fx_send	&DAT_002c2a74	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	RampIn	&DAT_002c2b0c	"0, 10000, 1",0
-000ba710	FUN_000ba710	int	RampOut	&DAT_002c2b10	"0, 10000, 1",0
-000ba710	FUN_000ba710	int	SFXDuck%	&DAT_002c2b30	"0,100,1",0
-000ba710	FUN_000ba710	int	ScaleCrowdIntesity	&DAT_002c2a60	"0, 100, 1",0
-000ba710	FUN_000ba710	int	ScaleCrowdRampRate	&DAT_002c2a64	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Sfx_fx_send	&DAT_002c2a6c	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Taunt_attack	&DAT_002c2af0	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Taunt_intensity	&DAT_002c2b00	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Taunt_reaction	&DAT_002c2afc	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Taunt_release	&DAT_002c2af8	"0, 32767, 1",0
-000ba710	FUN_000ba710	int	Taunt_sustain	&DAT_002c2af4	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	float	AmbBedStrmVol%	&DAT_002c2804	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	AmbRndVol%	&DAT_002c2808	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	AmbienceVolume%	&DAT_002c27e8	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	ApplauseVol%	&DAT_002c2828	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	AwayIntro	&DAT_002c2988	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	BadBall	&DAT_002c29a8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceGroundDirtVol%	&DAT_002c2894	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceGroundStoneVol%	&DAT_002c2890	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceGroundVol%	&DAT_002c2850	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceNetVol%	&DAT_002c28e0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceObjectChainFenceVol%	&DAT_002c28b0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceObjectMetalRailVol%	&DAT_002c28b4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceObjectVol%	&DAT_002c28b8	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceObjectWireFenceVol%	&DAT_002c28a8	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceObjectWoodenFenceVol%	&DAT_002c28ac	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBouncePlasticPostVol%	&DAT_002c28a4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBouncePostVol%	&DAT_002c2858	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceTunnelVol%	&DAT_002c28e4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceWallBrickVol%	&DAT_002c2898	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceWallStoneVol%	&DAT_002c289c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceWallVol%	&DAT_002c2854	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	BallBounceWoodenPostVol%	&DAT_002c28a0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Beat2Players	&DAT_002c29c0	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	BeatFailure	&DAT_002c29f8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	BeatSuccess	&DAT_002c29f4	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	BeatUnoriginal	&DAT_002c29fc	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	BirdVol%	&DAT_002c28c0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Breakaway	&DAT_002c2998	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	CPAttribute	&DAT_002c2a04	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	CarVol%	&DAT_002c28c4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	CatchVol%	&DAT_002c2874	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	CheckHeadStart	&DAT_002c2a30	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	CheerOverlayVol%	&DAT_002c2820	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	CheerVol%	&DAT_002c280c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Clearance	&DAT_002c299c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	ComboMultiplier	&DAT_002c2a08	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	CrowdMeter	&DAT_002c2958	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	DeflectedGoal	&DAT_002c29b8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	DribbleVol	&DAT_002c284c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	DryLevelCrowds	&DAT_002c2848	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	DryLevelPlayers	&DAT_002c2838	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	DryLevelSFX	&DAT_002c2844	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	EndGame	&DAT_002c2910	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	EndOfPlay	&DAT_002c290c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	ExertionVol%	&DAT_002c2888	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	FESfxVol	&DAT_002c28f4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	FirstHalfEnd	&DAT_002c2a20	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	FirstToX	&DAT_002c29c8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	FoolBeat	&DAT_002c2a10	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	FootHitVol%	&DAT_002c287c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GameEnd	&DAT_002c293c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamePoint	&DAT_002c2940	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	Gamebreaker	&DAT_002c2a00	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamebreakerCanceled	&DAT_002c2a44	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamebreakerGoal	&DAT_002c2a1c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamebreakerVol%	&DAT_002c28e8	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamestyleBoring	&DAT_002c296c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamestyleDirty	&DAT_002c2968	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamestyleExciting	&DAT_002c298c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GamestyleGoals	&DAT_002c29a0	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GoalAnticipationVol%	&DAT_002c28dc	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GoalVol%	&DAT_002c281c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GoldenGoal	&DAT_002c29b4	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GoodTeamwork	&DAT_002c2944	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	GrainsCrowdVol%	&DAT_002c2800	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GroundCobblestoneVol%	&DAT_002c28bc	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GroundConcreteVol%	&DAT_002c28d4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GroundDirtVol%	&DAT_002c28d8	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	GruntsVol%	&DAT_002c288c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	HeadHitVol%	&DAT_002c2884	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	HeaderAir	&DAT_002c2a2c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	HeaderGround	&DAT_002c2a28	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	HomeIntro	&DAT_002c2984	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	HudVol%	&DAT_002c28d0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	IngameSpeechVolume%	&DAT_002c2b14	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Intercepted	&DAT_002c2954	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	Interrupt	&DAT_002c2a38	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	IntroFinal	&DAT_002c29d8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	IntroKickabout	&DAT_002c29cc	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	IntroQuarterFinal	&DAT_002c2a34	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	IntroSemifinal	&DAT_002c29d4	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	IntroUpgradeSquad	&DAT_002c29d0	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	JuggleFreestyle	&DAT_002c2a3c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	KeeperConfused	&DAT_002c2934	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	KeeperDelay	&DAT_002c2990	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	KickFootVol%	&DAT_002c285c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	KickHeadVol%	&DAT_002c2864	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	MCHype	&DAT_002c2978	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	MCIntro	&DAT_002c2980	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	MasterVolume%	&DAT_002c27fc	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	MissedShot	&DAT_002c292c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	MissedShotBad	&DAT_002c2924	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	MissedShotNear	&DAT_002c2928	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	MovementVol%	&DAT_002c28ec	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	MusicVolume%	&DAT_002c27e0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	NewBESong	&DAT_002c2948	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	Nutmeg	&DAT_002c291c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	OhOverlayVol%	&DAT_002c2824	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	OhVol%	&DAT_002c2810	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	OneOnOne	&DAT_002c29bc	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	OneTimePass	&DAT_002c29a4	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	OpenNet	&DAT_002c29b0	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PassVol%	&DAT_002c2860	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	PauseEnd	&DAT_002c29f0	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PauseMenuVolume	&DAT_002c2840	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	PauseStart	&DAT_002c29ec	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PlayerFallVol%	&DAT_002c2878	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	PlayerSpeechVol	&DAT_002c2834	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Pointless	&DAT_002c2930	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PostGame	&DAT_002c2938	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PostgameFinal	&DAT_002c29e8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PostgameKickabout	&DAT_002c29dc	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PostgameSemifinal	&DAT_002c29e4	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PostgameUpgradeSquad	&DAT_002c29e0	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PreGameScript	&DAT_002c2914	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	PrevCriticalTime	&DAT_002c2b20	"0.00, 2.00, 0.98",0
+000ba710	cSndMixer_register_fields	float	Replay	&DAT_002c294c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	SFXVolume%	&DAT_002c27e4	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	SaveCaught	&DAT_002c2964	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	SaveParried	&DAT_002c2960	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	ScooterVol%	&DAT_002c28cc	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Score	&DAT_002c2904	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	SecondHalfStart	&DAT_002c2a24	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	SetCrowdMomentSfxVol%	&DAT_002c2830	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	SetPBPLanguage	&DAT_002c2a0c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	ShotChance	&DAT_002c29ac	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	ShoulderHitVol%	&DAT_002c2880	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	SlideVol%	&DAT_002c28f0	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	SpeechIntro1	&DAT_002c2a14	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	SpeechIntro2	&DAT_002c2a18	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	SpeechVolume%	&DAT_002c27dc	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	StartGame	&DAT_002c28f8	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	StartGameIntro	&DAT_002c297c	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	StartOfPlay	&DAT_002c2908	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	StopVolume	&DAT_002c283c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Tackle	&DAT_002c2920	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	TackleLoseBall	&DAT_002c2974	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	TauntOverlayVol%	&DAT_002c2818	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	TauntVol%	&DAT_002c2814	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	Telegraph	&DAT_002c2950	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	TrainVol%	&DAT_002c282c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	TrapChestVol%	&DAT_002c286c	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	TrapFootVol%	&DAT_002c2868	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	TrapHeadVol%	&DAT_002c2870	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	TrickPoints	&DAT_002c2a40	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	TruckVol%	&DAT_002c28c8	"0.0, 1.0, 2",0
+000ba710	cSndMixer_register_fields	float	TwoHalves	&DAT_002c2918	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	VolleyGoal	&DAT_002c29c4	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float	WallPass	&DAT_002c2994	"0.0, 3.0, 2",0
+000ba710	cSndMixer_register_fields	float		&DAT_0027bbbc,&DAT_002c295c,"0.0, 3.0, 2",0	
+000ba710	cSndMixer_register_fields	float		&DAT_00288b44,&DAT_002c2970,"0.0, 3.0, 2",0	
+000ba710	cSndMixer_register_fields	float		&DAT_00288c80,&DAT_002c2900,"0.0, 3.0, 2",0	
+000ba710	cSndMixer_register_fields	float		&DAT_00288c88,&DAT_002c28fc,"0.0, 3.0, 2",0	
+000ba710	cSndMixer_register_fields	group_begin		"Ducker"	
+000ba710	cSndMixer_register_fields	group_begin		"JukeBox"	
+000ba710	cSndMixer_register_fields	group_begin		"MasterVolume"	
+000ba710	cSndMixer_register_fields	group_begin		"PossibleDuplicate"	
+000ba710	cSndMixer_register_fields	group_begin		"SFXGlobals"	
+000ba710	cSndMixer_register_fields	group_begin		"SfxMix"	
+000ba710	cSndMixer_register_fields	group_begin		"SpeechEventDelay"	
+000ba710	cSndMixer_register_fields	group_begin		"SubMasterVolume"	
+000ba710	cSndMixer_register_fields	group_begin		"Volume"	
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	group_end			
+000ba710	cSndMixer_register_fields	int	AmbienceDuck%	&DAT_002c2b34	"0,100,1",0
+000ba710	cSndMixer_register_fields	int	Cheers_large_attack	&DAT_002c2acc	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_large_intensity	&DAT_002c2aec	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_large_reaction	&DAT_002c2ae0	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_large_release	&DAT_002c2ad4	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_large_sustain	&DAT_002c2ad0	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_med_attack	&DAT_002c2ac0	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_med_intensity	&DAT_002c2ae8	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_med_reaction	&DAT_002c2adc	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_med_release	&DAT_002c2ac8	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_med_sustain	&DAT_002c2ac4	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_small_attack	&DAT_002c2ab4	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_small_intensity	&DAT_002c2ae4	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_small_reaction	&DAT_002c2ad8	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_small_release	&DAT_002c2abc	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Cheers_small_sustain	&DAT_002c2ab8	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	CrowdIntensity	&DAT_002c2a68	"0, 1000, 1",0
+000ba710	cSndMixer_register_fields	int	Crowds_fx_send	&DAT_002c2a70	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	FadeInInMS	&DAT_002c2b28	"0,1000,10",0
+000ba710	cSndMixer_register_fields	int	FadeOutInMS	&DAT_002c2b24	"0,1000,10",0
+000ba710	cSndMixer_register_fields	int	Goal_attack	&DAT_002c2b04	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Goal_release	&DAT_002c2b08	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	MusicDuck%	&DAT_002c2b2c	"0,100,1",0
+000ba710	cSndMixer_register_fields	int	Oh_large_attack	&DAT_002c2a90	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_large_intensity	&DAT_002c2ab0	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_large_reaction	&DAT_002c2aa4	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_large_release	&DAT_002c2a98	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_large_sustain	&DAT_002c2a94	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_med_attack	&DAT_002c2a84	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_med_intensity	&DAT_002c2aac	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_med_reaction	&DAT_002c2aa0	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_med_release	&DAT_002c2a8c	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_med_sustain	&DAT_002c2a88	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_small_attack	&DAT_002c2a78	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_small_intensity	&DAT_002c2aa8	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_small_reaction	&DAT_002c2a9c	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_small_release	&DAT_002c2a80	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Oh_small_sustain	&DAT_002c2a7c	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Player_fx_send	&DAT_002c2a74	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	RampIn	&DAT_002c2b0c	"0, 10000, 1",0
+000ba710	cSndMixer_register_fields	int	RampOut	&DAT_002c2b10	"0, 10000, 1",0
+000ba710	cSndMixer_register_fields	int	SFXDuck%	&DAT_002c2b30	"0,100,1",0
+000ba710	cSndMixer_register_fields	int	ScaleCrowdIntesity	&DAT_002c2a60	"0, 100, 1",0
+000ba710	cSndMixer_register_fields	int	ScaleCrowdRampRate	&DAT_002c2a64	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Sfx_fx_send	&DAT_002c2a6c	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Taunt_attack	&DAT_002c2af0	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Taunt_intensity	&DAT_002c2b00	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Taunt_reaction	&DAT_002c2afc	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Taunt_release	&DAT_002c2af8	"0, 32767, 1",0
+000ba710	cSndMixer_register_fields	int	Taunt_sustain	&DAT_002c2af4	"0, 32767, 1",0
 000bc220	cAmbientAudioMixer_register_fields	float	InactivityRallyFreq	param_1 + 0xc	"10.0, 100.0, 2",0
 000bc220	cAmbientAudioMixer_register_fields	group_begin		"HecklerInfo"	
 000bc220	cAmbientAudioMixer_register_fields	group_begin		"Rally"	
@@ -669,27 +669,27 @@
 00111b10	FUN_00111b10	float			
 00111b10	FUN_00111b10	group_begin			
 00111b10	FUN_00111b10	group_end			
-00122970	FUN_00122970	bool			
-00122970	FUN_00122970	float			
-00122970	FUN_00122970	float			
-00122970	FUN_00122970	float			
-00122970	FUN_00122970	float			
-00122970	FUN_00122970	float			
-00122970	FUN_00122970	float			
-00122970	FUN_00122970	float		&uStack_18	
-00122970	FUN_00122970	float		acStack_c + -0x18,iVar1 + -4,"0, 1, 0.01",&DAT_002794fc	
-00122970	FUN_00122970	group_begin			
-00122970	FUN_00122970	group_begin			
-00122970	FUN_00122970	group_begin			
-00122970	FUN_00122970	group_begin		"COURT_IRRADIANCE"	
-00122970	FUN_00122970	group_end			
-00122970	FUN_00122970	group_end			
-00122970	FUN_00122970	group_end			
-00122970	FUN_00122970	group_end			
-00122970	FUN_00122970	int3			
-00122970	FUN_00122970	int3			
-00122970	FUN_00122970	int3			
-00123980	FUN_00123980	callback	Irradiance	"IrradCoefficients"	param_1 + 4,0
+00122970	cBeastLight_register_fields	bool			
+00122970	cBeastLight_register_fields	float			
+00122970	cBeastLight_register_fields	float			
+00122970	cBeastLight_register_fields	float			
+00122970	cBeastLight_register_fields	float			
+00122970	cBeastLight_register_fields	float			
+00122970	cBeastLight_register_fields	float			
+00122970	cBeastLight_register_fields	float		&uStack_18	
+00122970	cBeastLight_register_fields	float		acStack_c + -0x18,iVar1 + -4,"0, 1, 0.01",&DAT_002794fc	
+00122970	cBeastLight_register_fields	group_begin			
+00122970	cBeastLight_register_fields	group_begin			
+00122970	cBeastLight_register_fields	group_begin			
+00122970	cBeastLight_register_fields	group_begin		"COURT_IRRADIANCE"	
+00122970	cBeastLight_register_fields	group_end			
+00122970	cBeastLight_register_fields	group_end			
+00122970	cBeastLight_register_fields	group_end			
+00122970	cBeastLight_register_fields	group_end			
+00122970	cBeastLight_register_fields	int3			
+00122970	cBeastLight_register_fields	int3			
+00122970	cBeastLight_register_fields	int3			
+00123980	cBeastIrradBlock_register_fields	callback	Irradiance	"IrradCoefficients"	param_1 + 4,0
 00123be0	cParticleEmitter_register_fields	bool	BurstEmitter	param_1 + 0xfd	&DAT_00279b44,&DAT_002795c8
 00123be0	cParticleEmitter_register_fields	bool	DirectionByRadius	param_1 + 0xfc	&DAT_00279b44,&DAT_002795c8
 00123be0	cParticleEmitter_register_fields	bool	NewEmitterCalcs	param_1 + 0xa8	&DAT_00279b44,&DAT_002795c8
@@ -748,34 +748,34 @@
 001241c0	cFxSystem_register_fields	int			
 001241c0	cFxSystem_register_fields	int	NumEmitters	param_1 + 0x28	acStack_e0 + 0xac,0
 001241c0	cFxSystem_register_fields	listed_int	Looping	param_1 + 5	PTR_s_Emit_Once_Loop__002c5998
-00126240	FUN_00126240	bool	DISPLAY_CATCHER_IN_BATTER_PITCHER_VIEW	param_1 + 0x20	0,0
-00126240	FUN_00126240	bool	DISPLAY_CROWDS	param_1 + 0x1d	0,0
-00126240	FUN_00126240	bool	DISPLAY_PIP_WINDOWS	param_1 + 0x1f	0,0
-00126240	FUN_00126240	bool	DISPLAY_UMPIRES	param_1 + 0x1e	0,0
-00126240	FUN_00126240	bool	ENABLE_DUST_CLOUD_EFFECT	param_1 + 0x19	0,0
-00126240	FUN_00126240	bool	ENABLE_FRONTEND_MOVIES	param_1 + 0x1a	0,0
-00126240	FUN_00126240	bool	ENABLE_HELMET_ENVIRONMENT_MAPS	param_1 + 0x18	0,0
-00126240	FUN_00126240	bool	ENABLE_LIVE_JUMBOTRONS	param_1 + 0x1b	0,0
-00126240	FUN_00126240	bool	ENABLE_PLAYER_SHADOWS	param_1 + 0x1c	0,0
-00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_AT_BAT	param_1 + 0x2c	0,0
-00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_IN_FIELD	param_1 + 0x30	0,0
-00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_TEAM_AT_BAT	param_1 + 0x24	0,0
-00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_TEAM_IN_FIELD	param_1 + 0x28	0,0
-00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_AT_BAT	param_1 + 0x34	0,0
-00126240	FUN_00126240	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_IN_FIELD	param_1 + 0x38	0,0
-00126240	FUN_00126240	int	PLAYER_LOD_0_HRD_MIN_IMPORTANCE	iVar1	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_0_INGAME_MIN_IMPORTANCE	param_1 + 4	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_0_JUMBOTRON_MIN_IMPORTANCE	iVar2	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_0_OUTOFGAME_MIN_IMPORTANCE	param_1 + 8	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_1_HRD_MIN_IMPORTANCE	iVar2	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_1_INGAME_MIN_IMPORTANCE	param_1 + 8	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_1_JUMBOTRON_MIN_IMPORTANCE	iVar1	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_1_OUTOFGAME_MIN_IMPORTANCE	iVar1	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_2_HRD_MIN_IMPORTANCE	iVar1	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_2_INGAME_MIN_IMPORTANCE	iVar1	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_2_JUMBOTRON_MIN_IMPORTANCE	param_1 + 0x18	"0,1000,1",0
-00126240	FUN_00126240	int	PLAYER_LOD_2_OUTOFGAME_MIN_IMPORTANCE	iVar2	"0,1000,1",0
-00126240	FUN_00126240	int	SCREEN_RES_INDEX	iVar1	0,0
+00126240	cBeastScalability_register_fields	bool	DISPLAY_CATCHER_IN_BATTER_PITCHER_VIEW	param_1 + 0x20	0,0
+00126240	cBeastScalability_register_fields	bool	DISPLAY_CROWDS	param_1 + 0x1d	0,0
+00126240	cBeastScalability_register_fields	bool	DISPLAY_PIP_WINDOWS	param_1 + 0x1f	0,0
+00126240	cBeastScalability_register_fields	bool	DISPLAY_UMPIRES	param_1 + 0x1e	0,0
+00126240	cBeastScalability_register_fields	bool	ENABLE_DUST_CLOUD_EFFECT	param_1 + 0x19	0,0
+00126240	cBeastScalability_register_fields	bool	ENABLE_FRONTEND_MOVIES	param_1 + 0x1a	0,0
+00126240	cBeastScalability_register_fields	bool	ENABLE_HELMET_ENVIRONMENT_MAPS	param_1 + 0x18	0,0
+00126240	cBeastScalability_register_fields	bool	ENABLE_LIVE_JUMBOTRONS	param_1 + 0x1b	0,0
+00126240	cBeastScalability_register_fields	bool	ENABLE_PLAYER_SHADOWS	param_1 + 0x1c	0,0
+00126240	cBeastScalability_register_fields	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_AT_BAT	param_1 + 0x2c	0,0
+00126240	cBeastScalability_register_fields	int	MAX_DUGOUT_ACTOR_RENDERED_TEAM_IN_FIELD	param_1 + 0x30	0,0
+00126240	cBeastScalability_register_fields	int	MAX_DUGOUT_ACTOR_TEAM_AT_BAT	param_1 + 0x24	0,0
+00126240	cBeastScalability_register_fields	int	MAX_DUGOUT_ACTOR_TEAM_IN_FIELD	param_1 + 0x28	0,0
+00126240	cBeastScalability_register_fields	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_AT_BAT	param_1 + 0x34	0,0
+00126240	cBeastScalability_register_fields	int	MAX_DUGOUT_ACTOR_UPDATED_TEAM_IN_FIELD	param_1 + 0x38	0,0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_0_HRD_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_0_INGAME_MIN_IMPORTANCE	param_1 + 4	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_0_JUMBOTRON_MIN_IMPORTANCE	iVar2	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_0_OUTOFGAME_MIN_IMPORTANCE	param_1 + 8	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_1_HRD_MIN_IMPORTANCE	iVar2	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_1_INGAME_MIN_IMPORTANCE	param_1 + 8	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_1_JUMBOTRON_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_1_OUTOFGAME_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_2_HRD_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_2_INGAME_MIN_IMPORTANCE	iVar1	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_2_JUMBOTRON_MIN_IMPORTANCE	param_1 + 0x18	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	PLAYER_LOD_2_OUTOFGAME_MIN_IMPORTANCE	iVar2	"0,1000,1",0
+00126240	cBeastScalability_register_fields	int	SCREEN_RES_INDEX	iVar1	0,0
 0013a130	cScript_register_fields	bool	HideUnusedPlayers	param_1 + 0x168	&DAT_00279b44,&DAT_002795c8
 0013a130	cScript_register_fields	bool	HideUnusedPlayers	param_1 + 0x168	&DAT_00279b44,&DAT_002795c8
 0013a130	cScript_register_fields	bool	ScalePlayerHeights	param_1 + 0x161	&DAT_00279b44,&DAT_002795c8
@@ -899,17 +899,17 @@
 0013ab00	cBlendViewports_register_fields	hash	Viewport2Name	param_1 + 0x18	"cViewport"
 0013abd0	cDebugPrint_register_fields	info	ScriptInfo	0	0,&DAT_00297e7c
 0013abd0	cDebugPrint_register_fields	info		&DAT_00297e7c,param_1 + 4,0x1e,0	
-0013ac10	FUN_0013ac10	bool	CameraTargetIsFocDist	param_1 + 0x10	0,&DAT_002795c8
-0013ac10	FUN_0013ac10	bool	IsActive	param_1 + 4	0,0
-0013ac10	FUN_0013ac10	float	Aperture	param_1 + 0xc	"0,10000,0.5",0
-0013ac10	FUN_0013ac10	float	BlurStrength	param_1 + 0x18	"0,10000,0.5",0
-0013ac10	FUN_0013ac10	float	FocalLength	param_1 + 8	"0,10000,0.5",0
-0013ac10	FUN_0013ac10	float	FocusDistance	param_1 + 0x14	"0,10000,0.5",0
-0013ac10	FUN_0013ac10	group_begin		&DAT_00297f2c	
-0013ac10	FUN_0013ac10	group_end			
-0013ac10	FUN_0013ac10	group	UseDefaultDepthOfField	0	
-0013ac10	FUN_0013ac10	group	UseDepthOfField	0	
-0013ac10	FUN_0013ac10	group	VisualizeDepthOfField	0	
+0013ac10	cDepthOfFieldParameters_register_fields	bool	CameraTargetIsFocDist	param_1 + 0x10	0,&DAT_002795c8
+0013ac10	cDepthOfFieldParameters_register_fields	bool	IsActive	param_1 + 4	0,0
+0013ac10	cDepthOfFieldParameters_register_fields	float	Aperture	param_1 + 0xc	"0,10000,0.5",0
+0013ac10	cDepthOfFieldParameters_register_fields	float	BlurStrength	param_1 + 0x18	"0,10000,0.5",0
+0013ac10	cDepthOfFieldParameters_register_fields	float	FocalLength	param_1 + 8	"0,10000,0.5",0
+0013ac10	cDepthOfFieldParameters_register_fields	float	FocusDistance	param_1 + 0x14	"0,10000,0.5",0
+0013ac10	cDepthOfFieldParameters_register_fields	group_begin		&DAT_00297f2c	
+0013ac10	cDepthOfFieldParameters_register_fields	group_end			
+0013ac10	cDepthOfFieldParameters_register_fields	group	UseDefaultDepthOfField	0	
+0013ac10	cDepthOfFieldParameters_register_fields	group	UseDepthOfField	0	
+0013ac10	cDepthOfFieldParameters_register_fields	group	VisualizeDepthOfField	0	
 0013ace0	cBlendDepthOfField_register_fields	bool	UseSplineBlend	param_1 + 0xc	&DAT_00279b44,&DAT_002795c8
 0013ace0	cBlendDepthOfField_register_fields	group_begin		"SplineBlend"	
 0013ace0	cBlendDepthOfField_register_fields	group_end			
