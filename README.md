@@ -5,7 +5,7 @@
 ![assets](https://img.shields.io/badge/game%20assets-not%20included-blue)
 ![ai](https://img.shields.io/badge/AI--assisted-yes%2C%20disclosed-lightgrey)
 
-An open-source, native PC port (and later a remaster) of **FIFA Street (2005)**, based on the **Xbox build** (x86, Direct3D 8).
+An open-source, native PC port of **FIFA Street (2005)**, based on the **Xbox build** (x86, Direct3D 8). This repository is only the faithful port. A remaster will happen in a separate repository once the port is clean; this port is meant to be its foundation.
 **Bring your own disc:** this repository contains no game assets and no original binaries or code.
 
 > ## ⚠️ Work in progress – nothing runs yet
@@ -47,7 +47,7 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 - [ ] Render abstraction layer and kernel shim
 - [ ] Boot to the main menu
 - [ ] Load a pitch and render a match scene
-- [ ] Gameplay, then remaster features
+- [ ] Full gameplay, identical to the original
 
 ## What is in this repository
 
