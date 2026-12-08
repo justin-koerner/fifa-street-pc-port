@@ -1,18 +1,43 @@
 """x86 -> C recompiler for default.xbe (see docs/recompiler.md).
 
-Usage: python tools/recomp.py <default.xbe> <out.c> <func_va_hex> [...]
-Function sizes come from symbols/functions.tsv. Unsupported instructions stop the run.
+Usage:
+  python tools/recomp.py <default.xbe> <out.c> <func_va_hex> [...]   translate single functions
+  python tools/recomp.py <default.xbe> --all <out_dir>                translate every function
+Function starts come from symbols/functions.tsv and symbols/pending_functions.tsv; jump and call
+targets found while decoding become functions too. Instructions the translator does not cover
+become host_trap() calls and are listed in <out_dir>/report.txt.
 """
-import struct, sys, pathlib
+import bisect, collections, pathlib, struct, sys
 import capstone
 from capstone import x86
 
-REGS = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"]
-COND = {  # jcc -> C condition over the flag locals
-    "je": "zf", "jne": "!zf", "js": "sf", "jns": "!sf", "jb": "cf", "jae": "!cf",
-    "jbe": "(cf | zf)", "ja": "!(cf | zf)", "jl": "(sf != of)", "jge": "(sf == of)",
-    "jle": "(zf | (sf != of))", "jg": "(!zf & (sf == of))",
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+R32 = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"]
+SUB = {}  # sub-register -> (parent, bits, shift)
+for p, b in zip(R32, ["a", "c", "d", "b", "sp", "bp", "si", "di"]):
+    SUB[b + "x" if len(b) == 1 else b] = (p, 16, 0)
+    if len(b) == 1:
+        SUB[b + "l"], SUB[b + "h"] = (p, 8, 0), (p, 8, 8)
+MASK = {8: "0xffu", 16: "0xffffu", 32: "0xffffffffu"}
+ALL = frozenset("zscop")
+FLAGVAR = {"z": "zf", "s": "sf", "c": "cf", "o": "of", "p": "pf"}
+CC = {  # condition suffix -> (C expression, flags read)
+    "e": ("zf", "z"), "ne": ("!zf", "z"), "s": ("sf", "s"), "ns": ("!sf", "s"),
+    "b": ("cf", "c"), "ae": ("!cf", "c"), "be": ("(cf | zf)", "cz"), "a": ("!(cf | zf)", "cz"),
+    "l": ("(sf != of)", "so"), "ge": ("(sf == of)", "so"), "le": ("(zf | (sf != of))", "zso"),
+    "g": ("(!zf & (sf == of))", "zso"), "p": ("pf", "p"), "np": ("!pf", "p"), "o": ("of", "o"), "no": ("!of", "o"),
 }
+TRAP = {"int3", "int", "int1", "into", "hlt", "cli", "sti", "in", "out", "insb", "insd", "outsb", "outsd",
+        "wbinvd", "sgdt", "lgdt", "retf", "lcall", "ljmp", "les", "lds", "daa", "das", "aaa", "aas", "salc",
+        "fnsave", "frstor", "ud2", "invd", "rdmsr", "wrmsr", "cpuid", "bound", "arpl", "iretd"}
+MMX = {"pmaddwd", "paddb", "paddd", "paddw", "paddusb", "psubw", "pmulhw", "pand", "por", "pxor", "packssdw", "packuswb",
+       "punpckldq", "punpckhdq", "punpcklwd", "punpckhwd", "psrlq", "psrad", "psrld", "pslld", "psllq", "psraw",
+       "psrlw", "psllw"}
+SSE_SCALAR = {"addss": "+", "subss": "-", "mulss": "*", "divss": "/"}
+SSE_PACKED = {"addps": "+", "subps": "-", "mulps": "*", "divps": "/"}
+X87_ARITH = {"fadd": "+", "fsub": "-", "fsubr": "r-", "fmul": "*", "fdiv": "/", "fdivr": "r/"}
+FCONST = {"fld1": "1.0", "fldz": "0.0", "fldpi": "3.14159265358979323846", "fldl2e": "1.4426950408889634074",
+          "fldln2": "0.69314718055994530942", "fldlg2": "0.30102999566398119521", "fldl2t": "3.3219280948873623479"}
 
 
 class XBE:
@@ -21,136 +46,805 @@ class XBE:
         base = struct.unpack_from("<I", self.d, 0x104)[0]
         n, sh = struct.unpack_from("<II", self.d, 0x11C)
         self.secs = []
-        for i in range(n):
-            _, va, vs, ra, rs = struct.unpack_from("<5I", self.d, sh - base + i * 56)
+        for k in range(n):
+            _, va, vs, ra, rs = struct.unpack_from("<5I", self.d, sh - base + k * 56)
             self.secs.append((va, vs, ra, rs))
 
     def read(self, va, size):
         for sva, vs, ra, rs in self.secs:
             if sva <= va < sva + vs:
-                return self.d[ra + va - sva: ra + va - sva + size]
+                off = va - sva
+                return self.d[ra + off: ra + min(off + size, rs)].ljust(min(size, vs - off), b"\0")
         raise ValueError(f"address {va:#x} not in any section")
 
 
-def func_sizes():
-    sizes = {}
-    for line in (pathlib.Path(__file__).parent.parent / "symbols" / "functions.tsv").read_text().splitlines():
-        if line and not line.startswith("#"):
-            cols = line.split("\t")
-            sizes[int(cols[0], 16)] = int(cols[1])
-    return sizes
+def func_starts():
+    starts = set()
+    for name in ("functions.tsv", "pending_functions.tsv"):
+        for line in (ROOT / "symbols" / name).read_text().splitlines()[1:]:
+            if line and not line.startswith("#"):
+                starts.add(int(line.split("\t")[0], 16))
+    return starts
+
+
+class Unsupported(Exception):
+    pass
+
+
+def cc_of(m, prefix):
+    return CC[m[len(prefix):]] if m.startswith(prefix) and m[len(prefix):] in CC else None
+
+
+class Decoder:
+    def __init__(self, xbe):
+        self.xbe = xbe
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        self.md.detail = True
+        self.cache = {}
+
+    def at(self, a):
+        if a not in self.cache:
+            try:
+                ins = next(self.md.disasm(self.xbe.read(a, 16), a, 1), None)
+            except ValueError:
+                ins = None
+            self.cache[a] = ins
+        return self.cache[a]
 
 
 class Func:
-    def __init__(self, xbe, va, size):
-        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-        md.detail = True
-        self.va = va
-        self.ins = list(md.disasm(xbe.read(va, size), va))
-        self.targets = {i.operands[0].imm for i in self.ins
-                        if i.group(capstone.CS_GRP_JUMP) and i.operands[0].type == x86.X86_OP_IMM}
-        self.calls = set()
+    def __init__(self, dec, va, end):
+        self.dec, self.va, self.end = dec, va, end
+        self.ins = {}       # address -> capstone instruction
+        self.labels = set()
+        self.ext = set()    # functions this one calls or tail-jumps to
+        self.tables = {}    # jump address -> list of in-function targets
+        self.traps = []
+        self.decode()
 
-    def mem(self, i, op):
+    def inside(self, a):
+        return self.va <= a < self.end
+
+    def mnem(self, i):
+        m = i.mnemonic
+        return m[5:] if m.startswith("lock ") else m
+
+    def table(self, i):
+        """targets of `jmp [index*4 + table]`, read until an entry leaves the function"""
+        op = i.operands[0]
+        if op.type != x86.X86_OP_MEM or op.mem.base or not op.mem.index or op.mem.scale != 4:
+            return None
+        out, a = [], op.mem.disp & 0xffffffff
+        while len(out) < 1024:
+            try:
+                t = struct.unpack("<I", self.dec.xbe.read(a + 4 * len(out), 4))[0]
+            except (ValueError, struct.error):
+                break
+            if not self.inside(t):
+                break
+            out.append(t)
+        return out or None
+
+    def decode(self):
+        work = [self.va]
+        while work:
+            a = work.pop()
+            while a not in self.ins and self.inside(a):
+                i = self.dec.at(a)
+                if i is None:
+                    break
+                self.ins[a] = i
+                m, ops = self.mnem(i), i.operands
+                nxt = a + i.size
+                if m == "jmp":
+                    if ops[0].type == x86.X86_OP_IMM:
+                        work.append(ops[0].imm & 0xffffffff)
+                    else:
+                        t = self.table(i)
+                        if t:
+                            self.tables[a] = t
+                            work += t
+                    break
+                if m in ("ret", "retn") or m in TRAP:
+                    break
+                if (cc_of(m, "j") or m in ("jecxz", "loop", "loope", "loopne")) and ops[0].type == x86.X86_OP_IMM:
+                    work.append(ops[0].imm & 0xffffffff)
+                a = nxt
+
+    # ---- flag liveness -------------------------------------------------------------------------
+    def effect(self, i):
+        """(flags read, flags written, successors inside the function)"""
+        m, ops = self.mnem(i), i.operands
+        nxt = i.address + i.size
+        use, dfn, succ = set(), set(), [nxt]
+        base = m.split()[-1]
+        if m == "jmp":
+            succ = [ops[0].imm & 0xffffffff] if ops[0].type == x86.X86_OP_IMM else list(self.tables.get(i.address, []))
+        elif m in ("ret", "retn") or m in TRAP:
+            succ = []
+        elif cc_of(m, "j"):
+            use = set(cc_of(m, "j")[1]); succ = [nxt, ops[0].imm & 0xffffffff]
+        elif m in ("jecxz", "loop"):
+            succ = [nxt, ops[0].imm & 0xffffffff]
+        elif m in ("loope", "loopne"):
+            use = {"z"}; succ = [nxt, ops[0].imm & 0xffffffff]
+        elif cc_of(m, "set") or cc_of(m, "cmov"):
+            use = set((cc_of(m, "set") or cc_of(m, "cmov"))[1])
+        elif m in ("add", "sub", "cmp", "neg", "and", "or", "xor", "test", "xadd", "cmpxchg",
+                   "comiss", "ucomiss", "fcomi", "fcompi", "fucomi", "fucompi", "popfd", "sahf"):
+            dfn = set(ALL) if m != "sahf" else set("zscp")
+        elif m in ("adc", "sbb"):
+            use, dfn = {"c"}, set(ALL)
+        elif m in ("inc", "dec"):
+            dfn = set("zsop")
+        elif m in ("shl", "sal", "shr", "sar", "shld", "shrd", "rol", "ror", "rcl", "rcr"):
+            dfn = set(ALL) if m not in ("rol", "ror", "rcl", "rcr") else set("co")
+            if m in ("rcl", "rcr"):
+                use = {"c"}
+            if ops[-1].type != x86.X86_OP_IMM and len(ops) > 1:
+                use |= dfn  # count may be zero: flags pass through
+        elif m in ("mul", "imul"):
+            dfn = set("co")
+        elif m == "bsf":
+            dfn = {"z"}
+        elif m in ("lahf", "pushfd"):
+            use = set(ALL) if m == "pushfd" else set("zscp")
+        elif m.startswith("call"):
+            dfn = set(ALL)
+        elif base in ("cmpsb", "cmpsw", "cmpsd", "scasb", "scasw", "scasd") and m.startswith("rep"):
+            use, dfn = set(ALL), set(ALL)
+        elif base in ("cmpsb", "cmpsw", "cmpsd", "scasb", "scasw", "scasd"):
+            dfn = set(ALL)
+        return use, dfn, [s for s in succ if s in self.ins]
+
+    def liveness(self):
+        eff = {a: self.effect(i) for a, i in self.ins.items()}
+        live_in = {a: set() for a in self.ins}
+        changed = True
+        while changed:
+            changed = False
+            for a in sorted(self.ins, reverse=True):
+                use, dfn, succ = eff[a]
+                out = set().union(*(live_in[s] for s in succ)) if succ else set()
+                new = use | (out - dfn)
+                if new != live_in[a]:
+                    live_in[a], changed = new, True
+        self.live_out = {a: set().union(*(live_in[s] for s in eff[a][2])) if eff[a][2] else set() for a in self.ins}
+
+    # ---- operands ------------------------------------------------------------------------------
+    def addr(self, i, op):
         m = op.mem
-        if m.segment != 0:
-            raise NotImplementedError(f"{i.address:#x}: segment override")
         parts = []
+        if m.segment == x86.X86_REG_FS:
+            parts.append("c->fs_base")
+        elif m.segment not in (0, x86.X86_REG_DS, x86.X86_REG_ES, x86.X86_REG_SS, x86.X86_REG_CS):
+            raise Unsupported("segment " + i.reg_name(m.segment))
         if m.base:
-            parts.append(i.reg_name(m.base))
+            parts.append(self.reg(i.reg_name(m.base)))
         if m.index:
-            parts.append(f"{i.reg_name(m.index)} * {m.scale}")
+            parts.append(f"{self.reg(i.reg_name(m.index))} * {m.scale}")
         if m.disp or not parts:
             parts.append(f"0x{m.disp & 0xffffffff:x}u")
         return "(uint32_t)(" + " + ".join(parts) + ")"
 
-    def get(self, i, op):
+    @staticmethod
+    def reg(r):
+        if r in R32:
+            return r
+        if r not in SUB:
+            raise Unsupported("register " + r)
+        p, bits, sh = SUB[r]
+        return f"(({p} >> {sh}) & {MASK[bits]})" if sh else f"({p} & {MASK[bits]})"
+
+    def get(self, i, op, size=None):
         if op.type == x86.X86_OP_REG:
-            r = i.reg_name(op.reg)
-            if r in REGS:
-                return r
-            raise NotImplementedError(f"{i.address:#x}: register {r}")
+            return self.reg(i.reg_name(op.reg))
         if op.type == x86.X86_OP_IMM:
-            return f"0x{op.imm & 0xffffffff:x}u"
-        return f"RD{op.size * 8}({self.mem(i, op)})"
+            bits = 8 * (size or op.size or 4)
+            return f"0x{op.imm & ((1 << bits) - 1):x}u"
+        return f"RD{op.size * 8}({self.addr(i, op)})"
 
     def put(self, i, op, val):
         if op.type == x86.X86_OP_REG:
-            return f"{self.get(i, op)} = {val};"
-        return f"WR{op.size * 8}({self.mem(i, op)}, {val});"
+            r = i.reg_name(op.reg)
+            if r in R32:
+                return f"{r} = {val};"
+            if r not in SUB:
+                raise Unsupported("register " + r)
+            p, bits, sh = SUB[r]
+            keep = ~(((1 << bits) - 1) << sh) & 0xffffffff
+            return f"{p} = ({p} & 0x{keep:x}u) | ((({val}) & {MASK[bits]}) << {sh});"
+        return f"WR{op.size * 8}({self.addr(i, op)}, {val});"
 
+    # ---- flag snippets (t, u operands, r result already masked to s bits) ------------------------
+    @staticmethod
+    def flags_szp(lv, s):
+        out = []
+        if "z" in lv: out.append("zf = r == 0;")
+        if "s" in lv: out.append(f"sf = (r >> {s - 1}) & 1;")
+        if "p" in lv: out.append("pf = PARITY(r & 0xff);")
+        return out
+
+    def arith(self, kind, s, lv, carry_in=False):
+        """r = t op u for add/sub with flags; kind 'add' or 'sub'"""
+        msk = "" if s == 32 else f" & {MASK[s]}"
+        cin = " + v" if carry_in else ""
+        out = []
+        if kind == "add":
+            out.append(f"w = (uint64_t)t + u{cin}; r = (uint32_t)w{msk};")
+            if "c" in lv: out.append(f"cf = (int)(w >> {s}) & 1;")
+            if "o" in lv: out.append(f"of = ((~(t ^ u) & (t ^ r)) >> {s - 1}) & 1;")
+        else:
+            out.append(f"r = (t - u{' - v' if carry_in else ''}){msk};")
+            if "c" in lv: out.append(f"cf = (uint64_t)t < (uint64_t)u{cin};")
+            if "o" in lv: out.append(f"of = (((t ^ u) & (t ^ r)) >> {s - 1}) & 1;")
+        return out + self.flags_szp(lv, s)
+
+    def fsrc(self, i, op):
+        if op.type == x86.X86_OP_REG:
+            return f"ST({int(i.reg_name(op.reg)[3])})"
+        a = self.addr(i, op)
+        return {4: f"RDF32({a})", 8: f"RDF64({a})", 10: f"rd_f80({a})"}[op.size]
+
+    def fdst(self, i, op, val):
+        if op.type == x86.X86_OP_REG:
+            return f"ST({int(i.reg_name(op.reg)[3])}) = {val};"
+        a = self.addr(i, op)
+        return {4: f"WRF32({a}, {val});", 8: f"WRF64({a}, {val});", 10: f"wr_f80({a}, {val});"}[op.size]
+
+    def xmm(self, i, op):
+        return f"c->x[{int(i.reg_name(op.reg)[3:])}]"
+
+    def xsrc(self, i, op):
+        return self.xmm(i, op) if op.type == x86.X86_OP_REG else f"RDX({self.addr(i, op)})"
+
+    def mm(self, i, op):
+        return f"c->mm[{int(i.reg_name(op.reg)[2:])}]"
+
+    def mmsrc(self, i, op):
+        if op.type == x86.X86_OP_REG:
+            r = i.reg_name(op.reg)
+            return self.mm(i, op) if r.startswith("mm") else f"(uint64_t){self.reg(r)}"
+        if op.type == x86.X86_OP_IMM:
+            return f"0x{op.imm & 0xff:x}u"
+        return f"RD{op.size * 8}({self.addr(i, op)})"
+
+    def tail(self, target):
+        self.ext.add(target)
+        return [f"SAVE(); f_{target:08x}(c); return;"]
+
+    def goto(self, target):
+        if target in self.ins:
+            self.labels.add(target)
+            return [f"goto L_{target:08x};"]
+        return self.tail(target)
+
+    # ---- instructions --------------------------------------------------------------------------
     def emit_ins(self, i):
-        m, ops = i.mnemonic, i.operands
+        m, ops, lv, a = self.mnem(i), i.operands, self.live_out[i.address], i.address
+        nxt = a + i.size
+        if m in TRAP:
+            raise Unsupported(m)
+        s = 8 * ops[0].size if ops and ops[0].size in (1, 2, 4) else 32
+        msk = "" if s == 32 else f" & {MASK[s]}"
+        g = lambda k, size=None: self.get(i, ops[k], size)
+        p = lambda k, v: self.put(i, ops[k], v)
+
+        if m == "nop" or m in ("wait", "fwait", "prefetchnta", "prefetcht0", "sfence", "emms", "fnop"):
+            return []
         if m == "mov":
-            return [self.put(i, ops[0], self.get(i, ops[1]))]
+            if ops[0].type == x86.X86_OP_REG and i.reg_name(ops[0].reg) in ("ds", "es", "fs", "gs", "ss"):
+                raise Unsupported("mov to segment register")
+            return [p(0, g(1, ops[0].size))]
         if m in ("movsx", "movzx"):
-            t = {1: "int8_t", 2: "int16_t"}[ops[1].size] if m == "movsx" else {1: "uint8_t", 2: "uint16_t"}[ops[1].size]
-            return [self.put(i, ops[0], f"(uint32_t)({t}){self.get(i, ops[1])}")]
+            sz = ops[1].size
+            t = ({1: "int8_t", 2: "int16_t"} if m == "movsx" else {1: "uint8_t", 2: "uint16_t"})[sz]
+            return [p(0, f"(uint32_t)({t}){g(1)}")]
         if m == "lea":
-            return [self.put(i, ops[0], self.mem(i, ops[1]))]
+            return [p(0, self.addr(i, ops[1]))]
         if m == "push":
-            return [f"esp -= 4; WR32(esp, {self.get(i, ops[0])});"]
+            n = ops[0].size if ops[0].type != x86.X86_OP_IMM else 4
+            return [f"t = {g(0, 4)}; esp -= {n}; WR{8 * n}(esp, t);"]
         if m == "pop":
-            return [self.put(i, ops[0], "RD32(esp)"), "esp += 4;"]
+            n = ops[0].size
+            if ops[0].type == x86.X86_OP_REG and i.reg_name(ops[0].reg) == "esp":
+                return ["esp = RD32(esp);"]
+            return [f"t = RD{8 * n}(esp); esp += {n};", p(0, "t")]
         if m in ("test", "and", "or", "xor"):
             op = {"test": "&", "and": "&", "or": "|", "xor": "^"}[m]
-            a, b = self.get(i, ops[0]), self.get(i, ops[1])
-            out = [f"r = {a} {op} {b};", "zf = r == 0; sf = r >> 31; cf = 0; of = 0;"]
-            return out if m == "test" else out + [self.put(i, ops[0], "r")]
-        if m in ("add", "sub", "cmp"):
-            a, b = self.get(i, ops[0]), self.get(i, ops[1])
-            if m == "add":
-                out = [f"t = {a}; u = {b}; r = t + u;", "cf = r < t; of = (~(t ^ u) & (t ^ r)) >> 31;"]
-            else:
-                out = [f"t = {a}; u = {b}; r = t - u;", "cf = t < u; of = ((t ^ u) & (t ^ r)) >> 31;"]
-            out.append("zf = r == 0; sf = r >> 31;")
-            return out if m == "cmp" else out + [self.put(i, ops[0], "r")]
+            out = [f"r = {g(0)} {op} {g(1, ops[0].size)};"]
+            out += [f"{FLAGVAR[f]} = 0;" for f in "co" if f in lv] + self.flags_szp(lv, s)
+            return out if m == "test" else out + [p(0, "r")]
+        if m in ("add", "sub", "cmp", "adc", "sbb"):
+            out = [f"t = {g(0)}; u = {g(1, ops[0].size)};"]
+            if m in ("adc", "sbb"):
+                out.append("v = cf;")
+            out += self.arith("add" if m in ("add", "adc") else "sub", s, lv, m in ("adc", "sbb"))
+            return out if m == "cmp" else out + [p(0, "r")]
+        if m == "neg":
+            out = [f"t = 0; u = {g(0)};"] + self.arith("sub", s, lv)
+            return out + [p(0, "r")]
+        if m == "not":
+            return [p(0, f"~{g(0)}")]
         if m in ("inc", "dec"):
-            a = self.get(i, ops[0])
-            d, ovf = ("+ 1", "0x80000000u") if m == "inc" else ("- 1", "0x7fffffffu")
-            return [f"r = {a} {d}; of = r == {ovf}; zf = r == 0; sf = r >> 31;", self.put(i, ops[0], "r")]
-        if m == "imul" and len(ops) == 3:
-            a, b = self.get(i, ops[1]), self.get(i, ops[2])
-            return [f"w = (int64_t)(int32_t){a} * (int32_t){b}; r = (uint32_t)w;",
-                    "cf = of = w != (int64_t)(int32_t)r; zf = r == 0; sf = r >> 31;", self.put(i, ops[0], "r")]
-        if m == "jmp" and ops[0].type == x86.X86_OP_IMM:
-            return [f"goto L_{ops[0].imm:08x};"]
-        if m in COND:
-            return [f"if ({COND[m]}) goto L_{ops[0].imm:08x};"]
-        if m == "call" and ops[0].type == x86.X86_OP_IMM:
-            self.calls.add(ops[0].imm)
-            return ["esp -= 4; WR32(esp, 0); SAVE();", f"f_{ops[0].imm:08x}(c);", "LOAD();"]
-        if m == "ret":
+            out = [f"t = {g(0)}; u = 1;"] + self.arith("add" if m == "inc" else "sub", s, lv - {"c"})
+            return out + [p(0, "r")]
+        if m in ("shl", "sal", "shr", "sar", "rol", "ror", "rcl", "rcr"):
+            cnt = g(1) if len(ops) > 1 else "1u"
+            out = [f"u = {cnt} & 31; t = {g(0)};", "if (u) {"]
+            if m in ("shl", "sal"):
+                out.append(f"w = (uint64_t)t << u; r = (uint32_t)w{msk};")
+                if "c" in lv: out.append(f"cf = (int)(w >> {s}) & 1;")
+                if "o" in lv: out.append(f"of = ((r >> {s - 1}) & 1) ^ (int)((w >> {s}) & 1);")
+                out += self.flags_szp(lv, s)
+            elif m == "shr":
+                out.append("r = (uint32_t)((uint64_t)t >> u);")
+                if "c" in lv: out.append("cf = (int)(((uint64_t)t >> (u - 1)) & 1);")
+                if "o" in lv: out.append(f"of = (t >> {s - 1}) & 1;")
+                out += self.flags_szp(lv, s)
+            elif m == "sar":
+                sx = "(int32_t)t" if s == 32 else f"(int32_t)(t << {32 - s}) >> {32 - s}"
+                out.append(f"v = (uint32_t)({sx}); r = (uint32_t)((int32_t)v >> (u > 31 ? 31 : u)){msk};")
+                if "c" in lv: out.append("cf = ((int32_t)v >> (u - 1)) & 1;")
+                if "o" in lv: out.append("of = 0;")
+                out += self.flags_szp(lv, s)
+            elif m in ("rol", "ror"):
+                out.append(f"u %= {s};" if s != 32 else "")
+                rot = f"(t << u) | (t >> (({s} - u) % {s}))" if m == "rol" else f"(t >> u) | (t << (({s} - u) % {s}))"
+                out.append(f"r = ({rot}){msk};")
+                if "c" in lv: out.append("cf = r & 1;" if m == "rol" else f"cf = (r >> {s - 1}) & 1;")
+                if "o" in lv: out.append(f"of = ((r >> {s - 1}) ^ {'r' if m == 'rol' else '(r >> ' + str(s - 2) + ')'}) & 1;")
+            else:  # rcl/rcr one bit at a time through CF
+                step = (f"v = (t >> {s - 1}) & 1; t = ((t << 1) | cf){msk}; cf = v;" if m == "rcl"
+                        else f"v = t & 1; t = (t >> 1) | ((uint32_t)cf << {s - 1}); cf = v;")
+                out += [f"while (u--) {{ {step} }}", "r = t;"]
+                if "o" in lv: out.append(f"of = ((r >> {s - 1}) & 1) ^ {'cf' if m == 'rcl' else f'((r >> {s - 2}) & 1)'};")
+            out += [p(0, "r"), "}"]
+            return out
+        if m in ("shld", "shrd"):
+            cnt = g(2)
+            out = [f"u = {cnt} & 31; t = {g(0)}; v = {g(1)};", "if (u) {"]
+            if m == "shld":
+                out.append("r = (t << u) | (u == 32 ? 0 : (uint32_t)((uint64_t)v >> (32 - u)));")
+                if "c" in lv: out.append("cf = (t >> (32 - u)) & 1;")
+            else:
+                out.append("r = (t >> u) | (uint32_t)((uint64_t)v << (32 - u));")
+                if "c" in lv: out.append("cf = (t >> (u - 1)) & 1;")
+            if "o" in lv: out.append("of = ((r ^ t) >> 31) & 1;")
+            out += self.flags_szp(lv, 32) + [p(0, "r"), "}"]
+            return out
+        if m in ("mul", "imul") and len(ops) == 1:
+            sg = m == "imul"
+            if s == 8:
+                e = f"(int32_t)(int8_t)(eax & 0xff) * (int32_t)(int8_t){g(0)}" if sg else f"(eax & 0xff) * {g(0)}"
+                out = [f"r = (uint32_t)({e}) & 0xffff; eax = (eax & 0xffff0000u) | r;"]
+                chk = "(uint32_t)(int32_t)(int8_t)r != (r | (r & 0x8000 ? 0xffff0000u : 0))" if sg else "(r >> 8) != 0"
+            elif s == 16:
+                e = f"(int32_t)(int16_t)(eax & 0xffff) * (int32_t)(int16_t){g(0)}" if sg else f"(eax & 0xffff) * {g(0)}"
+                out = [f"r = (uint32_t)({e}); eax = (eax & 0xffff0000u) | (r & 0xffff); edx = (edx & 0xffff0000u) | (r >> 16);"]
+                chk = "(int32_t)(int16_t)r != (int32_t)r" if sg else "(r >> 16) != 0"
+            else:
+                e = f"(uint64_t)((int64_t)(int32_t)eax * (int32_t){g(0)})" if sg else f"(uint64_t)eax * {g(0)}"
+                out = [f"w = {e}; eax = (uint32_t)w; edx = (uint32_t)(w >> 32);"]
+                chk = "(int64_t)w != (int64_t)(int32_t)eax" if sg else "edx != 0"
+            if lv & {"c", "o"}:
+                out.append(f"cf = of = {chk};")
+            return out
+        if m == "imul":
+            src = [g(1), g(2)] if len(ops) == 3 else [g(0), g(1)]
+            out = [f"w = (uint64_t)((int64_t)(int32_t){src[0]} * (int32_t){src[1]}); r = (uint32_t)w;"]
+            if s == 16:
+                out = [f"r = (uint32_t)((int32_t)(int16_t){src[0]} * (int32_t)(int16_t){src[1]});"]
+                if lv & {"c", "o"}: out.append("cf = of = (int32_t)(int16_t)r != (int32_t)r;")
+            elif lv & {"c", "o"}:
+                out.append("cf = of = (int64_t)w != (int64_t)(int32_t)r;")
+            return out + [p(0, "r")]
+        if m in ("div", "idiv"):
+            v = g(0)
+            if s == 32:
+                if m == "div":
+                    return [f"u = {v}; w = ((uint64_t)edx << 32) | eax;",
+                            f"if (u == 0 || (w / u) >> 32) {{ host_trap(c, 0x{a:x}u, \"divide error\"); return; }}",
+                            "eax = (uint32_t)(w / u); edx = (uint32_t)(w % u);"]
+                return [f"u = {v}; w = ((uint64_t)edx << 32) | eax;",
+                        f"if (u == 0 || (int64_t)w / (int32_t)u != (int32_t)((int64_t)w / (int32_t)u)) {{ host_trap(c, 0x{a:x}u, \"divide error\"); return; }}",
+                        "t = (uint32_t)((int64_t)w / (int32_t)u); edx = (uint32_t)((int64_t)w % (int32_t)u); eax = t;"]
+            lo, hi = ("(eax & 0xffff)", "") if s == 8 else ("(((edx & 0xffff) << 16) | (eax & 0xffff))", "")
+            if m == "div":
+                q, rr = "t / u", "t % u"
+                ok = f"u != 0 && (t / u) <= {MASK[s]}"
+            else:
+                sx = "(int32_t)(int16_t)t" if s == 8 else "(int32_t)t"
+                d = f"(int32_t)(int8_t)u" if s == 8 else "(int32_t)(int16_t)u"
+                q, rr = f"(uint32_t)({sx} / {d})", f"(uint32_t)({sx} % {d})"
+                lim = 127 if s == 8 else 32767
+                ok = f"u != 0 && ({sx} / {d}) <= {lim} && ({sx} / {d}) >= -{lim + 1}"
+            out = [f"t = {lo}; u = {v};", f"if (!({ok})) {{ host_trap(c, 0x{a:x}u, \"divide error\"); return; }}",
+                   f"r = {q}; v = {rr};"]
+            if s == 8:
+                return out + ["eax = (eax & 0xffff0000u) | (r & 0xff) | ((v & 0xff) << 8);"]
+            return out + ["eax = (eax & 0xffff0000u) | (r & 0xffff); edx = (edx & 0xffff0000u) | (v & 0xffff);"]
+        if m == "cdq":
+            return ["edx = (uint32_t)((int32_t)eax >> 31);"]
+        if m == "cwde":
+            return ["eax = (uint32_t)(int16_t)eax;"]
+        if m == "cbw":
+            return ["eax = (eax & 0xffff0000u) | ((uint32_t)(int8_t)eax & 0xffff);"]
+        if m == "cwd":
+            return ["edx = (edx & 0xffff0000u) | ((eax & 0x8000) ? 0xffff : 0);"]
+        if cc_of(m, "set"):
+            return [p(0, f"(uint32_t)({cc_of(m, 'set')[0]} != 0)")]
+        if cc_of(m, "cmov"):
+            return [f"if ({cc_of(m, 'cmov')[0]}) {{ {p(0, g(1))} }}"]
+        if m == "xchg":
+            return [f"t = {g(0)}; u = {g(1)};", p(0, "u"), p(1, "t")]
+        if m == "xadd":
+            return [f"t = {g(0)}; u = {g(1)};"] + self.arith("add", s, lv) + [p(1, "t"), p(0, "r")]
+        if m == "cmpxchg":
+            acc = {8: "(eax & 0xffu)", 16: "(eax & 0xffffu)", 32: "eax"}[s]
+            accw = {8: "eax = (eax & 0xffffff00u) | u;", 16: "eax = (eax & 0xffff0000u) | u;", 32: "eax = u;"}[s]
+            return [f"t = {acc}; u = {g(0)};"] + self.arith("sub", s, lv) + [f"if (t == u) {{ {p(0, g(1))} }} else {{ {accw} }}"]
+        if m == "bsf":
+            out = [f"t = {g(1)};"]
+            if "z" in lv: out.append("zf = t == 0;")
+            return out + ["if (t) { r = 0; while (!((t >> r) & 1)) r++;", p(0, "r"), "}"]
+        if m == "leave":
+            return ["esp = ebp; ebp = RD32(esp); esp += 4;"]
+        if m == "enter":
+            if ops[1].imm != 0:
+                raise Unsupported("enter with nesting level")
+            return [f"esp -= 4; WR32(esp, ebp); ebp = esp; esp -= 0x{ops[0].imm:x}u;"]
+        if m == "cld":
+            return ["df = 0;"]
+        if m == "std":
+            return ["df = 1;"]
+        if m == "rdtsc":
+            return ["w = host_rdtsc(); eax = (uint32_t)w; edx = (uint32_t)(w >> 32);"]
+        if m == "lahf":
+            return ["eax = (eax & 0xffff00ffu) | ((uint32_t)(sf << 7 | zf << 6 | pf << 2 | 2 | cf) << 8);"]
+        if m == "sahf":
+            return ["t = eax >> 8; sf = (t >> 7) & 1; zf = (t >> 6) & 1; pf = (t >> 2) & 1; cf = t & 1;"]
+        if m == "pushfd":
+            return ["esp -= 4; WR32(esp, (uint32_t)(cf | pf << 2 | zf << 6 | sf << 7 | df << 10 | of << 11 | 2));"]
+        if m == "popfd":
+            return ["t = RD32(esp); esp += 4; cf = t & 1; pf = (t >> 2) & 1; zf = (t >> 6) & 1; sf = (t >> 7) & 1; df = (t >> 10) & 1; of = (t >> 11) & 1;"]
+        if m == "pushal":
+            return ["t = esp; esp -= 32; WR32(esp + 28, eax); WR32(esp + 24, ecx); WR32(esp + 20, edx); WR32(esp + 16, ebx);"
+                    " WR32(esp + 12, t); WR32(esp + 8, ebp); WR32(esp + 4, esi); WR32(esp, edi);"]
+        if m == "popal":
+            return ["edi = RD32(esp); esi = RD32(esp + 4); ebp = RD32(esp + 8); ebx = RD32(esp + 16);"
+                    " edx = RD32(esp + 20); ecx = RD32(esp + 24); eax = RD32(esp + 28); esp += 32;"]
+        if m == "xlatb":
+            return ["eax = (eax & 0xffffff00u) | RD8(ebx + (eax & 0xff));"]
+
+        # ---- string instructions ----
+        words = m.split()
+        base, rep = words[-1], words[0] if len(words) > 1 else ""
+        if base[:4] in ("movs", "stos", "lods", "cmps", "scas") and base[-1] in "bwd" and len(base) == 5:
+            n = {"b": 1, "w": 2, "d": 4}[base[-1]]
+            bits, kind = 8 * n, base[:4]
+            step = f"d = df ? -{n} : {n};"
+            acc = {1: "(eax & 0xffu)", 2: "(eax & 0xffffu)", 4: "eax"}[n]
+            accw = {1: "eax = (eax & 0xffffff00u) | t;", 2: "eax = (eax & 0xffff0000u) | t;", 4: "eax = t;"}[n]
+            body = {
+                "movs": f"WR{bits}(edi, RD{bits}(esi)); esi += d; edi += d;",
+                "stos": f"WR{bits}(edi, {acc}); edi += d;",
+                "lods": f"t = RD{bits}(esi); {accw} esi += d;",
+                "cmps": f"t = RD{bits}(esi); u = RD{bits}(edi); esi += d; edi += d;",
+                "scas": f"t = {acc}; u = RD{bits}(edi); edi += d;",
+            }[kind]
+            fl = " ".join(self.arith("sub", bits, set(ALL) if rep else lv)) if kind in ("cmps", "scas") else ""
+            if not rep:
+                return ["{ int32_t " + step + " " + body + " " + fl + " }"]
+            stop = {"repe": " if (!zf) break;", "repne": " if (zf) break;"}.get(rep, "") if kind in ("cmps", "scas") else ""
+            return ["{ int32_t " + step + f" while (ecx) {{ {body} ecx--; {fl}{stop} }} }}"]
+
+        # ---- control flow ----
+        if m == "jmp":
+            if ops[0].type == x86.X86_OP_IMM:
+                return self.goto(ops[0].imm & 0xffffffff)
+            out = [f"t = {g(0)};"]
+            if a in self.tables:
+                out.append("switch (t) {")
+                for tgt in sorted(set(self.tables[a])):
+                    self.labels.add(tgt)
+                    out.append(f"case 0x{tgt:x}u: goto L_{tgt:08x};")
+                out.append("}")
+            return out + ["SAVE(); call_guest(c, t); return;"]
+        if cc_of(m, "j"):
+            return [f"if ({cc_of(m, 'j')[0]}) {{ {' '.join(self.goto(ops[0].imm & 0xffffffff))} }}"]
+        if m in ("jecxz", "loop", "loope", "loopne"):
+            cond = {"jecxz": "ecx == 0", "loop": "--ecx != 0", "loope": "--ecx != 0 && zf", "loopne": "--ecx != 0 && !zf"}[m]
+            return [f"if ({cond}) {{ {' '.join(self.goto(ops[0].imm & 0xffffffff))} }}"]
+        if m == "call":
+            if ops[0].type == x86.X86_OP_IMM:
+                tgt = ops[0].imm & 0xffffffff
+                self.ext.add(tgt)
+                return [f"esp -= 4; WR32(esp, 0x{nxt:x}u); SAVE(); f_{tgt:08x}(c); LOAD();"]
+            return [f"t = {g(0)}; esp -= 4; WR32(esp, 0x{nxt:x}u); SAVE(); call_guest(c, t); LOAD();"]
+        if m in ("ret", "retn"):
             n = ops[0].imm if ops else 0
             return [f"esp += {4 + n}; SAVE(); return;"]
-        raise NotImplementedError(f"{i.address:#x}: {m} {i.op_str}")
+
+        # ---- x87 ----
+        if m in FCONST:
+            return [f"fpush(c, {FCONST[m]});"]
+        if m == "fld":
+            return [f"d = {self.fsrc(i, ops[0])}; fpush(c, d);"]
+        if m == "fild":
+            return [f"fpush(c, (double)(int{ops[0].size * 8}_t)RD{ops[0].size * 8}({self.addr(i, ops[0])}));"]
+        if m in ("fst", "fstp"):
+            return [self.fdst(i, ops[0], "ST(0)")] + (["fpop(c);"] if m == "fstp" else [])
+        if m in ("fist", "fistp", "fisttp"):
+            n = ops[0].size * 8
+            fn = "ftrunc_int" if m == "fisttp" else "fist"
+            return [f"WR{n}({self.addr(i, ops[0])}, ({'uint64_t' if n == 64 else 'uint32_t'}){fn}(c, ST(0), {n}));"] + (["fpop(c);"] if m != "fist" else [])
+        if m == "fxch":
+            k = int(i.reg_name(ops[-1].reg)[3]) if ops else 1  # capstone lists st(0) first
+            return [f"d = ST(0); ST(0) = ST({k}); ST({k}) = d;"]
+        if m.rstrip("p") in X87_ARITH or (m.startswith("fi") and m[0] + m[2:] in X87_ARITH):
+            pop = m.endswith("p")
+            op = X87_ARITH[m.rstrip("p") if not m.startswith("fi") else m[0] + m[2:]]
+            if m.startswith("fi"):
+                n = ops[0].size * 8
+                dst, src = "ST(0)", f"(double)(int{n}_t)RD{n}({self.addr(i, ops[0])})"
+            elif not ops:
+                dst, src = "ST(1)", "ST(0)"
+            elif len(ops) == 1 and ops[0].type == x86.X86_OP_MEM:
+                dst, src = "ST(0)", self.fsrc(i, ops[0])
+            elif len(ops) == 1:
+                k = self.fsrc(i, ops[0])
+                dst, src = (k, "ST(0)") if pop else ("ST(0)", k)
+            else:
+                dst, src = self.fsrc(i, ops[0]), self.fsrc(i, ops[1])
+            e = f"{src} {op[1]} {dst}" if op.startswith("r") else f"{dst} {op} {src}"
+            return [f"d = {e}; {dst} = d;"] + (["fpop(c);"] if pop else [])
+        if m in ("fcom", "fcomp", "fcompp", "fucom", "fucomp", "fucompp", "ftst"):
+            src = "0.0" if m == "ftst" else (self.fsrc(i, ops[0]) if ops else "ST(1)")
+            npop = 2 if m.endswith("pp") else (1 if m.endswith("p") else 0)
+            return [f"fcom(c, ST(0), {src});"] + ["fpop(c);"] * npop
+        if m in ("fcomi", "fcompi", "fucomi", "fucompi"):
+            out = [f"d = ST(0); d2 = {self.fsrc(i, ops[0])};",
+                   "zf = d == d2 || d != d || d2 != d2; pf = d != d || d2 != d2; cf = d < d2 || pf; sf = of = 0;"]
+            return out + (["fpop(c);"] if "p" in m[4:] else [])
+        if m == "fnstsw":
+            v = "(c->fsw & 0xc7ff) | ((c->top & 7) << 11)"
+            if ops[0].type == x86.X86_OP_REG:
+                return [f"eax = (eax & 0xffff0000u) | {v};"]
+            return [f"WR16({self.addr(i, ops[0])}, {v});"]
+        if m == "fnstcw":
+            return [f"WR16({self.addr(i, ops[0])}, c->fcw);"]
+        if m == "fldcw":
+            return [f"c->fcw = (uint16_t)RD16({self.addr(i, ops[0])});"]
+        if m == "fnclex":
+            return ["c->fsw &= 0x7f00;"]
+        if m == "fninit":
+            return ["c->top = 0; c->fsw = 0; c->fcw = 0x37f;"]
+        unary = {"fchs": "-ST(0)", "fabs": "fabs(ST(0))", "fsqrt": "sqrt(ST(0))", "f2xm1": "exp2(ST(0)) - 1.0",
+                 "frndint": "fround(c, ST(0))", "fscale": "fscale(ST(0), ST(1))", "fprem": "fmod(ST(0), ST(1))"}
+        if m in unary:
+            return [f"ST(0) = {unary[m]};"] + (["c->fsw &= ~0x400;"] if m == "fprem" else [])
+        # the trigonometric instructions leave |x| >= 2^63 unchanged and set C2 instead
+        trig = {"fsin": "ST(0) = sin(d);", "fcos": "ST(0) = cos(d);", "fptan": "ST(0) = tan(d); fpush(c, 1.0);",
+                "fsincos": "ST(0) = sin(d); fpush(c, cos(d));"}
+        if m in trig:
+            return [f"d = ST(0); if (fabs(d) < 9223372036854775808.0) {{ c->fsw &= ~0x400; {trig[m]} }} else c->fsw |= 0x400;"]
+        if m == "fpatan":
+            return ["d = atan2(ST(1), ST(0)); fpop(c); ST(0) = d;"]
+        if m == "fyl2x":
+            return ["d = ST(1) * log2(ST(0)); fpop(c); ST(0) = d;"]
+        if m == "fxam":
+            return ["fxam(c);"]
+
+        # ---- SSE (Pentium III: single precision only) ----
+        if m == "movss":
+            if ops[0].type == x86.X86_OP_MEM:
+                return [f"WR32({self.addr(i, ops[0])}, {self.xmm(i, ops[1])}.u[0]);"]
+            if ops[1].type == x86.X86_OP_MEM:
+                d = self.xmm(i, ops[0])
+                return [f"{d}.u[0] = RD32({self.addr(i, ops[1])}); {d}.u[1] = {d}.u[2] = {d}.u[3] = 0;"]
+            return [f"{self.xmm(i, ops[0])}.u[0] = {self.xmm(i, ops[1])}.u[0];"]
+        if m in ("movaps", "movups", "movntps"):
+            if ops[0].type == x86.X86_OP_MEM:
+                return [f"WRX({self.addr(i, ops[0])}, {self.xmm(i, ops[1])});"]
+            return [f"{self.xmm(i, ops[0])} = {self.xsrc(i, ops[1])};"]
+        if m in ("movlps", "movhps"):
+            k = 0 if m == "movlps" else 2
+            if ops[0].type == x86.X86_OP_MEM:
+                x, ad = self.xmm(i, ops[1]), self.addr(i, ops[0])
+                return [f"WR32({ad}, {x}.u[{k}]); WR32({ad} + 4, {x}.u[{k + 1}]);"]
+            x, ad = self.xmm(i, ops[0]), self.addr(i, ops[1])
+            return [f"{x}.u[{k}] = RD32({ad}); {x}.u[{k + 1}] = RD32({ad} + 4);"]
+        if m in ("movlhps", "movhlps"):
+            d, s2 = self.xmm(i, ops[0]), self.xmm(i, ops[1])
+            if m == "movlhps":
+                return [f"X = {s2}; {d}.u[2] = X.u[0]; {d}.u[3] = X.u[1];"]
+            return [f"X = {s2}; {d}.u[0] = X.u[2]; {d}.u[1] = X.u[3];"]
+        if m in SSE_SCALAR or m in ("minss", "maxss", "sqrtss", "rcpss", "rsqrtss"):
+            d = self.xmm(i, ops[0])
+            sv = f"{self.xmm(i, ops[1])}.f[0]" if ops[1].type == x86.X86_OP_REG else f"RDF32({self.addr(i, ops[1])})"
+            e = {"minss": f"({d}.f[0] < fs ? {d}.f[0] : fs)", "maxss": f"({d}.f[0] > fs ? {d}.f[0] : fs)",
+                 "sqrtss": "sqrtf(fs)", "rcpss": "1.0f / fs", "rsqrtss": "1.0f / sqrtf(fs)"}.get(m)
+            e = e or f"{d}.f[0] {SSE_SCALAR[m]} fs"
+            return [f"{{ float fs = {sv}; {d}.f[0] = {e}; }}"]
+        if m in SSE_PACKED or m in ("minps", "maxps", "sqrtps", "xorps", "andps", "andnps", "orps"):
+            d = self.xmm(i, ops[0])
+            out = [f"X = {self.xsrc(i, ops[1])};"]
+            for k in range(4):
+                e = {"minps": f"({d}.f[{k}] < X.f[{k}] ? {d}.f[{k}] : X.f[{k}])",
+                     "maxps": f"({d}.f[{k}] > X.f[{k}] ? {d}.f[{k}] : X.f[{k}])", "sqrtps": f"sqrtf(X.f[{k}])"}.get(m)
+                if m in ("xorps", "andps", "andnps", "orps"):
+                    op = {"xorps": "^", "andps": "&", "andnps": "&", "orps": "|"}[m]
+                    lhs = f"~{d}.u[{k}]" if m == "andnps" else f"{d}.u[{k}]"
+                    out.append(f"{d}.u[{k}] = {lhs} {op} X.u[{k}];")
+                else:
+                    out.append(f"{d}.f[{k}] = {e or f'{d}.f[{k}] {SSE_PACKED[m]} X.f[{k}]'};")
+            return out
+        if m == "shufps":
+            d, imm = self.xmm(i, ops[0]), ops[2].imm
+            return [f"X = {self.xsrc(i, ops[1])}; Y = {d};",
+                    f"{d}.u[0] = Y.u[{imm & 3}]; {d}.u[1] = Y.u[{(imm >> 2) & 3}]; {d}.u[2] = X.u[{(imm >> 4) & 3}]; {d}.u[3] = X.u[{(imm >> 6) & 3}];"]
+        if m in ("unpcklps", "unpckhps"):
+            d, k = self.xmm(i, ops[0]), (0 if m == "unpcklps" else 2)
+            return [f"X = {self.xsrc(i, ops[1])}; Y = {d};",
+                    f"{d}.u[0] = Y.u[{k}]; {d}.u[1] = X.u[{k}]; {d}.u[2] = Y.u[{k + 1}]; {d}.u[3] = X.u[{k + 1}];"]
+        if m in ("comiss", "ucomiss"):
+            sv = f"{self.xmm(i, ops[1])}.f[0]" if ops[1].type == x86.X86_OP_REG else f"RDF32({self.addr(i, ops[1])})"
+            return [f"d = {self.xmm(i, ops[0])}.f[0]; d2 = {sv};",
+                    "pf = d != d || d2 != d2; zf = d == d2 || pf; cf = d < d2 || pf; sf = of = 0;"]
+        if m == "cvtsi2ss":
+            return [f"{self.xmm(i, ops[0])}.f[0] = (float)(int32_t){g(1)};"]
+        if m in ("cvtss2si", "cvttss2si"):
+            sv = f"{self.xmm(i, ops[1])}.f[0]" if ops[1].type == x86.X86_OP_REG else f"RDF32({self.addr(i, ops[1])})"
+            return [p(0, f"cvt_f2i({sv}, {int(m == 'cvttss2si')})")]
+        if m == "cvtpi2ps":
+            d = self.xmm(i, ops[0])
+            return [f"w = {self.mmsrc(i, ops[1])}; {d}.f[0] = (float)(int32_t)(uint32_t)w; {d}.f[1] = (float)(int32_t)(uint32_t)(w >> 32);"]
+
+        # ---- MMX ----
+        if m in ("movq", "movntq"):
+            if ops[0].type == x86.X86_OP_MEM:
+                return [f"WR64({self.addr(i, ops[0])}, {self.mm(i, ops[1])});"]
+            return [f"{self.mm(i, ops[0])} = {self.mmsrc(i, ops[1])};"]
+        if m == "movd":
+            if ops[0].type == x86.X86_OP_REG and i.reg_name(ops[0].reg).startswith("mm"):
+                return [f"{self.mm(i, ops[0])} = (uint32_t){self.mmsrc(i, ops[1])};"]
+            return [p(0, f"(uint32_t){self.mm(i, ops[1])}")]
+        if m in MMX:
+            return [f"{self.mm(i, ops[0])} = mmx_{m}({self.mm(i, ops[0])}, {self.mmsrc(i, ops[1])});"]
+        if m == "pshufw":
+            return [f"{self.mm(i, ops[0])} = mmx_pshufw({self.mmsrc(i, ops[1])}, 0x{ops[2].imm & 0xff:x}u);"]
+        raise Unsupported(f"{m} {i.op_str}")
 
     def emit(self):
+        self.liveness()
+        addrs = sorted(self.ins)
         body = []
-        for i in self.ins:
-            if i.address in self.targets:
-                body.append(f"L_{i.address:08x}:")
-            body += ["    " + s for s in self.emit_ins(i)] + []
-            body[-1] += f"  /* {i.address:08x} {i.mnemonic} {i.op_str} */"
+        for k, a in enumerate(addrs):
+            i = self.ins[a]
+            try:
+                code = self.emit_ins(i)
+            except Unsupported as e:
+                self.traps.append((a, str(e), f"{i.mnemonic} {i.op_str}"))
+                code = [f'host_trap(c, 0x{a:x}u, "{i.mnemonic} {i.op_str}"); return;']
+            m = self.mnem(i)
+            ends = m in ("jmp", "ret", "retn") or m in TRAP or bool(code and code[-1].endswith("return;"))
+            fall = a + i.size
+            if not ends and (k + 1 == len(addrs) or addrs[k + 1] != fall):
+                code += self.goto(fall)
+            body.append((a, code, f"{a:08x} {i.mnemonic} {i.op_str}".strip()))
+        out = []
+        for a, code, comment in body:
+            if a in self.labels:
+                out.append(f"L_{a:08x}:;")
+            out += ["    " + s for s in code if s]
+            if out and code:
+                out[-1] += f"  /* {comment} */"
+            elif not code:
+                out.append(f"    /* {comment} */")
+        if not addrs:
+            out = [f'    host_trap(c, 0x{self.va:x}u, "no code"); return;']
+            self.traps.append((self.va, "no code", ""))
         head = [f"void f_{self.va:08x}(struct cpu *c)", "{",
-                "    uint32_t eax, ecx, edx, ebx, esp, ebp, esi, edi, r, t, u;",
-                "    int64_t w; int zf, sf, cf, of;", "    (void)t; (void)u; (void)w; (void)cf; (void)of; (void)sf;",
+                "    uint32_t eax, ecx, edx, ebx, esp, ebp, esi, edi, r = 0, t = 0, u = 0, v = 0;",
+                "    uint64_t w = 0; int zf = 0, sf = 0, cf = 0, of = 0, pf = 0, df = 0; double d = 0, d2 = 0; xmm_t X, Y;",
+                "    (void)r; (void)t; (void)u; (void)v; (void)w; (void)zf; (void)sf; (void)cf; (void)of; (void)pf; (void)df;"
+                " (void)d; (void)d2; (void)X; (void)Y;",
                 "    LOAD();"]
-        return head + body + ["}"]
+        return head + out + ["}"]
+
+
+def translate(xbe, starts, only=None):
+    """translate `only` (or every start and every target reached), returns {va: Func}"""
+    dec = Decoder(xbe)
+    known = sorted(starts)
+
+    def end_of(va):
+        k = bisect.bisect_right(known, va)
+        return known[k] if k < len(known) else va + 0x10000
+
+    funcs, work = {}, list(only if only is not None else known)
+    while work:
+        va = work.pop()
+        if va in funcs:
+            continue
+        f = Func(dec, va, end_of(va))
+        f.lines = f.emit()
+        funcs[va] = f
+        if only is None:
+            work += [t for t in f.ext if t not in funcs]
+    return funcs
+
+
+def self_contained(f):
+    """no traps, kernel imports, FS, TSC or unresolved indirect control flow: safe to run natively in a test"""
+    if f.traps or not f.ins:
+        return False
+    for a, i in f.ins.items():
+        m = f.mnem(i)
+        if m == "rdtsc" or (m in ("call", "jmp") and i.operands[0].type != x86.X86_OP_IMM and a not in f.tables):
+            return False
+        for op in i.operands:
+            if op.type == x86.X86_OP_MEM and (op.mem.segment == x86.X86_REG_FS or 0x277180 <= op.mem.disp & 0xffffffff < 0x277380):
+                return False
+    return True
+
+
+def closure_ok(funcs, ok, va, limit=40):
+    seen, work = set(), [va]
+    while work:
+        v = work.pop()
+        if v in seen:
+            continue
+        if v not in ok or len(seen) >= limit:
+            return False
+        seen.add(v)
+        work += funcs[v].ext
+    return True
 
 
 def main(argv):
-    xbe, out, vas = XBE(argv[1]), argv[2], [int(a, 16) for a in argv[3:]]
-    sizes = func_sizes()
-    funcs = [Func(xbe, va, sizes[va]) for va in vas]
-    lines = ["/* generated by tools/recomp.py from the user's default.xbe - do not commit */",
-             '#include "guest.h"']
-    bodies = [f.emit() for f in funcs]
-    for va in sorted({c for f in funcs for c in f.calls} | set(vas)):
+    xbe = XBE(argv[1])
+    if argv[2] == "--all":
+        out = pathlib.Path(argv[3])
+        out.mkdir(parents=True, exist_ok=True)
+        funcs = translate(xbe, func_starts())
+        vas = sorted(funcs)
+        protos = [f"void f_{va:08x}(struct cpu *c);" for va in vas]
+        (out / "gen.h").write_text('#pragma once\n#include "guest.h"\n' + "\n".join(protos) + "\n")
+        per = 300
+        for n in range(0, len(vas), per):
+            lines = ["/* generated by tools/recomp.py from the user's default.xbe - do not commit */", '#include "gen.h"']
+            for va in vas[n:n + per]:
+                lines += [""] + funcs[va].lines
+            (out / f"gen_{n // per:03d}.c").write_text("\n".join(lines) + "\n")
+        table = ['#include "gen.h"', "const struct guest_func g_funcs[] = {"]
+        table += [f"    {{0x{va:08x}u, f_{va:08x}}}," for va in vas]
+        table += ["};", f"const unsigned g_nfuncs = {len(vas)};"]
+        (out / "table.c").write_text("\n".join(table) + "\n")
+        traps = [(va, a, why, txt) for va in vas for a, why, txt in funcs[va].traps]
+        kinds = collections.Counter(why.split()[0] for _, _, why, _ in traps)
+        rep = [f"functions: {len(vas)} ({len(vas) - len(func_starts())} found as jump/call targets)",
+               f"instructions: {sum(len(f.ins) for f in funcs.values())}",
+               f"host_trap sites: {len(traps)} in {len({t[0] for t in traps})} functions", ""]
+        rep += [f"{n:6d} {k}" for k, n in kinds.most_common()] + [""]
+        rep += [f"{va:08x} {a:08x} {why} | {txt}" for va, a, why, txt in traps]
+        (out / "report.txt").write_text("\n".join(rep) + "\n")
+        print("\n".join(rep[:4 + len(kinds)]))
+        starts = func_starts()  # fragments found only as jump targets are not callable on their own
+        ok = {va for va in vas if self_contained(funcs[va])}
+        closed = [va for va in vas if va in starts and closure_ok(funcs, ok, va)]
+        (out / "testable.h").write_text("".join(f"0x{va:08x}u,\n" for va in closed))
+        print(f"self-contained for differential testing: {len(closed)}")
+        return
+    vas = [int(x, 16) for x in argv[3:]]
+    funcs = translate(xbe, func_starts(), only=vas)
+    lines = ["/* generated by tools/recomp.py from the user's default.xbe - do not commit */", '#include "guest.h"']
+    for va in sorted({t for f in funcs.values() for t in f.ext} | set(vas)):
         lines.append(f"void f_{va:08x}(struct cpu *c);")
-    for b in bodies:
-        lines += [""] + b
-    pathlib.Path(out).write_text("\n".join(lines) + "\n")
+    for va in vas:
+        lines += [""] + funcs[va].lines
+    pathlib.Path(argv[2]).write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
