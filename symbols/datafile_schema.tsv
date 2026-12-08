@@ -152,17 +152,17 @@
 00070680	FUN_00070680	listed_int		
 00070930	FUN_00070930	callback	matrix1dx	<string>
 00070930	FUN_00070930	listed_int		
-00070a40	FUN_00070a40	callback		0027bfb8,<string>,iVar1,0
-00070a40	FUN_00070a40	enum_list	LogicType	+8
-00070a40	FUN_00070a40	float	FitnessTestMultiplier	+0x20
-00070a40	FUN_00070a40	int	FastestTimeWarp	+0x1c
-00070a40	FUN_00070a40	int	SlowestTimeWarp	+0x18
+00070a40	cFitnessChooser_register_fields	callback		0027bfb8,<string>,iVar1,0
+00070a40	cFitnessChooser_register_fields	enum_list	LogicType	+8
+00070a40	cFitnessChooser_register_fields	float	FitnessTestMultiplier	+0x20
+00070a40	cFitnessChooser_register_fields	int	FastestTimeWarp	+0x1c
+00070a40	cFitnessChooser_register_fields	int	SlowestTimeWarp	+0x18
 00070d20	FUN_00070d20	callback	animChooselist	<string>
 00070d50	FUN_00070d50	callback		
 00070d80	FUN_00070d80	listed_int		
-00070db0	FUN_00070db0	bool	ChooseByRadius	+0x38
-00070db0	FUN_00070db0	callback	matrixcircleradius	<string>
-00070db0	FUN_00070db0	listed_int		
+00070db0	cCircleRadiusChooser_register_fields	bool	ChooseByRadius	+0x38
+00070db0	cCircleRadiusChooser_register_fields	callback	matrixcircleradius	<string>
+00070db0	cCircleRadiusChooser_register_fields	listed_int		
 00070e90	FUN_00070e90	callback	actionstatusanimpairlist	<string>
 00072130	FUN_00072130	bool	enabled	+4
 00072390	FUN_00072390	float	Direction	+4
@@ -173,14 +173,14 @@
 00072660	FUN_00072660	float	MinWarpPercent	+4
 000727d0	FUN_000727d0	bool	enabled	+4
 000727d0	FUN_000727d0	listed_int		
-00072880	FUN_00072880	bool	direction	+7
-00072880	FUN_00072880	bool	enabled	+4
-00072880	FUN_00072880	bool	timespace	+5
-00072880	FUN_00072880	bool		
-00072960	FUN_00072960	bool	enabled	+4
-00072960	FUN_00072960	bool	heading_warp	+0xe
-00072960	FUN_00072960	bool	use_current_start_end	+0xc
-00072960	FUN_00072960	bool	y_warp	+0xd
+00072880	cCycleTimeSpaceWarp_register_fields	bool	direction	+7
+00072880	cCycleTimeSpaceWarp_register_fields	bool	enabled	+4
+00072880	cCycleTimeSpaceWarp_register_fields	bool	timespace	+5
+00072880	cCycleTimeSpaceWarp_register_fields	bool		
+00072960	cLimbLockWarp_register_fields	bool	enabled	+4
+00072960	cLimbLockWarp_register_fields	bool	heading_warp	+0xe
+00072960	cLimbLockWarp_register_fields	bool	use_current_start_end	+0xc
+00072960	cLimbLockWarp_register_fields	bool	y_warp	+0xd
 00072ab0	cLaunchBall_register_fields	bool	AddLaunch	+0x20
 00072ab0	cLaunchBall_register_fields	enum_list	LaunchPitch	+0x24
 00072ab0	cLaunchBall_register_fields	enum_list	LaunchStrength	+0x28

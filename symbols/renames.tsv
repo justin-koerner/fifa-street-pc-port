@@ -1778,3 +1778,8 @@ address	name
 000667a0	ai_entry_run_to_location
 00042310	ai_entry_set_idle
 00012340	angle_diff_wrapped
+00070db0	cCircleRadiusChooser_register_fields
+00077f90	cCircleRadiusChooser_choose
+00070a40	cFitnessChooser_register_fields
+00072880	cCycleTimeSpaceWarp_register_fields
+00072960	cLimbLockWarp_register_fields
