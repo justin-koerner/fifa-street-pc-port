@@ -41,6 +41,8 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 - [ ] Skinning and animation playback
 - [ ] Audio decode (EA ADPCM streams, sound banks)
 - [ ] Apt UI player or re-implementation of the 100+ screens
+- [ ] Recompiler: translate the x86 code of your own `default.xbe` to C at build time (generated code is never committed)
+- [ ] All 11,109 functions translate, compile and link
 - [ ] Render abstraction layer and kernel shim
 - [ ] Boot to the main menu
 - [ ] Load a pitch and render a match scene
