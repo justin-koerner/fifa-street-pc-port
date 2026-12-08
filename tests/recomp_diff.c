@@ -1,0 +1,245 @@
+/* Differential test (docs/recompiler.md, milestone 2): the XBE image is mapped at its real
+   addresses inside this 32-bit process, so g_mem is 0 and the original machine code and the
+   recompiled C run on the very same memory. For every self-contained function (testable.h from
+   tools/recomp.py --all) it runs both with the same random registers, stack and data, then
+   compares registers, stack pointer, x87 result and all memory they could have written.
+   The recompiled side runs first and cases where it faults are skipped. Windows cannot deliver a
+   fault out of the original code here, so a fault on the original side alone ends the run, as does
+   a case that hangs; both name the function.
+   Windows already uses the low addresses of a normal process, so this is a DLL loaded by
+   tests/recomp_diff_host.c, an executable based at 0x10000 whose own image reserves the range. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <windows.h>
+#include <shellapi.h>
+#include "guest.h"
+
+static const uint32_t funcs[] = {
+#include "testable.h"
+};
+
+#define IMG_LO 0x10000u
+#define IMG_HI 0x320000u
+#define DATA_LO 0x2bdfc0u /* .data, the image's writable part */
+#define DATA_HI 0x30925cu
+#define SCRATCH 0x20000u   /* bytes of random data the pointers point into */
+#define STACK 0x10000u
+
+static uint8_t *scratch, *stack_lo;
+static uint8_t snap_data[DATA_HI - DATA_LO], snap_scr[SCRATCH], snap_stk[STACK];
+static uint8_t rec_data[DATA_HI - DATA_LO], rec_scr[SCRATCH], rec_stk[STACK];
+
+static uint32_t rng = 12345;
+static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
+
+static uint32_t value(void) /* a plausible argument: pointer into scratch, small int, float or noise */
+{
+    switch (rnd() % 5) {
+    case 0: case 1: return (uint32_t)(uintptr_t)scratch + (rnd() % (SCRATCH - 0x1000) & ~3u);
+    case 2: return rnd() % 16;
+    case 3: { float f = (float)((int)(rnd() % 2001) - 1000) / 37.0f; uint32_t u; memcpy(&u, &f, 4); return u; }
+    default: return rnd();
+    }
+}
+
+/* shared with the inline assembly: globals only, never ebp-relative */
+static uint32_t in_r[8], out_r[8], target, saved_esp, out_esp;
+static uint8_t fpu_out[108];
+
+static __declspec(naked) void native_call(void)
+{
+    __asm {
+        pushad
+        mov saved_esp, esp
+        fninit
+        mov esp, in_r[16]
+        mov eax, in_r[0]
+        mov ecx, in_r[4]
+        mov edx, in_r[8]
+        mov ebx, in_r[12]
+        mov esi, in_r[24]
+        mov edi, in_r[28]
+        mov ebp, in_r[20]
+        call dword ptr [target]
+        mov out_r[0], eax
+        mov out_r[4], ecx
+        mov out_r[8], edx
+        mov out_r[12], ebx
+        mov out_r[20], ebp
+        mov out_r[24], esi
+        mov out_r[28], edi
+        mov out_esp, esp
+        fnsave fpu_out
+        mov esp, saved_esp
+        popad
+        ret
+    }
+}
+
+static struct cpu cc;
+static int run_recomp(void)
+{
+    __try { call_guest(&cc, target); return 1; }
+    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+}
+
+/* a case that runs longer than 3 s ends the run and names the function */
+static volatile DWORD case_start;
+static const char *volatile phase = "";
+static DWORD WINAPI watchdog(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        Sleep(500);
+        DWORD t0 = case_start;
+        if (t0 && GetTickCount() - t0 > 3000) {
+            printf("HANG %08x in the %s code\n", target, phase);
+            fflush(stdout);
+            TerminateProcess(GetCurrentProcess(), 3);
+        }
+    }
+}
+
+static void save(uint8_t *d, uint8_t *s, uint8_t *k)
+{
+    memcpy(d, (void *)(uintptr_t)DATA_LO, sizeof snap_data); memcpy(s, scratch, SCRATCH); memcpy(k, stack_lo, STACK);
+}
+static void restore(uint8_t *d, uint8_t *s, uint8_t *k)
+{
+    memcpy((void *)(uintptr_t)DATA_LO, d, sizeof snap_data); memcpy(scratch, s, SCRATCH); memcpy(stack_lo, k, STACK);
+}
+
+static double st0_native(void)
+{
+    uint64_t mant; uint16_t se;
+    memcpy(&mant, fpu_out + 28, 8); memcpy(&se, fpu_out + 36, 2);
+    uint32_t e = se & 0x7fff;
+    double v = e == 0x7fff ? NAN : (e == 0 && mant == 0) ? 0.0 : ldexp((double)mant, (int)e - 16383 - 63);
+    return (se & 0x8000) ? -v : v;
+}
+
+static int load_xbe(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) { perror(path); return 0; }
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    uint8_t *d = malloc(size);
+    fseek(f, 0, SEEK_SET);
+    if (!d || fread(d, 1, size, f) != (size_t)size) { fclose(f); return 0; }
+    fclose(f);
+    uint32_t base, n, sh;
+    memcpy(&base, d + 0x104, 4); memcpy(&n, d + 0x11c, 4); memcpy(&sh, d + 0x120, 4);
+    for (uint32_t k = 0; k < n; k++) {
+        uint32_t s[5];
+        memcpy(s, d + sh - base + k * 56, sizeof s); /* flags, va, vsize, raw offset, raw size */
+        memcpy((void *)(uintptr_t)s[1], d + s[3], s[4] < s[2] ? s[4] : s[2]);
+    }
+    free(d);
+    return 1;
+}
+
+static int run(int argc, char **argv)
+{
+    if (argc < 2) { fprintf(stderr, "usage: recomp_diff <default.xbe> [cases per function] [first index]\n"); return 2; }
+    int cases = argc > 2 ? atoi(argv[2]) : 20;
+    DWORD old;
+    if (!VirtualProtect((void *)(uintptr_t)IMG_LO, IMG_HI - IMG_LO, PAGE_EXECUTE_READWRITE, &old)) {
+        fprintf(stderr, "host image does not cover %#x-%#x (error %lu)\n", IMG_LO, IMG_HI, GetLastError());
+        return 2;
+    }
+    g_mem = 0; /* guest address == host address */
+    if (!load_xbe(argv[1])) return 2;
+    scratch = VirtualAlloc(NULL, SCRATCH, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    uint32_t stack_top = (uint32_t)(uintptr_t)stack_lo + STACK - 0x100;
+    save(snap_data, snap_scr, snap_stk);
+    CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
+
+    int nf = (int)(sizeof funcs / sizeof *funcs), bad_funcs = 0, compared = 0, skipped = 0;
+    setvbuf(stdout, NULL, _IONBF, 0);
+    int from = argc > 3 ? atoi(argv[3]) : 0; /* resume after a function that ended the run */
+    uint32_t only = getenv("DIFF_ONLY") ? strtoul(getenv("DIFF_ONLY"), NULL, 16) : 0;
+    for (int fi = from; fi < nf; fi++) {
+        int bad = 0;
+        target = funcs[fi];
+        if (only && target != only) continue;
+        fprintf(stderr, "%d %08x %d %d\n", fi, target, compared, skipped); /* the last line names the function if the run ends */
+        fflush(stderr);
+        for (int k = 0; k < cases && !bad; k++) {
+            restore(snap_data, snap_scr, snap_stk);
+            for (uint32_t *p = (uint32_t *)scratch; p < (uint32_t *)(scratch + SCRATCH); p++) *p = value();
+            uint32_t sp = stack_top;
+            for (int a = 0; a < 8; a++) { sp -= 4; *(uint32_t *)(uintptr_t)sp = value(); }
+            for (int r = 0; r < 8; r++) in_r[r] = value();
+            in_r[4] = sp; /* esp: points at the arguments; the call pushes the return address */
+            static uint8_t dd0[sizeof snap_data], s0[SCRATCH], k0[STACK]; /* this case's start state */
+            save(dd0, s0, k0);
+
+            memset(&cc, 0, sizeof cc);
+            cc.eax = in_r[0]; cc.ecx = in_r[1]; cc.edx = in_r[2]; cc.ebx = in_r[3];
+            cc.esp = sp - 4; *(uint32_t *)(uintptr_t)cc.esp = 0; /* return address slot like the native call */
+            cc.ebp = in_r[5]; cc.esi = in_r[6]; cc.edi = in_r[7];
+            cc.fcw = 0x37f;
+            phase = "recompiled";
+            case_start = GetTickCount() | 1;
+            int rec_ok = run_recomp();
+            case_start = 0;
+            if (!rec_ok) { skipped++; continue; }
+            save(rec_data, rec_scr, rec_stk);
+            restore(dd0, s0, k0);
+            phase = "original";
+            case_start = GetTickCount() | 1;
+            native_call(); /* a fault here ends the process: the recompiled code did not fault */
+            case_start = 0;
+            compared++;
+            char why[160] = "";
+            if (out_r[0] != cc.eax && !((out_r[0] ^ cc.eax) & ~0x3fu)) sprintf(why, "eax bits 0-5 only (x87 exception flags if eax holds fnstsw): %08x vs %08x", out_r[0], cc.eax);
+            else if (out_r[0] != cc.eax) sprintf(why, "eax %08x vs %08x", out_r[0], cc.eax);
+            else if (out_esp != cc.esp) sprintf(why, "esp delta %d vs %d", (int)(out_esp - sp), (int)(cc.esp - sp));
+            else if (out_r[3] != cc.ebx || out_r[5] != cc.ebp || out_r[6] != cc.esi || out_r[7] != cc.edi) sprintf(why, "callee-saved register");
+            else if (memcmp(rec_data, (void *)(uintptr_t)DATA_LO, sizeof rec_data)) sprintf(why, ".data differs");
+            else if (memcmp(rec_scr, scratch, SCRATCH)) {
+                int o = 0; while (rec_scr[o] == scratch[o]) o++;
+                sprintf(why, "scratch differs at +%x", o);
+            } else {
+                uint16_t sw; memcpy(&sw, fpu_out + 4, 2);
+                unsigned ntop = (sw >> 11) & 7;
+                if (ntop != cc.top) sprintf(why, "x87 top %u vs %u", ntop, cc.top);
+                else if (ntop == 7) {
+                    double a = st0_native(), b = cc.st[7];
+                    if (!(a == b || (a != a && b != b) || fabs(a - b) <= 1e-6 * fabs(a))) sprintf(why, "st0 %g vs %g", a, b);
+                }
+            }
+            if (*why) {
+                printf("MISMATCH %08x case %d: %s\n", target, k, why);
+                bad = 1;
+                if (only) { /* DIFF_ONLY: show the inputs */
+                    printf("  in  eax %08x ecx %08x edx %08x ebx %08x ebp %08x esi %08x edi %08x\n  args", in_r[0], in_r[1], in_r[2], in_r[3], in_r[5], in_r[6], in_r[7]);
+                    for (int a = 0; a < 8; a++) { uint32_t v = *(uint32_t *)(uintptr_t)(sp + 4 * a); float f; memcpy(&f, &v, 4); printf(" %08x(%g)", v, f); }
+                    printf("\n");
+                }
+            }
+        }
+        bad_funcs += bad;
+    }
+    printf("%d functions, %d cases compared, %d skipped (recompiled code faulted), %d functions mismatched\n", nf, compared, skipped, bad_funcs);
+    return bad_funcs != 0;
+}
+
+/* called by the host executable; never returns there, because loading the XBE overwrites the host's code */
+__declspec(dllexport) void diff_main(void)
+{
+    int argc, rc;
+    wchar_t **wargv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    char **argv = calloc(argc + 1, sizeof *argv);
+    for (int k = 0; k < argc; k++) {
+        int n = WideCharToMultiByte(CP_ACP, 0, wargv[k], -1, NULL, 0, NULL, NULL);
+        argv[k] = malloc(n);
+        WideCharToMultiByte(CP_ACP, 0, wargv[k], -1, argv[k], n, NULL, NULL);
+    }
+    uint8_t guest_stack[STACK]; /* on the thread stack: SEH refuses to unwind from a foreign stack */
+    stack_lo = guest_stack;
+    rc = run(argc, argv);
+    fflush(stdout); fflush(stderr);
+    TerminateProcess(GetCurrentProcess(), rc); /* ExitProcess would read the overwritten host headers */
+}

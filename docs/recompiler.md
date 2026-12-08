@@ -1,26 +1,47 @@
-# Recompiler design (milestone 1)
+# Recompiler design
 
 Goal: translate the x86 code of the user's own `default.xbe` into C at build time. The generated C is never committed; it is produced on the user's machine from their disc.
 
 ## Inputs
 - `default.xbe` from the user's extracted disc (read at build time only).
-- `symbols/functions.tsv`: function start addresses and sizes (addresses only, no code bytes).
+- `symbols/functions.tsv` and `symbols/pending_functions.tsv`: function start addresses (addresses only, no code bytes).
 
 ## Generated code model
-- **Guest memory**: one byte array `g_mem`; a guest address `a` is `g_mem + a`. Loads and stores go through `RD8/16/32` and `WR8/16/32` (`src/runtime/guest.h`). Guest pointers stay 32-bit values, so the same code works in 32- and 64-bit hosts.
-- **CPU state**: `struct cpu` holds the eight general registers and the flags. Each generated function `void f_XXXXXXXX(struct cpu *c)` copies the registers it uses into C locals, works on locals and writes them back before returning or calling. The C compiler removes flag computations nobody reads.
-- **Stack**: lives in guest memory, `esp` is a guest address, so the original stack layout (arguments at `[esp+4]`, saved registers) is kept exactly. A direct `call` pushes a return-address placeholder, calls the C function, and the callee's `ret n` pops it plus `n` bytes.
-- **Control flow**: one C label per instruction that is a jump target; `jcc` becomes `if (cond) goto L_<addr>`.
-- **Flags**: computed per instruction into locals (ZF, SF, CF, OF); conditions use the x86 definitions (e.g. `jl` = SF != OF).
-- **Unsupported instructions**: the generator stops with the address and mnemonic. Coverage grows instruction by instruction; nothing is guessed.
+- **Guest memory**: one byte array `g_mem`; a guest address `a` is `g_mem + a`. Loads and stores go through `RD8/16/32/64` and `WR8/16/32/64` (`src/runtime/guest.h`). Guest pointers stay 32-bit values, so the same code works in 32- and 64-bit hosts.
+- **CPU state**: `struct cpu` holds the eight general registers, the FS base, the x87 stack (`st[8]`, `top`, status and control word), eight SSE and eight MMX registers. Each generated function `void f_XXXXXXXX(struct cpu *c)` copies the general registers into C locals, works on locals and writes them back before returning or calling.
+- **Decoding**: recursive descent from each function start, so data between functions is never decoded. Every jump or call target outside the current function becomes a function of its own.
+- **Stack**: lives in guest memory, `esp` is a guest address, so the original stack layout is kept exactly. A `call` pushes the real return address, calls the C function, and the callee's `ret n` pops it plus `n` bytes.
+- **Control flow**: one C label per jump target; `jcc` becomes `if (cond) goto L_<addr>`. A jump out of the function becomes a tail call (`SAVE(); f_X(c); return;`). Indirect calls and jumps go through `call_guest`, a binary search over the table of all translated functions. A `jmp [reg*4 + table]` whose table entries point into the function becomes a `switch` over the entries read from the XBE.
+- **Flags**: ZF, SF, CF, OF and PF are C locals. A liveness pass over each function emits only the flags a later instruction can read (conditional jumps, `setcc`, `cmovcc`, `adc`/`sbb`, `lahf`, `pushfd`); calls and returns end liveness.
+- **Sub-registers and sizes**: 8-, 16- and 32-bit operands with the x86 flag rules per size; partial register writes keep the other bits.
+- **x87**: the stack is `double st[8]` with a TOP index; `fnstsw` builds the status word from C0/C2/C3 and TOP, so the compiler's `fnstsw ax; test ah, ...` and `sahf` compare idioms work unchanged. Integer stores round per the FCW rounding field. 80-bit loads and stores convert to and from double (`rd_f80`, `wr_f80`).
+- **SSE/MMX**: the Xbox CPU is a Pentium III, so SSE is single precision only; MMX operations are helpers in `src/runtime/runtime.c`.
+- **Privileged or unknown instructions** (`in`/`out`, `wbinvd`, `cli`, `int3` padding reached through fall-through, ...) become `host_trap(c, addr, text)`; `report.txt` in the build directory lists every site.
+
+## Runtime
+`src/runtime/runtime.c`: guest memory pointer, `call_guest` dispatch, `host_trap`, `rdtsc`, x87 rounding and conversion helpers, MMX helpers. Calls to kernel imports and unknown targets are logged; the kernel and D3D shims replace this in milestone 3.
+
+## Building
+- `scripts\recomp-build.cmd <default.xbe>`: translates every function (`tools/recomp.py --all`), compiles the C with MSVC x86 and links it with the runtime and `tests/recomp_link.c`, which maps the XBE sections and calls `hash_djb2` through the dispatch table.
+- `scripts\recomp-test.cmd <default.xbe>`: milestone-1 check of a single function.
 
 ## Verification
-`tests/recomp_test.c` (32-bit build) checks a translated function against the original machine code: the test copies the original bytes of the function from the user's XBE into executable memory and calls them directly (x86 on x86), then calls the generated C with the same inputs in guest memory and compares the results. Only leaf functions without absolute addresses can be run this way; it is a test oracle, not part of the port.
+- `tests/recomp_test.c` runs the original bytes of `hash_djb2` next to the generated C (28 inputs).
+- `scripts\recomp-diff.cmd <default.xbe> [cases]` is the broad differential test. `tests/recomp_diff_host.c` is an executable fixed at 0x10000 whose own image reserves the XBE's address range; it loads `recomp_diff.dll`, which copies the XBE sections to their real addresses. With `g_mem = 0` the original machine code and the recompiled C run on the same memory. For every self-contained function (no kernel imports, FS, `rdtsc`, unresolved indirect control flow, traps, and only such callees) it runs both with the same random registers, stack and data, then compares `eax`, `esp`, callee-saved registers, `.data`, the scratch memory the pointers point into, and the x87 result. The recompiled side runs first; cases where it faults are skipped. A fault on the original side only, or a hang, ends the process; `tests/recomp_diff_run.py` records it and resumes with the next function.
 
 ## Milestones
-1. One leaf function (`hash_djb2` 0x229010) translates, compiles and matches the original on test inputs.
-2. All functions translate and link (missing pieces become logged stubs).
+1. One leaf function (`hash_djb2` 0x229010) translates, compiles and matches the original on test inputs. Done.
+2. All functions translate, compile and link; missing pieces become logged stubs. Done, see Status.
 3. Host runtime runs the entry point until the first unimplemented shim call.
 
-## Open (later milestones)
-x87 (80-bit temporaries, FNSTSW/SAHF compares), indirect calls and the 224 indirect tail jumps, switch tables, SEH via `FS:[0]`, SSE/MMX.
+## Status (2026-12-09)
+- 11,350 functions translated (11,109 from the symbol lists plus targets found while decoding), 703,697 instructions; 48 `host_trap` sites (privileged instructions, `int3` padding, one `paddb` form). The C compiles with MSVC x86 without warnings and links.
+- Differential test, 10 random cases per function: 4,475 self-contained functions, 18,299 cases compared, 25,673 skipped because the random input made the recompiled code fault, 22 functions skipped because they loop forever on random input.
+- Findings: 50 functions differ in a result, 36 of them only in bits 0-5 of `eax` after `fnstsw` (x87 exception flags, not modelled yet). The other 14: x87 extremes where the original gives NaN and the translation infinity (0x11a10, 0x159260, 0x26c001), a borderline x87 compare (0x2c110, 0x2c160, likely 80-bit vs double precision), CRT float helpers around 0x23a220-0x23da7c, and memory differences in 0x17e70 and 0x1a6a10. 23 functions fault only in the original code; the ones checked are artefacts of random input (unchecked jump-table index, `movaps` on an unaligned random pointer, Ghidra function starts that are epilogue fragments).
+- The test found and fixed three translation errors: `fxch` swapped the wrong register, `fsin`/`fcos`/`fptan`/`fsincos` must leave |x| >= 2^63 unchanged and set C2, and `fscale` overflowed its exponent.
+
+## Known limits
+- x87 exception flags (status word bits 0-5) are not modelled.
+- x87 values are doubles, not 80-bit; precision control in the FCW is ignored.
+- `call_guest` only finds function starts; a computed jump into the middle of a function is logged.
+- SEH via `FS:[0]` is translated as plain memory accesses; exception dispatch itself is a later runtime task.

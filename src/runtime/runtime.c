@@ -1,0 +1,193 @@
+/* Runtime support for recompiled code: dispatch, traps and instruction helpers (docs/recompiler.md). */
+#include "guest.h"
+#include <stdio.h>
+#include <intrin.h>
+
+uint8_t *g_mem;
+
+void call_guest(struct cpu *c, uint32_t target)
+{
+    unsigned lo = 0, hi = g_nfuncs;
+    while (lo < hi) {
+        unsigned mid = (lo + hi) / 2;
+        if (g_funcs[mid].va < target) lo = mid + 1; else hi = mid;
+    }
+    if (lo < g_nfuncs && g_funcs[lo].va == target) { g_funcs[lo].fn(c); return; }
+    /* ponytail: kernel imports (0x80000000 | ordinal) and unknown targets only log; the kernel shim replaces this */
+    fprintf(stderr, "call_guest: no function at %08x\n", target);
+    c->esp += 4; /* behave like an immediate ret */
+}
+
+void host_trap(struct cpu *c, uint32_t addr, const char *what)
+{
+    (void)c;
+    fprintf(stderr, "host_trap at %08x: %s\n", addr, what);
+}
+
+uint64_t host_rdtsc(void) { return __rdtsc(); }
+
+double rd_f80(uint32_t a)
+{
+    uint64_t mant = RD64(a);
+    uint32_t se = RD16(a + 8), e = se & 0x7fff;
+    double v;
+    if (e == 0x7fff) v = (mant << 1) ? NAN : INFINITY;
+    else if (e == 0 && mant == 0) v = 0.0;
+    else v = ldexp((double)mant, (int)e - 16383 - 63);
+    return (se & 0x8000) ? -v : v;
+}
+
+void wr_f80(uint32_t a, double v)
+{
+    uint64_t mant = 0;
+    uint32_t se = signbit(v) ? 0x8000 : 0;
+    double m = fabs(v);
+    if (isnan(v)) { mant = 0xc000000000000000ull; se |= 0x7fff; }
+    else if (isinf(v)) { mant = 0x8000000000000000ull; se |= 0x7fff; }
+    else if (m != 0.0) {
+        int e;
+        double f = frexp(m, &e); /* m = f * 2^e, f in [0.5, 1) */
+        mant = (uint64_t)ldexp(f, 64);
+        se |= (uint32_t)(e - 1 + 16383);
+    }
+    WR64(a, mant);
+    WR16(a + 8, se);
+}
+
+double fround(struct cpu *c, double v)
+{
+    switch ((c->fcw >> 10) & 3) {
+    case 0: return nearbyint(v); /* host default is round to nearest even */
+    case 1: return floor(v);
+    case 2: return ceil(v);
+    default: return trunc(v);
+    }
+}
+
+double fscale(double a, double b)
+{
+    double e = trunc(b);
+    if (e != e) return e;
+    return ldexp(a, e > 100000 ? 100000 : e < -100000 ? -100000 : (int)e); /* beyond double range either way */
+}
+
+static int64_t to_int(double r, int bits)
+{
+    double lim = ldexp(1.0, bits - 1);
+    if (r != r || r >= lim || r < -lim) return bits == 64 ? INT64_MIN : -(int64_t)lim;
+    return (int64_t)r;
+}
+
+int64_t fist(struct cpu *c, double v, int bits) { return to_int(fround(c, v), bits); }
+int64_t ftrunc_int(struct cpu *c, double v, int bits) { (void)c; return to_int(trunc(v), bits); }
+
+void fxam(struct cpu *c)
+{
+    double v = ST(0);
+    uint16_t cc;
+    if (isnan(v)) cc = 0x0100;
+    else if (isinf(v)) cc = 0x0500;
+    else if (v == 0.0) cc = 0x4000;
+    else if (fpclassify(v) == FP_SUBNORMAL) cc = 0x4400;
+    else cc = 0x0400;
+    c->fsw = (uint16_t)((c->fsw & ~0x4700) | cc | (signbit(v) ? 0x0200 : 0));
+}
+
+uint32_t cvt_f2i(float v, int truncate)
+{
+    double r = truncate ? trunc((double)v) : nearbyint((double)v);
+    if (r != r || r >= 2147483648.0 || r < -2147483648.0) return 0x80000000u;
+    return (uint32_t)(int32_t)r;
+}
+
+/* MMX: lanes of 8, 16 or 32 bits in a uint64_t */
+#define LANE(x, bits, k) (((x) >> ((k) * (bits))) & ((1ull << (bits)) - 1))
+static uint64_t lanes(uint64_t a, uint64_t b, int bits, int64_t (*op)(int64_t, int64_t, int))
+{
+    uint64_t r = 0;
+    for (int k = 0; k < 64 / bits; k++)
+        r |= ((uint64_t)op((int64_t)LANE(a, bits, k), (int64_t)LANE(b, bits, k), bits) & ((1ull << bits) - 1)) << (k * bits);
+    return r;
+}
+static int64_t sx(int64_t v, int bits) { return (int64_t)(v << (64 - bits)) >> (64 - bits); }
+static int64_t op_add(int64_t a, int64_t b, int bits) { (void)bits; return a + b; }
+static int64_t op_sub(int64_t a, int64_t b, int bits) { (void)bits; return a - b; }
+static int64_t op_addus(int64_t a, int64_t b, int bits) { int64_t r = a + b, m = (1ll << bits) - 1; return r > m ? m : r; }
+static int64_t op_mulh(int64_t a, int64_t b, int bits) { return (sx(a, bits) * sx(b, bits)) >> bits; }
+
+uint64_t mmx_paddb(uint64_t a, uint64_t b) { return lanes(a, b, 8, op_add); }
+uint64_t mmx_paddw(uint64_t a, uint64_t b) { return lanes(a, b, 16, op_add); }
+uint64_t mmx_paddd(uint64_t a, uint64_t b) { return lanes(a, b, 32, op_add); }
+uint64_t mmx_paddusb(uint64_t a, uint64_t b) { return lanes(a, b, 8, op_addus); }
+uint64_t mmx_psubw(uint64_t a, uint64_t b) { return lanes(a, b, 16, op_sub); }
+uint64_t mmx_pmulhw(uint64_t a, uint64_t b) { return lanes(a, b, 16, op_mulh); }
+uint64_t mmx_pand(uint64_t a, uint64_t b) { return a & b; }
+uint64_t mmx_por(uint64_t a, uint64_t b) { return a | b; }
+uint64_t mmx_pxor(uint64_t a, uint64_t b) { return a ^ b; }
+
+uint64_t mmx_pmaddwd(uint64_t a, uint64_t b)
+{
+    uint64_t r = 0;
+    for (int k = 0; k < 2; k++) {
+        int64_t s = sx(LANE(a, 16, 2 * k), 16) * sx(LANE(b, 16, 2 * k), 16)
+                  + sx(LANE(a, 16, 2 * k + 1), 16) * sx(LANE(b, 16, 2 * k + 1), 16);
+        r |= ((uint64_t)s & 0xffffffffull) << (32 * k);
+    }
+    return r;
+}
+
+static uint64_t pack(uint64_t a, uint64_t b, int from, int to, int64_t lo, int64_t hi)
+{
+    uint64_t r = 0;
+    int n = 64 / from;
+    for (int k = 0; k < 2 * n; k++) {
+        int64_t v = sx(LANE(k < n ? a : b, from, k % n), from);
+        v = v < lo ? lo : v > hi ? hi : v;
+        r |= ((uint64_t)v & ((1ull << to) - 1)) << (k * to);
+    }
+    return r;
+}
+uint64_t mmx_packssdw(uint64_t a, uint64_t b) { return pack(a, b, 32, 16, -32768, 32767); }
+uint64_t mmx_packuswb(uint64_t a, uint64_t b) { return pack(a, b, 16, 8, 0, 255); }
+
+static uint64_t unpack(uint64_t a, uint64_t b, int bits, int high)
+{
+    uint64_t r = 0;
+    int n = 32 / bits, off = high ? n : 0;
+    for (int k = 0; k < n; k++)
+        r |= (LANE(a, bits, k + off) << (2 * k * bits)) | (LANE(b, bits, k + off) << ((2 * k + 1) * bits));
+    return r;
+}
+uint64_t mmx_punpckldq(uint64_t a, uint64_t b) { return unpack(a, b, 32, 0); }
+uint64_t mmx_punpckhdq(uint64_t a, uint64_t b) { return unpack(a, b, 32, 1); }
+uint64_t mmx_punpcklwd(uint64_t a, uint64_t b) { return unpack(a, b, 16, 0); }
+uint64_t mmx_punpckhwd(uint64_t a, uint64_t b) { return unpack(a, b, 16, 1); }
+
+static uint64_t shift(uint64_t a, uint64_t n, int bits, int kind) /* kind 0 left, 1 logical right, 2 arithmetic right */
+{
+    uint64_t r = 0;
+    if (n >= (uint64_t)bits && kind != 2) return 0;
+    for (int k = 0; k < 64 / bits; k++) {
+        int64_t v = (int64_t)LANE(a, bits, k);
+        if (kind == 0) v = v << n;
+        else if (kind == 1) v = (int64_t)((uint64_t)v >> n);
+        else v = sx(v, bits) >> (n >= (uint64_t)bits ? bits - 1 : n);
+        r |= ((uint64_t)v & (bits == 64 ? ~0ull : (1ull << bits) - 1)) << (k * bits);
+    }
+    return r;
+}
+uint64_t mmx_psrlq(uint64_t a, uint64_t n) { return n > 63 ? 0 : a >> n; }
+uint64_t mmx_psllq(uint64_t a, uint64_t n) { return n > 63 ? 0 : a << n; }
+uint64_t mmx_psrad(uint64_t a, uint64_t n) { return shift(a, n, 32, 2); }
+uint64_t mmx_psrld(uint64_t a, uint64_t n) { return shift(a, n, 32, 1); }
+uint64_t mmx_pslld(uint64_t a, uint64_t n) { return shift(a, n, 32, 0); }
+uint64_t mmx_psraw(uint64_t a, uint64_t n) { return shift(a, n, 16, 2); }
+uint64_t mmx_psrlw(uint64_t a, uint64_t n) { return shift(a, n, 16, 1); }
+uint64_t mmx_psllw(uint64_t a, uint64_t n) { return shift(a, n, 16, 0); }
+
+uint64_t mmx_pshufw(uint64_t a, uint32_t imm)
+{
+    uint64_t r = 0;
+    for (int k = 0; k < 4; k++) r |= LANE(a, 16, (imm >> (2 * k)) & 3) << (16 * k);
+    return r;
+}
