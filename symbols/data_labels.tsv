@@ -885,3 +885,4 @@ address	name
 00302618	Start_hash
 00302620	LeaveCurrent_hash
 002dc6c0	g_beat_interaction
+0030261c	End_hash

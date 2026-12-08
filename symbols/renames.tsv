@@ -1560,7 +1560,7 @@ address	name
 00088040	player_sharp_turn_update
 00083c10	player_onetimer_start
 00087a70	player_dribble_turn_update
-0007cec0	player_is_trapping
+0007cec0	player_trap_ball_reached
 00082ae0	player_trap_start
 0007c270	player_kick_anim_select
 0007c650	player_move_anim_select
@@ -1770,3 +1770,8 @@ address	name
 0007e6d0	beat_reaction_goal_ctor
 0007e950	header_block_goal_ctor
 0007c080	kick_goal_ctor_b
+002351a0	anim_predict_event_time
+00073360	player_set_param_copy
+0007cad0	goal_set_target_heading
+0007cb50	goal_clamp_target_heading
+0007b430	anim_set_pick_nearest
