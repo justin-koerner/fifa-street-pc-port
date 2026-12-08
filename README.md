@@ -14,12 +14,12 @@ An open-source, native PC port (and later a remaster) of **FIFA Street (2005)**,
 
 ## Current status
 
-Rough estimates by the maintainers, not measured percentages. Last updated 2026-12-06.
+Rough estimates by the maintainers, not measured percentages, except the function counts, which are taken from the Ghidra project. Rows describe analysis plus tooling; no port code exists yet (`src/` is empty). Last updated 2026-12-08.
 
 | Area | Progress | State |
 |---|---|---|
 | Disc / archive access | `█████████░` ~90% | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
-| Binary analysis (`default.xbe`) | `██░░░░░░░░` ~15% | 1,268 of 11,109 functions named, ~390 vtables grouped, XDK/D3D calls identified |
+| Binary analysis (`default.xbe`) | `███░░░░░░░` ~25% | 2,801 of 11,109 functions named (2,071 descriptive names; 509 structural `<Class>_vfN` vtable-slot names; 176 known only by source file; 45 thunks), 235 class vtables labelled, field schemas of 126 datafile classes extracted, XDK/D3D calls identified |
 | Textures and UI art | `███████░░░` ~70% | SHPX `.xsh` sheets decoded; fonts `.xfn` decoded (6 glyph bytes open) |
 | 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on 63 models: heads, hair, tops) |
 | Animations | `████████░░` ~80% | All 4 curve types decoded and exported (18 banks, 2644 animations); skinning solved (3-bone blend tables, palette = inverse bind x pose, `skinpose` poses torso/head/legs from a bank key frame); timing/blending between keys and hair not done |
@@ -27,8 +27,8 @@ Rough estimates by the maintainers, not measured percentages. Last updated 2026-
 | Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
 | Audio | `█████░░░░░` ~45% | EA-XA streams decode (mono/stereo/4-ch, split into streams), bank directory names listed (partial); not yet checked by ear, bank-to-stream mapping open |
 | Rendering layer (D3D8 → modern API) | `█░░░░░░░░░` ~10% | Engine command interpreter understood; no renderer code yet |
-| Game logic / gameplay | `░░░░░░░░░░` ~0% | not started |
-| Input, networking, save games | `░░░░░░░░░░` ~0% | not started |
+| Game logic / gameplay | `██░░░░░░░░` ~15% | Analysis only: ball simulation (1/60 s, gravity, drag, materials), goal framework (all 13 goal classes), team AI states and ball-owner handlers, beat/skill-move interaction, per-player animation parameters with their original names, anim event timing. No port code |
+| Input, networking, save games | `██░░░░░░░░` ~15% | Analysis only: pad mapping and input recorder, Xbox save library mapped (mount, find, create, read/write, signature), profile serializer located. Networking not looked at. No port code |
 | **Playable build** | `░░░░░░░░░░` **0%** | – |
 
 ## Roadmap
