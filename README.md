@@ -42,6 +42,7 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 - [ ] Audio decode (EA ADPCM streams, sound banks)
 - [ ] Apt UI player or re-implementation of the 100+ screens
 - [ ] Recompiler: translate the x86 code of your own `default.xbe` to C at build time (generated code is never committed)
+  - [x] Milestone 1: `tools/recomp.py` translates `hash_djb2`; the 32-bit differential test (`scripts/recomp-test.cmd`) matches the original machine code on 28/28 inputs
 - [ ] All 11,109 functions translate, compile and link
 - [ ] Render abstraction layer and kernel shim
 - [ ] Boot to the main menu
@@ -54,9 +55,9 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 |---|---|
 | `tools/` | Python tools for the original formats: `xiso`, `bigtool`, `xsh`, `xfn`, `eagl`, `animbank`, `animcurve`, `animexport`, `skel`, `schl`, `abk`, `nv2avs`, `skin`, `skinpose`, `gltfplayer`, `playerbuild`, `hsvtune`, `apt`, `aptconst`, `adf`, `loc`, `datafile`, plus Ghidra scripts in `tools/ghidra/` |
 | `symbols/` | Names and addresses recovered from the binary (functions, data labels, vtables) |
-| `docs/` | AI policy |
+| `docs/` | AI policy, recompiler design (`recompiler.md`) |
 | `scripts/` | Build and headless-run helpers for Ghidra |
-| `src/` | Port source (empty so far) |
+| `src/` | Port source: `runtime/guest.h` (guest memory and CPU state for recompiled code) |
 
 Findings that are not verified against the binary are marked as such in the tools and docs.
 
