@@ -1775,3 +1775,6 @@ address	name
 0007cad0	goal_set_target_heading
 0007cb50	goal_clamp_target_heading
 0007b430	anim_set_pick_nearest
+000667a0	ai_entry_run_to_location
+00042310	ai_entry_set_idle
+00012340	angle_diff_wrapped
