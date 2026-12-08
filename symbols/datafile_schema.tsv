@@ -140,18 +140,18 @@
 0006f560	cClothTunables_register_fields	group_end		
 0006f560	cClothTunables_register_fields	group_end		
 0006f560	cClothTunables_register_fields	group_end		
-0006fc20	FUN_0006fc20	callback	matrix2d	<string>
-0006fc20	FUN_0006fc20	listed_int		
+0006fc20	cMatrixChooser_register_fields	callback	matrix2d	<string>
+0006fc20	cMatrixChooser_register_fields	listed_int		
 0006fea0	FUN_0006fea0	callback		
 000700c0	FUN_000700c0	callback	playerIDs	<string>
 000701c0	FUN_000701c0	callback	playerIDs	<string>
 000701c0	FUN_000701c0	listed_int	sigtype	+4
 00070460	FUN_00070460	callback	eventanimpairlist	<string>
 00070490	FUN_00070490	callback	footanimpairlist	<string>
-00070680	FUN_00070680	callback	matrix2pi	<string>
-00070680	FUN_00070680	listed_int		
-00070930	FUN_00070930	callback	matrix1dx	<string>
-00070930	FUN_00070930	listed_int		
+00070680	cCircleChooser_register_fields	callback	matrix2pi	<string>
+00070680	cCircleChooser_register_fields	listed_int		
+00070930	cLinearChooser_register_fields	callback	matrix1dx	<string>
+00070930	cLinearChooser_register_fields	listed_int		
 00070a40	cFitnessChooser_register_fields	callback		0027bfb8,<string>,iVar1,0
 00070a40	cFitnessChooser_register_fields	enum_list	LogicType	+8
 00070a40	cFitnessChooser_register_fields	float	FitnessTestMultiplier	+0x20

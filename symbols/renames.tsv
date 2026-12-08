@@ -1783,3 +1783,9 @@ address	name
 00070a40	cFitnessChooser_register_fields
 00072880	cCycleTimeSpaceWarp_register_fields
 00072960	cLimbLockWarp_register_fields
+00070930	cLinearChooser_register_fields
+00070680	cCircleChooser_register_fields
+0006fc20	cMatrixChooser_register_fields
+00076b90	cLinearChooser_choose
+00075cc0	cCircleChooser_choose
+00081250	cMatrixChooser_choose
