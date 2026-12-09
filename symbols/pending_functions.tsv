@@ -231,3 +231,29 @@ address	name	basis
 002682cf	dsound_static_init_2682cf	C++ static initializer: entry of the CRT initializer table at 0x2be430
 00269aef	dsound_static_init_269aef	C++ static initializer: entry of the CRT initializer table at 0x2be434
 00269afa	dsound_static_init_269afa	C++ static initializer: entry of the CRT initializer table at 0x2be438
+001a0700	D3DDevice_SetVertexShaderConstant	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+002500c0	D3DDevice_SetRenderState_PSTextureModes	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+002503f0	D3DDevice_SetRenderState_EdgeAntiAlias	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250530	D3DDevice_SetRenderState_FrontFace	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250570	D3DDevice_SetRenderState_NormalizeNormals	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250700	D3DDevice_SetRenderState_ZBias	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250780	D3DDevice_SetRenderState_LogicOp	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250830	D3DDevice_SetRenderState_BackFillMode	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250890	D3DDevice_SetRenderState_TwoSidedLighting	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00250910	D3DDevice_SetRenderState_VertexBlend	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251580	D3DDevice_SetRenderState_StencilCullEnable	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251630	D3DDevice_SetRenderState_DoNotCullUncompressed	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251650	D3DDevice_SetRenderState_MultiSampleMode	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251680	D3DDevice_SetRenderState_MultiSampleRenderTargetMode	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251730	D3DDevice_SetRenderState_MultiSampleMask	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251780	D3DDevice_SetRenderState_SampleAlpha	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00251bb0	D3DDevice_InsertCallback	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00252ad0	D3DDevice_SetGammaRamp	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00252cd0	D3DDevice_GetVisibilityTestResult	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00252d40	D3DDevice_SetVerticalBlankCallback	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00253ae0	D3DDevice_SetIndices	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00253ba0	D3DDevice_BeginVisibilityTest	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00253c40	D3DDevice_EndVisibilityTest	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00257e20	D3DResource_IsBusy	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00258030	D3DDevice_CreateIndexBuffer2	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra
+00265f6c	DSound_CRefCount_AddRef	XbSymbolDatabase function signature; reached only through a pointer table (render-state setters) or not seen by Ghidra

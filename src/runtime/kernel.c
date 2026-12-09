@@ -400,7 +400,7 @@ static uint64_t k_MmQueryAllocationSize(struct cpu *c) { return mem_size(ARG(0))
 static uint64_t k_MmPersistContiguousMemory(struct cpu *c) { (void)c; return 0; }
 static uint64_t k_MmSetAddressProtect(struct cpu *c) { (void)c; return 0; }
 static uint64_t k_MmQueryAddressProtect(struct cpu *c) { (void)c; return 4; /* PAGE_READWRITE */ }
-static uint64_t k_MmGetPhysicalAddress(struct cpu *c) { return ARG(0); /* guest addresses double as physical */ }
+static uint64_t k_MmGetPhysicalAddress(struct cpu *c) { return ARG(0) & 0x0fffffffu; /* low guest addresses double as physical; 0x80000000+ is the physical view */ }
 static uint64_t k_MmClaimGpuInstanceMemory(struct cpu *c) { if (ARG(1)) WR32(ARG(1), 0); return GUEST_MEM_SIZE; }
 
 static uint32_t pool_next, pool_end;
@@ -748,7 +748,38 @@ static uint64_t k_DbgPrint(struct cpu *c) /* cdecl: the caller pops */
 static uint64_t k_XeLoadSection(struct cpu *c) { WR32(ARG(0) + 0x1c, RD32(ARG(0) + 0x1c) + 1); return STATUS_SUCCESS; } /* every section is loaded at start */
 static uint64_t k_XeUnloadSection(struct cpu *c) { WR32(ARG(0) + 0x1c, RD32(ARG(0) + 0x1c) - 1); return STATUS_SUCCESS; }
 
-static uint64_t k_nothing(struct cpu *c) { (void)c; return 0; } /* no PC counterpart: shutdown notify, cache size, FPU state, dashboard framebuffer */
+static uint64_t k_nothing(struct cpu *c) { (void)c; return 0; } /* no PC counterpart: shutdown notify, cache size, FPU state, dashboard framebuffer, display mode (the window shows the frames) */
+
+/* Device interrupts (only the GPU's, from D3D CMiniport_InitHardware) never fire on the PC: the render
+   layer delivers what they would signal. Vector = level + 0x30 and IRQL = 27 - level follow the Xbox
+   kernel's convention (unverified here; nothing reads them back). KINTERRUPT: ServiceRoutine 0,
+   ServiceContext 4, Connected 0x10. */
+static uint64_t k_HalGetInterruptVector(struct cpu *c) { WR8(ARG(1), 27 - ARG(0)); return ARG(0) + 0x30; }
+static uint64_t k_KeInitializeInterrupt(struct cpu *c) { WR32(ARG(0), ARG(1)); WR32(ARG(0) + 4, ARG(2)); WR8(ARG(0) + 0x10, 0); return 0; }
+static uint64_t k_KeConnectInterrupt(struct cpu *c) { WR8(ARG(0) + 0x10, 1); return 1; }
+static uint64_t k_KeDisconnectInterrupt(struct cpu *c) { WR8(ARG(0) + 0x10, 0); return 1; }
+/* HalReadWritePCISpace(Bus, Slot, Register, Buffer, Length, Write): there is no Xbox PCI device behind it on
+   the PC (the only caller programs the GPU, D3D CMiniport_InitHardware); reads give zeros, writes are dropped */
+static uint64_t k_HalReadWritePCISpace(struct cpu *c) { if (!ARG(5)) memset(g_mem + ARG(3), 0, ARG(4)); return 0; }
+/* AvSendTVEncoderOption(RegisterBase, Option, Param, Result): only option 6 (AV capabilities, from D3D
+   0x258b05) has an answer: the cable type in the low byte plus the factory AV region (setting 0x103). The
+   SCART pack value 3 follows the XDK's AV_PACK numbering (unverified here). Other options drive the TV
+   encoder chip, which the PC does not have. */
+static uint64_t k_AvSendTVEncoderOption(struct cpu *c)
+{
+    if (ARG(1) == 6 && ARG(3)) WR32(ARG(3), 0x00800300u | 3);
+    else if (ARG(3)) WR32(ARG(3), 0);
+    return 0;
+}
+static uint64_t k_KeSynchronizeExecution(struct cpu *c) /* SynchronizeRoutine(SynchronizeContext), stdcall */
+{
+    uint32_t esp = c->esp, routine = ARG(1), ctx = ARG(2);
+    c->esp -= 4; WR32(c->esp, ctx);
+    c->esp -= 4; WR32(c->esp, 0);
+    call_guest(c, routine);
+    c->esp = esp;
+    return c->eax & 0xff;
+}
 
 /* KDPC: Type 0 (19), Inserted 2, DeferredRoutine 0xc, DeferredContext 0x10, SystemArgument1/2 0x14/0x18.
    KTIMER: DISPATCHER_HEADER (Type 8/9, SignalState 4), DueTime 0x10, Dpc 0x20, Period 0x24. */
@@ -767,6 +798,22 @@ static void run_dpc(uint32_t dpc, uint32_t arg1, uint32_t arg2)
     call_guest(c, RD32(dpc + 0xc)); /* DeferredRoutine(Dpc, DeferredContext, SystemArgument1, SystemArgument2), stdcall */
     c->esp = esp;
     self = saved;
+}
+/* a host event (the render layer's vertical blank) runs a guest thiscall routine at DISPATCH_LEVEL, like the
+   DPC of a device interrupt */
+void kernel_dpc_call(uint32_t func, uint32_t this_ptr)
+{
+    gil_enter();
+    struct gthread *saved = self;
+    self = dpc_thread;
+    struct cpu *c = &dpc_thread->c;
+    uint32_t esp = c->esp;
+    c->ecx = this_ptr;
+    c->esp -= 4; WR32(c->esp, 0);
+    call_guest(c, func);
+    c->esp = esp;
+    self = saved;
+    gil_leave();
 }
 static void CALLBACK dpc_work(PTP_CALLBACK_INSTANCE inst, void *dpc)
 {
@@ -838,24 +885,24 @@ static uint64_t k_KeCancelTimer(struct cpu *c)
 #define K(ord, name, nargs, fn) { ord, nargs, #name, fn }
 static const struct { uint16_t ord; int16_t nargs; const char *name; kfn fn; } table[] = {
     /* nargs: dwords stdcall pops; -1 cdecl; -2 fastcall (ecx/edx, nothing on the stack) */
-    K(1, AvGetSavedDataAddress, 0, k_nothing), K(2, AvSendTVEncoderOption, 4, NULL), K(3, AvSetDisplayMode, 6, NULL),
+    K(1, AvGetSavedDataAddress, 0, k_nothing), K(2, AvSendTVEncoderOption, 4, k_AvSendTVEncoderOption), K(3, AvSetDisplayMode, 6, k_nothing),
     K(4, AvSetSavedDataAddress, 1, k_nothing), K(8, DbgPrint, -1, k_DbgPrint), K(15, ExAllocatePoolWithTag, 2, k_ExAllocatePoolWithTag),
     K(17, ExFreePool, 1, k_ExFreePool), K(23, ExQueryPoolBlockSize, 1, k_ExQueryPoolBlockSize),
     K(24, ExQueryNonVolatileSetting, 5, k_ExQueryNonVolatileSetting), K(37, FscSetCacheSize, 1, k_nothing),
-    K(44, HalGetInterruptVector, 2, NULL), K(46, HalReadWritePCISpace, 6, NULL), K(47, HalRegisterShutdownNotification, 2, k_nothing),
+    K(44, HalGetInterruptVector, 2, k_HalGetInterruptVector), K(46, HalReadWritePCISpace, 6, k_HalReadWritePCISpace), K(47, HalRegisterShutdownNotification, 2, k_nothing),
     K(49, HalReturnToFirmware, 1, k_HalReturnToFirmware), K(65, IoCreateDevice, 6, NULL), K(67, IoCreateSymbolicLink, 2, k_IoCreateSymbolicLink),
     K(69, IoDeleteSymbolicLink, 1, k_IoDeleteSymbolicLink), K(74, IoInvalidDeviceRequest, 2, NULL), K(81, IoStartNextPacket, 1, NULL),
     K(83, IoStartPacket, 3, NULL), K(87, IofCompleteRequest, -2, NULL), K(91, IoDismountVolumeByName, 1, NULL),
-    K(95, KeBugCheck, 1, NULL), K(97, KeCancelTimer, 1, k_KeCancelTimer), K(98, KeConnectInterrupt, 1, NULL),
-    K(99, KeDelayExecutionThread, 3, k_KeDelayExecutionThread), K(100, KeDisconnectInterrupt, 1, NULL),
-    K(107, KeInitializeDpc, 3, k_KeInitializeDpc), K(109, KeInitializeInterrupt, 7, NULL), K(113, KeInitializeTimerEx, 2, k_KeInitializeTimerEx),
+    K(95, KeBugCheck, 1, NULL), K(97, KeCancelTimer, 1, k_KeCancelTimer), K(98, KeConnectInterrupt, 1, k_KeConnectInterrupt),
+    K(99, KeDelayExecutionThread, 3, k_KeDelayExecutionThread), K(100, KeDisconnectInterrupt, 1, k_KeDisconnectInterrupt),
+    K(107, KeInitializeDpc, 3, k_KeInitializeDpc), K(109, KeInitializeInterrupt, 7, k_KeInitializeInterrupt), K(113, KeInitializeTimerEx, 2, k_KeInitializeTimerEx),
     K(119, KeInsertQueueDpc, 3, k_KeInsertQueueDpc), K(124, KeQueryBasePriorityThread, 1, k_KeQueryBasePriorityThread),
     K(125, KeQueryInterruptTime, 0, k_KeQueryInterruptTime), K(128, KeQuerySystemTime, 1, k_KeQuerySystemTime),
     K(129, KeRaiseIrqlToDpcLevel, 0, k_KeRaiseIrqlToDpcLevel), K(137, KeRemoveQueueDpc, 1, k_KeRemoveQueueDpc),
     K(139, KeRestoreFloatingPointState, 1, k_nothing), K(142, KeSaveFloatingPointState, 1, k_nothing),
     K(143, KeSetBasePriorityThread, 2, k_KeSetBasePriorityThread), K(145, KeSetEvent, 3, k_KeSetEvent),
     K(149, KeSetTimer, 4, k_KeSetTimer), K(150, KeSetTimerEx, 5, k_KeSetTimerEx), K(151, KeStallExecutionProcessor, 1, k_KeStallExecutionProcessor),
-    K(153, KeSynchronizeExecution, 3, NULL), K(158, KeWaitForMultipleObjects, 8, k_KeWaitForMultipleObjects),
+    K(153, KeSynchronizeExecution, 3, k_KeSynchronizeExecution), K(158, KeWaitForMultipleObjects, 8, k_KeWaitForMultipleObjects),
     K(159, KeWaitForSingleObject, 5, k_KeWaitForSingleObject), K(160, KfRaiseIrql, -2, k_KfRaiseIrql), K(161, KfLowerIrql, -2, k_KfLowerIrql),
     K(165, MmAllocateContiguousMemory, 1, k_MmAllocateContiguousMemory), K(166, MmAllocateContiguousMemoryEx, 5, k_MmAllocateContiguousMemoryEx),
     K(168, MmClaimGpuInstanceMemory, 2, k_MmClaimGpuInstanceMemory), K(171, MmFreeContiguousMemory, 1, k_MmFreeContiguousMemory),
