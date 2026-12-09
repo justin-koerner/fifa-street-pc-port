@@ -225,3 +225,9 @@ address	name	basis
 0024fd80	FUN_0024fd80	gap in Ghidra coverage; address taken by push/mov imm32 (callback/vtable-style reference)
 0024feb0	FUN_0024feb0	gap in Ghidra coverage; address taken by push/mov imm32 (callback/vtable-style reference)
 0006cd00	ai_state_BallOwnerLuring_update	vtable slot 3 of the BallOwnerLuring state class (0x27ad5c); no function exists in Ghidra yet
+0015ba3a	xapi_main_thread_startup	StartRoutine passed by entry (0x15baae) to PsCreateSystemThreadEx; calls main 0x11e160(0,0,0)
+00270a85	xpp_static_init_270a85	C++ static initializer: entry of the CRT initializer table at 0x2be428
+002682c4	dsound_static_init_2682c4	C++ static initializer: entry of the CRT initializer table at 0x2be42c
+002682cf	dsound_static_init_2682cf	C++ static initializer: entry of the CRT initializer table at 0x2be430
+00269aef	dsound_static_init_269aef	C++ static initializer: entry of the CRT initializer table at 0x2be434
+00269afa	dsound_static_init_269afa	C++ static initializer: entry of the CRT initializer table at 0x2be438
