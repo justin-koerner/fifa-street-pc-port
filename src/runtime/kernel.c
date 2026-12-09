@@ -28,10 +28,24 @@
 static int trace;
 static char disc_root[MAX_PATH], data_root[MAX_PATH];
 
-/* ---- global lock: one guest thread runs at a time ---- */
-static CRITICAL_SECTION gil;
-static void gil_enter(void) { EnterCriticalSection(&gil); }
-static void gil_leave(void) { LeaveCriticalSection(&gil); }
+/* ---- global lock: one guest thread runs at a time ----
+   A FIFO ticket lock: a thread that leaves and enters again queues behind the waiting ones. The running
+   thread hands over while others wait (kernel_preempt) at kernel calls and at the backward jumps of the
+   generated code (PREEMPT in guest.h). The Xbox scheduler preempts; without the hand-over a guest thread
+   that never blocks starves timers, DPCs and every other thread (the frontend's message loop 0x1bfe3a
+   waits for ticks that the timer thread delivers). */
+#pragma comment(lib, "synchronization.lib")
+static volatile LONG gil_next, gil_serving;
+volatile long g_gil_waiting;
+static void gil_enter(void)
+{
+    LONG my = InterlockedIncrement(&gil_next) - 1, cur;
+    if (gil_serving == my) return;
+    InterlockedIncrement(&g_gil_waiting);
+    while ((cur = gil_serving) != my) WaitOnAddress(&gil_serving, &cur, sizeof cur, INFINITE);
+    InterlockedDecrement(&g_gil_waiting);
+}
+static void gil_leave(void) { InterlockedIncrement(&gil_serving); WakeByAddressAll((void *)&gil_serving); }
 
 /* ---- guest memory: kernel area bump allocator, page allocator for the heap ---- */
 static uint32_t kernel_next = KERNEL_AREA;
@@ -185,7 +199,6 @@ static struct gthread *new_thread(uint32_t start, uint32_t context, uint32_t sys
 
 void kernel_boot(uint32_t entry, uint32_t stack_size)
 {
-    InitializeCriticalSection(&gil);
     all_ended = CreateEventA(NULL, TRUE, FALSE, NULL);
     struct gthread *t = new_thread(entry, 0, 0, stack_size, 0, 0);
     dpc_thread = new_thread(0, 0, 0, 0x4000, 0, 0);
@@ -827,6 +840,7 @@ static void CALLBACK timer_fired(PTP_CALLBACK_INSTANCE inst, void *timer, PTP_TI
     (void)inst; (void)tp;
     uint32_t t = (uint32_t)(uintptr_t)timer;
     gil_enter();
+    if (trace) fprintf(stderr, "[%lu] timer %08x fires\n", GetCurrentThreadId(), t);
     WR32(t + 4, 1);
     SetEvent(obj_by_body(t)->h);
     if (!RD32(t + 0x24)) WR8(t + 3, 0); /* one-shot timers leave the timer queue */
@@ -932,9 +946,16 @@ static const struct { uint16_t ord; int16_t nargs; const char *name; kfn fn; } t
     K(358, HalIsResetOrShutdownPending, 0, k_nothing), K(359, IoMarkIrpMustComplete, 1, NULL), K(360, HalInitiateShutdown, 0, NULL),
 };
 
+/* hand over to waiting threads; not inside a DPC or at raised IRQL, which the game uses as a lock */
+void kernel_preempt(void)
+{
+    if (self && self != dpc_thread && !RD8(self->kpcr + 0x24)) { gil_leave(); gil_enter(); }
+}
+
 void kernel_call(struct cpu *c, uint32_t ord)
 {
     WR32(v_KeTickCount, GetTickCount());
+    if (g_gil_waiting) kernel_preempt();
     for (size_t k = 0; k < sizeof table / sizeof *table; k++) {
         if (table[k].ord != ord) continue;
         if (!table[k].fn) {

@@ -335,12 +335,14 @@ class Func:
     def goto(self, target):
         if target in self.ins:
             self.labels.add(target)
-            return [f"goto L_{target:08x};"]
+            # a backward jump closes a loop: let a waiting guest thread run (preemption, guest.h)
+            return [f"{'PREEMPT(); ' if target <= self.cur else ''}goto L_{target:08x};"]
         return self.tail(target)
 
     # ---- instructions --------------------------------------------------------------------------
     def emit_ins(self, i):
         m, ops, lv, a = self.mnem(i), i.operands, self.live_out[i.address], i.address
+        self.cur = a
         nxt = a + i.size
         if m in TRAP:
             raise Unsupported(m)
@@ -568,7 +570,7 @@ class Func:
                 return self.goto(ops[0].imm & 0xffffffff)
             out = [f"t = {g(0)};"]
             if a in self.tables:
-                out.append("switch (t) {")
+                out.append(("PREEMPT(); " if min(self.tables[a]) <= a else "") + "switch (t) {")
                 for tgt in sorted(set(self.tables[a])):
                     self.labels.add(tgt)
                     out.append(f"case 0x{tgt:x}u: goto L_{tgt:08x};")

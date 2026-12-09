@@ -59,6 +59,12 @@ void lib_call(struct cpu *c, uint32_t addr);               /* function of the XD
 uint64_t host_rdtsc(void);
 uint32_t host_port_in(uint32_t port);
 
+/* preemption: generated code checks before every backward jump whether another guest thread waits for the
+   global lock (kernel.c) and hands over then, as the Xbox scheduler would preempt a busy loop */
+extern volatile long g_gil_waiting;
+void kernel_preempt(void);
+#define PREEMPT() (g_gil_waiting ? kernel_preempt() : (void)0)
+
 #define LOAD() (eax = c->eax, ecx = c->ecx, edx = c->edx, ebx = c->ebx, esp = c->esp, ebp = c->ebp, esi = c->esi, edi = c->edi)
 #define SAVE() (c->eax = eax, c->ecx = ecx, c->edx = edx, c->ebx = ebx, c->esp = esp, c->ebp = ebp, c->esi = esi, c->edi = edi)
 
