@@ -131,9 +131,10 @@ class Func:
             if not self.inside(t):
                 break
             out.append(t)
-        # CRT memcpy/memmove: `neg ecx; jmp [ecx*4 + table]` indexes entries below the table address
+        # CRT memcpy/memmove: `neg ecx; jmp [ecx*4 + table]` (and `sub ecx, 4; jb` -> `jmp [ecx*4 + table]` at
+        # 0x23ae04, whose table address holds code) index entries below the table address
         p = self.dec.at(i.address - 2)
-        if p is not None and p.mnemonic == "neg" and p.operands[0].type == x86.X86_OP_REG and p.operands[0].reg == op.mem.index:
+        if not out or p is not None and p.mnemonic == "neg" and p.operands[0].type == x86.X86_OP_REG and p.operands[0].reg == op.mem.index:
             back = 1
             while back <= 64:
                 t = struct.unpack("<I", self.dec.xbe.read(a - 4 * back, 4))[0]
