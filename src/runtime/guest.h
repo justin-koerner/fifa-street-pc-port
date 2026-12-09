@@ -55,7 +55,9 @@ double fround(struct cpu *c, double v); /* round per FCW rounding control */
 void call_guest(struct cpu *c, uint32_t target);           /* indirect call/jump to guest code */
 extern void (*g_kernel)(struct cpu *c, uint32_t ordinal);  /* kernel import handler (kernel.c) */
 void host_trap(struct cpu *c, uint32_t addr, const char *what); /* privileged or unsupported instruction */
+void lib_call(struct cpu *c, uint32_t addr);               /* function of the XDK D3D8 or input library: host layer (d3d.c) */
 uint64_t host_rdtsc(void);
+uint32_t host_port_in(uint32_t port);
 
 #define LOAD() (eax = c->eax, ecx = c->ecx, edx = c->edx, ebx = c->ebx, esp = c->esp, ebp = c->ebp, esi = c->esi, edi = c->edi)
 #define SAVE() (c->eax = eax, c->ecx = ecx, c->edx = edx, c->ebx = ebx, c->esp = esp, c->ebp = ebp, c->esi = esi, c->edi = edi)

@@ -7,8 +7,11 @@
 uint8_t *g_mem;
 void (*g_kernel)(struct cpu *c, uint32_t ordinal); /* set by the kernel shim; tests run without it */
 
+__declspec(thread) uint32_t g_last_indirect; /* last indirect call target of this thread, for crash reports */
+
 void call_guest(struct cpu *c, uint32_t target)
 {
+    g_last_indirect = target;
     unsigned lo = 0, hi = g_nfuncs;
     while (lo < hi) {
         unsigned mid = (lo + hi) / 2;
@@ -25,9 +28,14 @@ void host_trap(struct cpu *c, uint32_t addr, const char *what)
 {
     (void)c;
     fprintf(stderr, "host_trap at %08x: %s\n", addr, what);
+    if (g_kernel) exit(7); /* the translation ends the function here: continuing would corrupt the caller */
 }
 
 uint64_t host_rdtsc(void) { return __rdtsc(); }
+
+/* `in` from an Xbox hardware port. The one reached so far is 0x80c0 in the D3D vertical-blank handler
+   (0x2594ad), whose bit 5 tells the interlaced field; the PC has no such port and reads 0 (unverified) */
+uint32_t host_port_in(uint32_t port) { (void)port; return 0; }
 
 double rd_f80(uint32_t a)
 {

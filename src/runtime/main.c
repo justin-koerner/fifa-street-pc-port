@@ -16,6 +16,8 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
     uintptr_t access = e->ExceptionRecord->NumberParameters > 1 ? e->ExceptionRecord->ExceptionInformation[1] : 0;
     fprintf(stderr, "host exception %08lx at %p, access address %p (guest %08x)\n", e->ExceptionRecord->ExceptionCode,
             e->ExceptionRecord->ExceptionAddress, (void *)access, (uint32_t)(access - (uintptr_t)g_mem));
+    extern __declspec(thread) uint32_t g_last_indirect;
+    fprintf(stderr, "last indirect call on this thread: %08x\n", g_last_indirect);
     HANDLE proc = GetCurrentProcess();
     SymInitialize(proc, NULL, TRUE);
     STACKFRAME64 f = {0};
@@ -28,7 +30,7 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
         SYMBOL_INFO *s = (SYMBOL_INFO *)buf;
         s->SizeOfStruct = sizeof *s; s->MaxNameLen = 255;
         DWORD64 off = 0;
-        if (SymFromAddr(proc, f.AddrPC.Offset, &off, s)) fprintf(stderr, "  %s+%llx\n", s->Name, off);
+        if (SymFromAddr(proc, f.AddrPC.Offset, &off, s)) fprintf(stderr, "  %s+%llx (%08llx)\n", s->Name, off, f.AddrPC.Offset);
         else fprintf(stderr, "  %08llx\n", f.AddrPC.Offset);
     }
     fflush(stderr);
@@ -50,8 +52,20 @@ int main(int argc, char **argv)
     fclose(f);
     if (memcmp(d, "XBEH", 4)) { fprintf(stderr, "%s is not an XBE\n", argv[1]); return 2; }
 
-    g_mem = VirtualAlloc(NULL, GUEST_MEM_SIZE, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    if (!g_mem) { fprintf(stderr, "cannot allocate guest memory\n"); return 2; }
+    /* the Xbox also maps physical memory at 0x80000000 (contiguous memory, D3D resource locks return
+       0x80000000 | physical): a second view of the same memory 2 GiB higher makes g_mem + a wrap onto it
+       (needs /LARGEADDRESSAWARE) */
+    HANDLE sec = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, GUEST_MEM_SIZE, NULL);
+    /* the hardware registers at guest 0xFD000000-0xFFFFFFFF wrap to h - 0x03000000: keep that range
+       inaccessible so a stray register access faults instead of hitting host memory */
+    for (uintptr_t h = 0x10000000; sec && !g_mem && h < 0x70000000; h += 0x01000000) {
+        void *guard = VirtualAlloc((void *)(h - 0x03000000u), 0x03000000u, MEM_RESERVE, PAGE_NOACCESS);
+        uint8_t *lo = guard ? MapViewOfFileEx(sec, FILE_MAP_ALL_ACCESS, 0, 0, GUEST_MEM_SIZE, (void *)h) : NULL;
+        if (lo && MapViewOfFileEx(sec, FILE_MAP_ALL_ACCESS, 0, 0, GUEST_MEM_SIZE, (void *)(h + 0x80000000u))) { g_mem = lo; break; }
+        if (lo) UnmapViewOfFile(lo);
+        if (guard) VirtualFree(guard, 0, MEM_RELEASE);
+    }
+    if (!g_mem) { fprintf(stderr, "cannot map guest memory\n"); return 2; }
     uint32_t base = u32(d, 0x104), headers = u32(d, 0x108), nsec = u32(d, 0x11c), sh = u32(d, 0x120);
     memcpy(g_mem + base, d, headers);
     for (uint32_t k = 0; k < nsec; k++) {

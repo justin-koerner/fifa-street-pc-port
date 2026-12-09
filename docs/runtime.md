@@ -1,4 +1,4 @@
-# Host runtime: loader and kernel shim
+# Host runtime: loader, kernel shim, Direct3D, sound and input layers
 
 The recompiled game code (see [recompiler.md](recompiler.md)) needs what the Xbox gave it: its
 image in memory, a kernel behind the import thunks, threads with the Xbox `fs` layout, and files
@@ -12,15 +12,18 @@ Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stde
 
 ## Loader (main.c)
 
-- Guest memory is one 192 MiB host block (`g_mem`); guest address `a` is `g_mem + a`.
+- Guest memory is one 192 MiB host block (`g_mem`); guest address `a` is `g_mem + a`. The same pages
+  appear again at guest 0x80000000 (see Direct3D below); the hardware register range 0xFD000000 and up
+  is kept inaccessible, so a stray register access faults.
 - The XBE header (`0x108` bytes from 0x10000) and every section are copied to their virtual
   addresses, as the Xbox loader does. The entry point and the kernel thunk table address are
   stored XOR-ed with the retail keys (`0xA8FC57AB`, `0x5B6D40B6`).
 - Each thunk entry `0x80000000 | ordinal` is replaced by `kernel_thunk_value`: data exports get
   the guest address of a host-made object, function imports keep the ordinal. A recompiled
   `call [thunk]` reaches `call_guest` with that value, which hands ordinals to `kernel_call`.
-- A host crash prints the access address (also as a guest address) and the host call stack; the
-  recompiled functions are named `f_<guest address>`, so the stack shows the guest call chain.
+- A host crash prints the access address (also as a guest address), the last indirect call target of
+  the thread and the host call stack; the recompiled functions are named `f_<guest address>`, so the
+  stack shows the guest call chain (frames of inlined helpers can carry a neighbour's name).
 
 Memory map:
 
@@ -61,8 +64,64 @@ name and caller, which is how the next missing piece shows up.
 - **Timers and DPCs.** `KeSetTimer(Ex)` arms a host thread-pool timer; when it fires, the timer is
   signalled and its DPC routine runs in a separate guest context at DISPATCH_LEVEL under the global
   lock. `KeInsertQueueDpc` queues the routine the same way.
+- **Hardware the PC does not have.** Device interrupts (the GPU's) are connected but never fire;
+  `KeSynchronizeExecution` calls the routine directly. PCI configuration reads return zeros and writes
+  are dropped. `AvSetDisplayMode` does nothing (the window shows the frames); `AvSendTVEncoderOption`
+  answers only the AV-capabilities query (option 6): SCART cable plus the factory AV region.
 - **Settings.** `ExQueryNonVolatileSetting` answers language English, AV region PAL and game
   region "rest of world" (the PAL disc). `XboxKrnlVersion` reports 1.0.5838.1.
+
+## Direct3D (d3d.c, render.h, render_d3d11.c)
+
+The game links the XDK Direct3D 8 library statically (XBE section `D3D`, 0x2500c0-0x263ae0). The
+recompiler routes every function of that section through `lib_call`; the translation of each stays
+available as `o_<address>`.
+
+- **The library runs as shipped** for everything that is CPU bookkeeping: resource headers, render-
+  and texture-state shadows, frame-buffer surfaces, device fields, push-buffer space. The game reads
+  and writes these structures directly, so they have to stay the original ones.
+- **No-hardware mode.** Before the original `Direct3D_CreateDevice` runs, the host sets device flag
+  0x2000 (device + 8). In that mode the library's own `CDevice_KickOff` (0x251c50) never touches the
+  GPU: it sets GET = PUT on a stand-in control block and marks every fence as reached, so push-buffer
+  space and fence waits resolve at once. Push-buffer contents are not executed.
+- **GPU registers.** The library's miniport keeps the NV2A register base at `[device + 0x1c28]`; the host
+  replaces the function that sets it (0x259da1) and hands it a 16 MiB block of guest memory instead, so
+  register and instance-memory writes made through the base go nowhere. Functions that wait for the
+  GPU (0x25a0e1, idle wait) return at once. Absolute register addresses (0xFD000000 and up) fault: the
+  loader keeps that range inaccessible, so a missed hardware access stops with its address.
+- **Vertical blank.** On the Xbox the GPU interrupt's DPC calls the miniport's handler (0x259430) once
+  per field: vblank count, due flips, the device's VerticalBlankEvent that `BlockUntilVerticalBlank`
+  waits on, and the game's vblank callback. A host thread calls that same handler in DPC context at
+  the display rate (the presentation parameters' refresh rate, else 50 Hz for the PAL region).
+- **Host entry points** hand work to the PC renderer: `Clear` and `Swap` (after the original's
+  bookkeeping) so far; draws come next.
+- **Render layer** (`render.h`): a small interface the D3D layer calls; `render_d3d11.c` implements it
+  with a window on its own thread and a Direct3D 11 swap chain at the game's back-buffer size.
+- Physical memory view: like the Xbox, guest memory is visible a second time at 0x80000000 (resource
+  locks return `0x80000000 | physical`); the loader maps the same pages 2 GiB higher, which needs a
+  large-address-aware build.
+
+## Input (input.c)
+
+The XAPI input library is linked statically too (XBE section `XPP`, 0x26f2e0-0x277164) and is routed
+the same way. On the Xbox, `XInitDevices` starts the library's own USB stack (OHCI host controller,
+hub, controller and memory-unit drivers). The PC has none of that hardware, so the game-facing entry
+points run on Windows XInput instead:
+
+- `XInitDevices` starts nothing. `XGetDevices` and `XGetDeviceChanges` run as shipped; they only read
+  the device type's port bitmasks, and the host keeps the gamepad's "connected" mask current (Windows
+  XInput is polled at most once a second). No memory unit is ever reported.
+- `XInputOpen/Close/GetCapabilities/GetState/SetState` use the XDK structure layouts, checked against
+  the game's callers. The analog face buttons read 0 or 255; Black and White sit on the right and left
+  shoulder buttons (a host mapping, the PC pad has no such buttons). Rumble requests complete at once.
+
+## Sound (sound.c)
+
+DirectSound is linked statically too (XBE section `DSOUND`, 0x265ec0-0x26f2d4) and is routed the same
+way. It drives the MCPX audio hardware directly (APU registers at 0xFE800000, AC97 at 0xFEC00000) from
+about 45 functions, so the game-facing entry points (the C wrappers the game calls) are host code. For
+now sound is off: objects are inert tokens, every call succeeds, buffers report "not playing" and
+position 0. The audio step will mix the game's buffers and its software ring on Windows audio.
 
 ## Host-provided guest functions
 

@@ -27,8 +27,8 @@ CC = {  # condition suffix -> (C expression, flags read)
     "l": ("(sf != of)", "so"), "ge": ("(sf == of)", "so"), "le": ("(zf | (sf != of))", "zso"),
     "g": ("(!zf & (sf == of))", "zso"), "p": ("pf", "p"), "np": ("!pf", "p"), "o": ("of", "o"), "no": ("!of", "o"),
 }
-TRAP = {"int3", "int", "int1", "into", "hlt", "cli", "sti", "in", "out", "insb", "insd", "outsb", "outsd",
-        "wbinvd", "sgdt", "lgdt", "retf", "lcall", "ljmp", "les", "lds", "daa", "das", "aaa", "aas", "salc",
+TRAP = {"int3", "int", "int1", "into", "hlt", "cli", "sti", "insb", "insd", "outsb", "outsd",
+        "sgdt", "lgdt", "retf", "lcall", "ljmp", "les", "lds", "daa", "das", "aaa", "aas", "salc",
         "fnsave", "frstor", "ud2", "invd", "rdmsr", "wrmsr", "cpuid", "bound", "arpl", "iretd"}
 MMX = {"pmaddwd", "paddb", "paddd", "paddw", "paddusb", "psubw", "pmulhw", "pand", "por", "pxor", "packssdw", "packuswb",
        "punpckldq", "punpckhdq", "punpcklwd", "punpckhwd", "psrlq", "psrad", "psrld", "pslld", "psllq", "psraw",
@@ -115,9 +115,17 @@ class Func:
         if op.type != x86.X86_OP_MEM or op.mem.base or not op.mem.index or op.mem.scale != 4:
             return None
         out, a = [], op.mem.disp & 0xffffffff
+        # CRT memmove 0x23af91 never uses entry 0 of its table (index = edi & 3 with edi unaligned); skip it
+        start = a
+        try:
+            first, second = struct.unpack("<2I", self.dec.xbe.read(a, 8))
+            if not self.inside(first) and self.inside(second):
+                start = a + 4
+        except (ValueError, struct.error):
+            pass
         while len(out) < 1024:
             try:
-                t = struct.unpack("<I", self.dec.xbe.read(a + 4 * len(out), 4))[0]
+                t = struct.unpack("<I", self.dec.xbe.read(start + 4 * len(out), 4))[0]
             except (ValueError, struct.error):
                 break
             if not self.inside(t):
@@ -342,6 +350,8 @@ class Func:
 
         if m == "nop" or m in ("wait", "fwait", "prefetchnta", "prefetcht0", "sfence", "emms", "fnop"):
             return []
+        if m in ("wbinvd", "out"):  # cache flush and hardware port writes (XDK D3D/XAPI): nothing to do on a PC
+            return []
         if m == "mov":
             if ops[0].type == x86.X86_OP_REG and i.reg_name(ops[0].reg) in ("ds", "es", "fs", "gs", "ss"):
                 raise Unsupported("mov to segment register")
@@ -510,6 +520,8 @@ class Func:
             return ["df = 1;"]
         if m == "rdtsc":
             return ["w = host_rdtsc(); eax = (uint32_t)w; edx = (uint32_t)(w >> 32);"]
+        if m == "in":  # hardware port read (XDK D3D: field parity at 0x80c0); the runtime answers
+            return [p(0, f"host_port_in({g(1, 2)})")]
         if m == "lahf":
             return ["eax = (eax & 0xffff00ffu) | ((uint32_t)(sf << 7 | zf << 6 | pf << 2 | 2 | cf) << 8);"]
         if m == "sahf":
@@ -785,7 +797,7 @@ def translate(xbe, starts, only=None):
             if only is None:
                 work += [t for t in f.ext if t not in funcs]
         if only is None:
-            cand = [t for t in address_taken(funcs) if t not in rejected]
+            cand = [t for t in address_taken(funcs, dec.xbe) if t not in rejected]
             known = sorted(set(known) | set(cand))
             for t in cand:  # a constant that only looks like a code address decodes to junk with traps
                 f = Func(dec, t, end_of(t))
@@ -801,12 +813,22 @@ def translate(xbe, starts, only=None):
 CODE_END = 0x277180  # .text, D3D, XGRPH, DSOUND, XPP end where .rdata starts
 
 
-def address_taken(funcs):
+def address_taken(funcs, xbe):
     """code addresses a `push imm` / `mov x, imm` uses as a pointer (callbacks, handlers) that lie
-    outside every translated function: functions the symbol lists miss"""
+    outside every translated function: functions the symbol lists miss. Also aligned dwords in any
+    section (driver and dispatch tables inside the library sections) that point just behind a translated
+    function, with only int3/nop padding in between"""
     spans = sorted((va, max(a + i.size for a, i in f.ins.items())) for va, f in funcs.items() if f.ins)
     firsts = [s for s, _ in spans]
     out = set()
+    for va, vs, ra, rs in xbe.secs:
+        for o in range(0, min(vs, rs) - 3, 4):
+            t = struct.unpack_from("<I", xbe.d, ra + o)[0]
+            if not 0x11000 <= t < CODE_END or t in funcs:
+                continue
+            k = bisect.bisect_right(firsts, t) - 1
+            if k >= 0 and t >= spans[k][1] and t - spans[k][1] < 16 and                     all(b in (0xCC, 0x90) for b in xbe.read(spans[k][1], t - spans[k][1])):
+                out.add(t)
     for f in funcs.values():
         for i in f.ins.values():
             if f.mnem(i) not in ("push", "mov"):
@@ -855,6 +877,16 @@ HOST_FUNCS = {
     0x160cdd: "XAPI FATX format: writes superblock and FAT through the raw volume; partitions are host directories",
 }
 
+# statically linked XDK libraries that drive hardware: Direct3D 8 (XBE section "D3D", NV2A GPU), DirectSound
+# (section "DSOUND", MCPX audio) and the XAPI input library (section "XPP", its own USB stack). Every function in them becomes a call into the host layer
+# (lib_call, src/runtime/d3d.c); the translation stays available as o_XXXXXXXX for the functions that are
+# plain CPU code (resource headers, refcounts), the rest the host replaces
+HOST_LIBS = ((0x2500C0, 0x263AE0), (0x265EC0, 0x26F2D4), (0x26F2E0, 0x277164))
+
+
+def routed(va):
+    return any(s <= va < e for s, e in HOST_LIBS)
+
 
 def main(argv):
     xbe = XBE(argv[1])
@@ -864,17 +896,25 @@ def main(argv):
         funcs = translate(xbe, func_starts())
         vas = sorted(funcs)
         protos = [f"void f_{va:08x}(struct cpu *c);" for va in vas]
+        protos += [f"void o_{va:08x}(struct cpu *c);" for va in vas if routed(va)]
         (out / "gen.h").write_text('#pragma once\n#include "guest.h"\n' + "\n".join(protos) + "\n")
         per = 300
         for n in range(0, len(vas), per):
             lines = ["/* generated by tools/recomp.py from the user's default.xbe - do not commit */", '#include "gen.h"']
             for va in vas[n:n + per]:
-                if va not in HOST_FUNCS:
+                if routed(va):
+                    body = funcs[va].lines
+                    lines += ["", f"void f_{va:08x}(struct cpu *c) {{ lib_call(c, 0x{va:08x}u); }}",
+                              body[0].replace("void f_", "void o_", 1)] + body[1:]
+                elif va not in HOST_FUNCS:
                     lines += [""] + funcs[va].lines
             (out / f"gen_{n // per:03d}.c").write_text("\n".join(lines) + "\n")
         table = ['#include "gen.h"', "const struct guest_func g_funcs[] = {"]
         table += [f"    {{0x{va:08x}u, f_{va:08x}}}," for va in vas]
         table += ["};", f"const unsigned g_nfuncs = {len(vas)};"]
+        lib = [va for va in vas if routed(va)]
+        table += ["const struct guest_func g_lib_orig[] = {"] + [f"    {{0x{va:08x}u, o_{va:08x}}}," for va in lib]
+        table += ["};", f"const unsigned g_nlib_orig = {len(lib)};"]
         (out / "table.c").write_text("\n".join(table) + "\n")
         traps = [(va, a, why, txt) for va in vas for a, why, txt in funcs[va].traps]
         kinds = collections.Counter(why.split()[0] for _, _, why, _ in traps)
@@ -886,7 +926,7 @@ def main(argv):
         (out / "report.txt").write_text("\n".join(rep) + "\n")
         print("\n".join(rep[:4 + len(kinds)]))
         starts = func_starts()  # fragments found only as jump targets are not callable on their own
-        ok = {va for va in vas if self_contained(funcs[va])}
+        ok = {va for va in vas if self_contained(funcs[va]) and not routed(va)}
         closed = [va for va in vas if va in starts and closure_ok(funcs, ok, va)]
         (out / "testable.h").write_text("".join(f"0x{va:08x}u,\n" for va in closed))
         print(f"self-contained for differential testing: {len(closed)}")
