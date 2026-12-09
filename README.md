@@ -27,7 +27,7 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 | Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
 | Audio | `█████░░░░░` ~45% | EA-XA streams decode (mono/stereo/4-ch, split into streams), bank directory names listed (partial); not yet checked by ear, bank-to-stream mapping open |
 | Recompiler (x86 to C) | `█████░░░░░` ~50% | Whole game code translates, compiles and links; 18,299 random test cases compared against the original, open differences listed in `docs/recompiler.md`. Kernel shim and host layers (Direct3D, sound off, XInput) run the game into its frame loop |
-| Rendering layer (D3D8 → modern API) | `██░░░░░░░░` ~15% | Original D3D8 library runs for its bookkeeping in no-hardware mode; host Direct3D 11 window clears and presents every frame, vertical blank delivered; draws, textures and shaders not done |
+| Rendering layer (Xbox D3D8 → PC Direct3D 8) | `████░░░░░░` ~35% | Original D3D8 library runs for its bookkeeping; the host reads the push buffer and draws through PC Direct3D 8: vertex programs → vs.1.1 (skinning split to 96 constants), register combiners → ps.1.1, swizzled/linear/DXT textures, render targets, blend/depth/cull states. The loading screen renders; stencil, fog, fixed-function transform and supersampling not done |
 | Game logic / gameplay | `██░░░░░░░░` ~15% | Analysis only: ball simulation (1/60 s, gravity, drag, materials), goal framework (all 13 goal classes), team AI states and ball-owner handlers, beat/skill-move interaction, per-player animation parameters with their original names, anim event timing. No port code |
 | Input, networking, save games | `██░░░░░░░░` ~15% | Analysis only: pad mapping and input recorder, Xbox save library mapped (mount, find, create, read/write, signature), profile serializer located. Networking not looked at. No port code |
 | **Playable build** | `░░░░░░░░░░` **0%** | – |
@@ -46,8 +46,9 @@ Rough estimates by the maintainers, not measured percentages, except the functio
   - [x] Milestone 1: `tools/recomp.py` translates `hash_djb2`; the 32-bit differential test (`scripts/recomp-test.cmd`) matches the original machine code on 28/28 inputs
   - [x] Milestone 2: all 11,350 functions translate, compile and link (`scripts/recomp-build.cmd`); the differential test (`scripts/recomp-diff.cmd`) compares 4,475 functions against the original machine code on random inputs
   - [x] Milestone 3: `fifastreet.exe` loads `default.xbe` like the Xbox loader and runs it on a kernel shim (threads, memory, files, timers, `docs/runtime.md`) through XAPI and CRT start-up into `main`, until Direct3D writes the GPU registers
-  - [x] Milestone 4: Direct3D, input and sound entry points run on the host (`docs/runtime.md`); the game reaches its frame loop and presents cleared frames in a Direct3D 11 window
-- [ ] Render abstraction layer: draws, textures, shaders and the game's own push-buffer writes; kernel shim grows with each import the game reaches
+  - [x] Milestone 4: Direct3D, input and sound entry points run on the host (`docs/runtime.md`); the game reaches its frame loop and presents cleared frames in a host window
+- [ ] Render layer on PC Direct3D 8: draws, textures, shaders and the game's own push-buffer writes; kernel shim grows with each import the game reaches
+  - [x] Milestone 5: the loading screen renders through PC Direct3D 8 (`docs/runtime.md`)
 - [ ] Boot to the main menu
 - [ ] Load a pitch and render a match scene
 - [ ] Full gameplay, identical to the original

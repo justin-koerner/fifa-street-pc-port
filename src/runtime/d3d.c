@@ -77,15 +77,10 @@ static void create_device(struct cpu *c)
     if ((int32_t)c->eax >= 0) CloseHandle(CreateThread(NULL, 0, vblank_thread, (void *)(uintptr_t)hz, 0, NULL));
 }
 
-/* Clear(Count, pRects, Flags, Color, Z, Stencil); Xbox flags: target 0xf0 (R, G, B, A), Z-buffer 1, stencil 2 */
-static void clear(struct cpu *c)
-{
-    uint32_t flags = ARG(2), z = ARG(4);
-    float zf;
-    memcpy(&zf, &z, 4);
-    /* shortcut: clears the whole target; Count/pRects (partial clears) are ignored until a caller needs them */
-    render_clear((flags & 0xf0) != 0, ARG(3), flags & 1, zf, (flags & 2) != 0, ARG(5));
-}
+/* every push-buffer hand-over goes through the reader in gpu.c first */
+void gpu_kickoff(struct cpu *c, void (*orig)(struct cpu *c));
+static void kickoff(struct cpu *c) { gpu_kickoff(c, o_00251c50); }
+static void kickoff_b(struct cpu *c) { gpu_kickoff(c, o_00251d00); }
 
 /* Swap: the original keeps its bookkeeping (frame-buffer rotation, swap count, callbacks), then the host presents */
 static void swap(struct cpu *c)
@@ -115,17 +110,8 @@ static void xpp_get_device_changes(struct cpu *c) { xpp_refresh_devices(); o_002
    pop < 0: fn runs the original itself, which pops its arguments */
 struct entry { uint32_t addr; const char *name; int pop; void (*fn)(struct cpu *c); };
 static const struct entry entries[] = {
-    {0x00252cc0, "BlockOnFence", 4},
-    {0x00253320, "CopyRects", 20},
-    {0x00258e10, "Clear", 24, clear},
-    {0x0025b110, "RunPushBuffer", 8},
-    {0x0025cb10, "DrawVertices", 12},
-    {0x0025cbb0, "DrawIndexedVertices", 12},
-    {0x0025ce10, "SetVertexData2f", 12},
-    {0x0025ce50, "SetVertexData4f", 20},
-    {0x0025ceb0, "SetVertexDataColor", 8},
-    {0x0025cf00, "Begin", 4},
-    {0x0025cf40, "End", 0},
+    {0x00251c50, "CDevice_KickOff", -1, kickoff},
+    {0x00251d00, "CDevice_KickOff_b", -1, kickoff_b},
     {0x0025dc30, "Swap", -1, swap},
     {0x00259da1, "CMiniport_MapRegisters", 0, miniport_map_registers},
     {0x0025d120, "Direct3D_CreateDevice", -1, create_device},

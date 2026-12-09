@@ -1,0 +1,303 @@
+/* PC Direct3D 8 render layer (render.h). The window lives on its own thread with its own message loop,
+   because guest threads block in the game's own waits; the device is used only from the guest thread
+   that owns the global lock. Guest surfaces become render-target textures; Present draws the surface
+   last drawn to onto the back buffer. */
+#include "render.h"
+#include "d3d8_pc.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static HWND wnd;
+static void *dev; /* IDirect3DDevice8 */
+static void *back, *back_depth;
+static int in_scene;
+
+static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
+{
+    if (m == WM_CLOSE) ExitProcess(0); /* shortcut: no orderly shutdown of the guest, upgrade when saves can be pending */
+    return DefWindowProcW(h, m, w, l);
+}
+
+static DWORD WINAPI window_thread(void *arg)
+{
+    unsigned *size = arg;
+    WNDCLASSW wc = {0};
+    wc.lpfnWndProc = wnd_proc;
+    wc.hInstance = GetModuleHandleW(NULL);
+    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wc.lpszClassName = L"fifastreet";
+    RegisterClassW(&wc);
+    RECT r = {0, 0, (LONG)size[0], (LONG)size[1]};
+    AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
+    wnd = CreateWindowW(L"fifastreet", L"FIFA Street", WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
+                        r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
+    SetEvent((HANDLE)(uintptr_t)size[2]);
+    MSG msg;
+    while (GetMessageW(&msg, NULL, 0, 0) > 0) { TranslateMessage(&msg); DispatchMessageW(&msg); }
+    return 0;
+}
+
+static void check(HRESULT hr, const char *what)
+{
+    if (FAILED(hr)) { fprintf(stderr, "d3d8: %s failed: %08lx\n", what, (unsigned long)hr); exit(8); }
+}
+
+int render_init(unsigned width, unsigned height)
+{
+    static unsigned args[3];
+    HANDLE ready = CreateEventW(NULL, TRUE, FALSE, NULL);
+    args[0] = width; args[1] = height; args[2] = (unsigned)(uintptr_t)ready;
+    CloseHandle(CreateThread(NULL, 0, window_thread, args, 0, NULL));
+    WaitForSingleObject(ready, INFINITE);
+    CloseHandle(ready);
+    if (!wnd) return 0;
+
+    HMODULE lib = LoadLibraryW(L"d3d8.dll");
+    void *(WINAPI *create)(UINT) = lib ? (void *(WINAPI *)(UINT))GetProcAddress(lib, "Direct3DCreate8") : NULL;
+    void *d3d = create ? create(D3D_SDK_VERSION8) : NULL;
+    if (!d3d) { fprintf(stderr, "d3d8: Direct3DCreate8 not available\n"); return 0; }
+    D3DPRESENT_PARAMETERS8 pp = {0};
+    pp.BackBufferWidth = width; pp.BackBufferHeight = height;
+    pp.BackBufferFormat = D3DFMT_X8R8G8B8; pp.BackBufferCount = 1;
+    pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.hDeviceWindow = wnd; pp.Windowed = TRUE;
+    pp.EnableAutoDepthStencil = TRUE; pp.AutoDepthStencilFormat = D3DFMT_D24S8;
+    /* the guest's x87 code needs its own precision: D3D must not switch the FPU to single precision */
+    HRESULT hr = D3D8CALL(d3d, HRESULT, D3D_CreateDevice, (void *, UINT, DWORD, HWND, DWORD, D3DPRESENT_PARAMETERS8 *, void **),
+                          0, D3DDEVTYPE_HAL, wnd, D3DCREATE_FPU_PRESERVE | D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp, &dev);
+    check(hr, "CreateDevice");
+    D3DCAPS8 caps;
+    check(D3D8CALL(dev, HRESULT, DEV_GetDeviceCaps, (void *, D3DCAPS8 *), &caps), "GetDeviceCaps");
+    fprintf(stderr, "d3d8: hardware vs %x with %lu constants, ps %x\n", (unsigned)(caps.VertexShaderVersion & 0xffff),
+            (unsigned long)caps.MaxVertexShaderConst, (unsigned)(caps.PixelShaderVersion & 0xffff));
+    if (caps.MaxVertexShaderConst < 96 || (caps.VertexShaderVersion & 0xffff) < 0x101) {
+        /* no vs.1.1 with 96 constants in hardware: D3D8's software vertex pipeline has them */
+        D3D8CALL0(dev, ULONG, UNK_Release);
+        hr = D3D8CALL(d3d, HRESULT, D3D_CreateDevice, (void *, UINT, DWORD, HWND, DWORD, D3DPRESENT_PARAMETERS8 *, void **),
+                      0, D3DDEVTYPE_HAL, wnd, D3DCREATE_FPU_PRESERVE | D3DCREATE_SOFTWARE_VERTEXPROCESSING, &pp, &dev);
+        check(hr, "CreateDevice (software vertex processing)");
+        fprintf(stderr, "d3d8: software vertex processing\n");
+    }
+    if ((caps.PixelShaderVersion & 0xffff) < 0x101) { fprintf(stderr, "d3d8: ps.1.1 is needed\n"); exit(8); }
+    check(D3D8CALL(dev, HRESULT, DEV_GetRenderTarget, (void *, void **), &back), "GetRenderTarget");
+    check(D3D8CALL(dev, HRESULT, DEV_GetDepthStencilSurface, (void *, void **), &back_depth), "GetDepthStencilSurface");
+    return 1;
+}
+
+static void scene(void)
+{
+    if (!in_scene) { D3D8CALL0(dev, HRESULT, DEV_BeginScene); in_scene = 1; }
+}
+
+/* ---- render targets: guest surfaces by address ------------------------------------------------------------ */
+struct target { uint32_t addr; unsigned w, h; void *tex, *surf; };
+static struct target targets[64], zetas[16];
+static struct target *cur, *cur_z, *shown;
+
+static struct target *find(struct target *list, unsigned n, uint32_t addr, unsigned w, unsigned h, int depth)
+{
+    struct target *slot = NULL;
+    for (unsigned i = 0; i < n; i++) {
+        if (list[i].surf && list[i].addr == addr) {
+            if (list[i].w == w && list[i].h == h) return &list[i];
+            D3D8CALL0(list[i].surf, ULONG, UNK_Release);
+            if (list[i].tex) D3D8CALL0(list[i].tex, ULONG, UNK_Release);
+            memset(&list[i], 0, sizeof list[i]);
+        }
+        if (!list[i].surf && !slot) slot = &list[i];
+    }
+    if (!slot) { fprintf(stderr, "d3d8: too many surfaces\n"); exit(9); }
+    if (getenv("XBOX_GPU_LOG")) fprintf(stderr, "new surface %08x %ux%u%s\n", addr, w, h, depth ? " depth" : "");
+    if (depth)
+        check(D3D8CALL(dev, HRESULT, DEV_CreateDepthStencilSurface, (void *, UINT, UINT, DWORD, DWORD, void **),
+                       w, h, D3DFMT_D24S8, 0, &slot->surf), "CreateDepthStencilSurface");
+    else {
+        check(D3D8CALL(dev, HRESULT, DEV_CreateTexture, (void *, UINT, UINT, UINT, DWORD, DWORD, DWORD, void **),
+                       w, h, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &slot->tex), "CreateTexture (target)");
+        check(D3D8CALL(slot->tex, HRESULT, TEX_GetSurfaceLevel, (void *, UINT, void **), 0, &slot->surf), "GetSurfaceLevel");
+    }
+    slot->addr = addr; slot->w = w; slot->h = h;
+    return slot;
+}
+
+void render_target(uint32_t color, uint32_t zeta, unsigned w, unsigned h)
+{
+    if (!dev) return;
+    struct target *t = find(targets, 64, color, w, h, 0), *z = zeta ? find(zetas, 16, zeta, w, h, 1) : NULL;
+    if (t == cur && z == cur_z) return;
+    for (unsigned i = 0; i < 4; i++) D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), i, NULL); /* may be bound as a texture */
+    check(D3D8CALL(dev, HRESULT, DEV_SetRenderTarget, (void *, void *, void *), t->surf, z ? z->surf : NULL), "SetRenderTarget");
+    cur = t; cur_z = z;
+    D3DVIEWPORT8 vp = {0, 0, w, h, 0, 1};
+    D3D8CALL(dev, HRESULT, DEV_SetViewport, (void *, const D3DVIEWPORT8 *), &vp);
+}
+
+int render_is_target(uint32_t addr)
+{
+    for (unsigned i = 0; i < 64; i++) if (targets[i].surf && targets[i].addr == addr) return 1;
+    return 0;
+}
+
+void render_clear(int color, uint32_t argb, int z, float depth, int stencil, unsigned stencil_value)
+{
+    if (!cur) return;
+    DWORD flags = (color ? D3DCLEAR_TARGET : 0) | (z && cur_z ? D3DCLEAR_ZBUFFER : 0) | (stencil && cur_z ? D3DCLEAR_STENCIL : 0);
+    if (!flags) return;
+    if (getenv("XBOX_GPU_LOG")) fprintf(stderr, "clear %08x flags %lx argb %08x\n", cur->addr, flags, argb);
+    scene();
+    D3D8CALL(dev, HRESULT, DEV_Clear, (void *, DWORD, const void *, DWORD, DWORD, float, DWORD), 0, NULL, flags, argb, depth, stencil_value);
+    if (color) shown = cur;
+}
+
+/* ---- textures: decoded guest textures by address and content hash ---------------------------------------- */
+struct texture { uint32_t addr, hash; unsigned w, h, format; void *tex; };
+static struct texture textures[1024];
+static unsigned next_texture;
+
+static struct texture *lookup(uint32_t addr)
+{
+    for (unsigned i = 0; i < 1024; i++) if (textures[i].tex && textures[i].addr == addr) return &textures[i];
+    return NULL;
+}
+
+int render_texture_known(uint32_t addr, uint32_t hash)
+{
+    struct texture *t = lookup(addr);
+    return t && t->hash == hash;
+}
+
+static void *texture(const struct render_tex *r)
+{
+    for (unsigned i = 0; i < 64; i++) if (targets[i].surf && targets[i].addr == r->addr) return targets[i].tex;
+    struct texture *t = lookup(r->addr);
+    if (t && t->hash == r->hash) return t->tex;
+    if (!r->data) return t ? t->tex : NULL;
+    static const DWORD FMT[4] = {D3DFMT_A8R8G8B8, D3DFMT_DXT1, D3DFMT_DXT3, D3DFMT_DXT5};
+    if (t && (t->w != r->w || t->h != r->h || t->format != r->format)) { D3D8CALL0(t->tex, ULONG, UNK_Release); t->tex = NULL; }
+    if (!t) { /* shortcut: round-robin eviction of 1024 slots, upgrade to LRU when textures thrash */
+        t = &textures[next_texture++ & 1023];
+        if (t->tex) D3D8CALL0(t->tex, ULONG, UNK_Release);
+        memset(t, 0, sizeof *t);
+    }
+    if (!t->tex && FAILED(D3D8CALL(dev, HRESULT, DEV_CreateTexture, (void *, UINT, UINT, UINT, DWORD, DWORD, DWORD, void **),
+                                   r->w, r->h, 1, 0, FMT[r->format], D3DPOOL_MANAGED, &t->tex))) {
+        fprintf(stderr, "d3d8: texture %ux%u format %u failed\n", r->w, r->h, r->format);
+        return NULL;
+    }
+    D3DLOCKED_RECT8 lr;
+    check(D3D8CALL(t->tex, HRESULT, TEX_LockRect, (void *, UINT, D3DLOCKED_RECT8 *, const RECT *, DWORD), 0, &lr, NULL, 0), "LockRect");
+    unsigned rows = r->format == RENDER_ARGB8 ? r->h : (r->h + 3) / 4;
+    unsigned row = r->format == RENDER_ARGB8 ? r->w * 4 : (r->w + 3) / 4 * (r->format == RENDER_DXT1 ? 8 : 16);
+    for (unsigned y = 0; y < rows; y++) memcpy((uint8_t *)lr.pBits + (size_t)y * lr.Pitch, (const uint8_t *)r->data + (size_t)y * row, row);
+    D3D8CALL(t->tex, HRESULT, TEX_UnlockRect, (void *, UINT), 0);
+    t->addr = r->addr; t->hash = r->hash; t->w = r->w; t->h = r->h; t->format = r->format;
+    return t->tex;
+}
+
+/* ---- shaders: created once per distinct token stream ------------------------------------------------------ */
+struct shader { uint32_t *tokens; DWORD handle; };
+static struct shader shaders[2][4096];
+
+static unsigned length(const uint32_t *t)
+{
+    unsigned n = 0;
+    while (t[n] != D3DSHADER_END) n++;
+    return n + 1;
+}
+
+static DWORD shader(const uint32_t *tokens, int pixel)
+{
+    unsigned n = length(tokens);
+    uint32_t h = 2166136261u;
+    for (unsigned i = 0; i < n; i++) h = (h ^ tokens[i]) * 16777619u;
+    struct shader *s = shaders[pixel];
+    unsigned i = h & 4095;
+    for (; s[i].tokens; i = (i + 1) & 4095)
+        if (!memcmp(s[i].tokens, tokens, n * 4) && length(s[i].tokens) == n) return s[i].handle;
+    DWORD handle = 0;
+    HRESULT hr;
+    if (pixel) hr = D3D8CALL(dev, HRESULT, DEV_CreatePixelShader, (void *, const DWORD *, DWORD *), (const DWORD *)tokens, &handle);
+    else {
+        static DWORD decl[18];
+        decl[0] = D3DVSD_STREAM8(0);
+        for (unsigned a = 0; a < 16; a++) decl[1 + a] = D3DVSD_REG8(a, D3DVSDT_FLOAT4);
+        decl[17] = D3DVSD_END8;
+        hr = D3D8CALL(dev, HRESULT, DEV_CreateVertexShader, (void *, const DWORD *, const DWORD *, DWORD *, DWORD), decl, (const DWORD *)tokens, &handle, 0);
+    }
+    if (FAILED(hr)) {
+        fprintf(stderr, "d3d8: Create%sShader failed: %08lx; tokens:", pixel ? "Pixel" : "Vertex", (unsigned long)hr);
+        for (unsigned k = 0; k < n; k++) fprintf(stderr, " %08x", tokens[k]);
+        fprintf(stderr, "\n");
+        exit(9);
+    }
+    s[i].tokens = malloc(n * 4);
+    memcpy(s[i].tokens, tokens, n * 4);
+    s[i].handle = handle;
+    return handle;
+}
+
+/* ---- draws ------------------------------------------------------------------------------------------------ */
+void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts, const float *ps_consts,
+                 const struct render_tex tex[4], const uint32_t *states, int d3d_primitive,
+                 const float *verts, unsigned nverts)
+{
+    if (!cur || !nverts) return;
+    scene();
+    D3D8CALL(dev, HRESULT, DEV_SetVertexShader, (void *, DWORD), shader(vs, 0));
+    D3D8CALL(dev, HRESULT, DEV_SetPixelShader, (void *, DWORD), shader(ps, 1));
+    D3D8CALL(dev, HRESULT, DEV_SetVertexShaderConstant, (void *, DWORD, const void *, DWORD), 0, vs_consts, 96);
+    D3D8CALL(dev, HRESULT, DEV_SetPixelShaderConstant, (void *, DWORD, const void *, DWORD), 0, ps_consts, 8);
+    for (unsigned i = 0; i < 4; i++) {
+        D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), i, tex[i].addr ? texture(&tex[i]) : NULL);
+        if (!tex[i].addr) continue;
+        D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_ADDRESSU, tex[i].address_u);
+        D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_ADDRESSV, tex[i].address_v);
+        D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_MAGFILTER, tex[i].filter);
+        D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_MINFILTER, tex[i].filter);
+    }
+    for (; states[0]; states += 2) D3D8CALL(dev, HRESULT, DEV_SetRenderState, (void *, DWORD, DWORD), states[0], states[1]);
+    unsigned per = d3d_primitive == D3DPT_TRIANGLELIST ? 3 : d3d_primitive == D3DPT_LINELIST ? 2 : 1;
+    HRESULT hr = D3D8CALL(dev, HRESULT, DEV_DrawPrimitiveUP, (void *, DWORD, UINT, const void *, UINT),
+                          d3d_primitive, nverts / per, verts, 64 * sizeof(float));
+    if (FAILED(hr)) fprintf(stderr, "d3d8: DrawPrimitiveUP failed: %08lx\n", (unsigned long)hr);
+    shown = cur;
+}
+
+/* Present: the surface last drawn to, as a screen quad on the back buffer (fixed function) */
+void render_present(void)
+{
+    if (!dev) return;
+    if (shown) {
+        scene();
+        D3D8CALL(dev, HRESULT, DEV_SetRenderTarget, (void *, void *, void *), back, back_depth);
+        cur = cur_z = NULL;
+        D3DVIEWPORT8 vp = {0}, *pv = &vp;
+        D3DSURFACE_DESC8 d;
+        D3D8CALL(back, HRESULT, SURF_GetDesc, (void *, D3DSURFACE_DESC8 *), &d);
+        vp.Width = d.Width; vp.Height = d.Height; vp.MaxZ = 1;
+        D3D8CALL(dev, HRESULT, DEV_SetViewport, (void *, const D3DVIEWPORT8 *), pv);
+        float w = (float)d.Width - 0.5f, h = (float)d.Height - 0.5f;
+        float quad[4][6] = {{-0.5f, -0.5f, 0, 1, 0, 0}, {w, -0.5f, 0, 1, 1, 0}, {-0.5f, h, 0, 1, 0, 1}, {w, h, 0, 1, 1, 1}};
+        D3D8CALL(dev, HRESULT, DEV_SetVertexShader, (void *, DWORD), D3DFVF_XYZRHW | D3DFVF_TEX1);
+        D3D8CALL(dev, HRESULT, DEV_SetPixelShader, (void *, DWORD), 0);
+        D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), 0, shown->tex);
+        for (unsigned i = 1; i < 4; i++) D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), i, NULL);
+        static const DWORD tss[][2] = {{D3DTSS_COLOROP, D3DTOP_SELECTARG1}, {D3DTSS_COLORARG1, D3DTA_TEXTURE},
+                                       {D3DTSS_ALPHAOP, D3DTOP_SELECTARG1}, {D3DTSS_ALPHAARG1, D3DTA_TEXTURE}, {D3DTSS_MAGFILTER, D3DTEXF_LINEAR},
+                                       {D3DTSS_MINFILTER, D3DTEXF_LINEAR}, {D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP},
+                                       {D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP}};
+        for (unsigned i = 0; i < sizeof tss / sizeof *tss; i++)
+            D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), 0, tss[i][0], tss[i][1]);
+        D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), 1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+        static const DWORD rs[][2] = {{D3DRS_ZENABLE, 0}, {D3DRS_ALPHABLENDENABLE, 0}, {D3DRS_ALPHATESTENABLE, 0},
+                                      {D3DRS_CULLMODE, D3DCULL_NONE}, {D3DRS_STENCILENABLE, 0}, {D3DRS_FOGENABLE, 0},
+                                      {D3DRS_LIGHTING, 0}, {D3DRS_COLORWRITEENABLE, 15}};
+        for (unsigned i = 0; i < sizeof rs / sizeof *rs; i++)
+            D3D8CALL(dev, HRESULT, DEV_SetRenderState, (void *, DWORD, DWORD), rs[i][0], rs[i][1]);
+        static int fails;
+        HRESULT hq = D3D8CALL(dev, HRESULT, DEV_DrawPrimitiveUP, (void *, DWORD, UINT, const void *, UINT), D3DPT_TRIANGLESTRIP, 2, quad, sizeof quad[0]);
+        if (FAILED(hq) && fails++ < 3) fprintf(stderr, "d3d8: present quad failed: %08lx\n", (unsigned long)hq);
+    }
+    if (in_scene) { D3D8CALL0(dev, HRESULT, DEV_EndScene); in_scene = 0; }
+    D3D8CALL(dev, HRESULT, DEV_Present, (void *, const RECT *, const RECT *, HWND, const void *), NULL, NULL, NULL, NULL);
+}

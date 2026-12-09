@@ -71,7 +71,7 @@ name and caller, which is how the next missing piece shows up.
 - **Settings.** `ExQueryNonVolatileSetting` answers language English, AV region PAL and game
   region "rest of world" (the PAL disc). `XboxKrnlVersion` reports 1.0.5838.1.
 
-## Direct3D (d3d.c, render.h, render_d3d11.c)
+## Direct3D (d3d.c, gpu.c, nv2a.c, render.h, render_d3d8.c)
 
 The game links the XDK Direct3D 8 library statically (XBE section `D3D`, 0x2500c0-0x263ae0). The
 recompiler routes every function of that section through `lib_call`; the translation of each stays
@@ -83,7 +83,7 @@ available as `o_<address>`.
 - **No-hardware mode.** Before the original `Direct3D_CreateDevice` runs, the host sets device flag
   0x2000 (device + 8). In that mode the library's own `CDevice_KickOff` (0x251c50) never touches the
   GPU: it sets GET = PUT on a stand-in control block and marks every fence as reached, so push-buffer
-  space and fence waits resolve at once. Push-buffer contents are not executed.
+  space and fence waits resolve at once. The GPU never runs the push buffer; the host reads it (below).
 - **GPU registers.** The library's miniport keeps the NV2A register base at `[device + 0x1c28]`; the host
   replaces the function that sets it (0x259da1) and hands it a 16 MiB block of guest memory instead, so
   register and instance-memory writes made through the base go nowhere. Functions that wait for the
@@ -93,10 +93,34 @@ available as `o_<address>`.
   per field: vblank count, due flips, the device's VerticalBlankEvent that `BlockUntilVerticalBlank`
   waits on, and the game's vblank callback. A host thread calls that same handler in DPC context at
   the display rate (the presentation parameters' refresh rate, else 50 Hz for the PAL region).
-- **Host entry points** hand work to the PC renderer: `Clear` and `Swap` (after the original's
-  bookkeeping) so far; draws come next.
-- **Render layer** (`render.h`): a small interface the D3D layer calls; `render_d3d11.c` implements it
-  with a window on its own thread and a Direct3D 11 swap chain at the game's back-buffer size.
+- **Where the draws come from.** The XDK library is a thin writer: its draw and state calls put NV2A
+  methods into the push buffer, and the game also writes methods itself (immediate-mode batches,
+  `BeginPush`, prebuilt push buffers run by `RunPushBuffer`). The push buffer is therefore the one
+  complete record of the game's GPU work. `gpu.c` hooks `CDevice_KickOff` (0x251c50, 0x251d00) and reads
+  the new part of the push buffer before the original runs: it follows jumps, calls and returns, keeps
+  the 3D object's register state, vertex program and constants, and collects vertices (immediate
+  attributes and vertex arrays) between `BEGIN_END` methods. Command and method encodings are taken from
+  xemu and not verified on hardware.
+- **Translation** (`nv2a.c`). At each draw the NV2A state becomes PC Direct3D 8 state:
+  - vertex programs become `vs.1.1` tokens. The 13 NV2A temporaries are allocated onto 12 by live range.
+    A tail undoes the screen mapping the XDK appends, so D3D8 sees clip space.
+  - D3D8 offers 96 vertex shader constants, the Xbox 192. Each program's static constants are copied to
+    c0 onwards. Relative reads (skinning: `c[a0 + i]` with `a0` from a vertex input, the palette slot) get
+    one window of constants per slot the draw uses. The input is rewritten to the window's start, and
+    the draw is split where the windows run out. PC games of the time split skinned meshes by bone
+    palette the same way.
+  - register combiners become `ps.1.1` (texture modes, combiner stages, final combiner).
+  - textures are decoded from swizzled, linear or DXT memory. Render targets are D3D8 textures looked
+    up by guest address.
+  - blend, depth, alpha test, cull and colour-mask registers become D3D8 render states.
+- **Render layer** (`render.h`, `render_d3d8.c`): loads `d3d8.dll` at run time (no SDK or import library
+  needed) and creates a device on a window of its own thread, with hardware vertex processing when it
+  offers `vs.1.1` and 96 constants, else D3D8's software vertex pipeline. `Swap` keeps the original's
+  bookkeeping and then presents the surface drawn last. `XBOX_GPU_LOG=n` prints the first n draws,
+  clears and new surfaces.
+- **Status.** The loading screen (background, font, loading bar, downsample from the anti-aliased surface
+  into the front buffers) renders. After it, the game clears its surface every frame and draws nothing
+  yet; why the boot does not go on to the intro movie or the menu is open.
 - Physical memory view: like the Xbox, guest memory is visible a second time at 0x80000000 (resource
   locks return `0x80000000 | physical`); the loader maps the same pages 2 GiB higher, which needs a
   large-address-aware build.
