@@ -13,6 +13,8 @@ if not defined VS (echo MSVC with x86 tools not found & exit /b 1)
 call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x86 >nul || exit /b 1
 python "%REPO%\tools\recomp.py" "%~1" --all "%OUT%" || exit /b 1
 rem C4102 unreferenced label, C4189/C4101 unused locals, C4146 unary minus on unsigned, C4244 conversions
-cl /nologo /MP /c /O1 /W3 /wd4102 /wd4146 /wd4244 /D_CRT_SECURE_NO_WARNINGS /I "%REPO%\src\runtime" /I "%OUT%" "%OUT%\gen_*.c" "%OUT%\table.c" "%REPO%\src\runtime\runtime.c" "%REPO%\tests\recomp_link.c" /Fo"%OUT%\\" || exit /b 1
-link /nologo /OUT:"%OUT%\recomp_link.exe" "%OUT%\*.obj" || exit /b 1
+cl /nologo /MP /c /O1 /W3 /wd4102 /wd4146 /wd4244 /D_CRT_SECURE_NO_WARNINGS /I "%REPO%\src\runtime" /I "%OUT%" "%OUT%\gen_*.c" "%OUT%\table.c" "%REPO%\src\runtime\runtime.c" "%REPO%\src\runtime\kernel.c" "%REPO%\src\runtime\main.c" "%REPO%\tests\recomp_link.c" /Fo"%OUT%\\" || exit /b 1
+link /nologo /OUT:"%OUT%\recomp_link.exe" "%OUT%\gen_*.obj" "%OUT%\table.obj" "%OUT%\runtime.obj" "%OUT%\kernel.obj" "%OUT%\recomp_link.obj" || exit /b 1
+rem the game itself: run it with fifastreet.exe default.xbe <extracted disc dir> [data dir]
+link /nologo /OUT:"%OUT%\fifastreet.exe" /DEBUG /STACK:16777216 "%OUT%\gen_*.obj" "%OUT%\table.obj" "%OUT%\runtime.obj" "%OUT%\kernel.obj" "%OUT%\main.obj" || exit /b 1
 "%OUT%\recomp_link.exe" "%~1"

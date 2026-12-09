@@ -1,0 +1,15 @@
+/* Xbox kernel (xboxkrnl.exe) shim for recompiled code (docs/runtime.md). */
+#pragma once
+#include "guest.h"
+
+#define GUEST_MEM_SIZE 0x0c000000u   /* 192 MiB of guest address space */
+#define KERNEL_AREA 0x00320000u      /* kernel objects, data exports, thread blocks */
+#define KERNEL_AREA_END 0x00400000u
+#define HEAP_BASE 0x00400000u        /* NtAllocateVirtualMemory, contiguous memory, pool */
+
+void kernel_init(const char *disc_dir, const char *data_dir);
+void kernel_call(struct cpu *c, uint32_t ordinal);  /* stdcall/fastcall entry from call_guest */
+uint32_t kernel_thunk_value(uint32_t ordinal);      /* what the loader writes into the thunk table */
+uint32_t kalloc(uint32_t size);                     /* zeroed memory in the kernel area */
+uint32_t mem_alloc(uint32_t size, uint32_t align);  /* zeroed pages from the heap, 0 when full */
+void kernel_boot(uint32_t entry, uint32_t stack_size); /* runs the XBE entry point on the first guest thread; returns when it ends */

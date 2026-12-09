@@ -12,7 +12,7 @@ call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" x86 >nul || exit /b 1
 if not exist "%OUT%\diff" mkdir "%OUT%\diff" || exit /b 1
 cl /nologo /c /O1 /W3 /D_CRT_SECURE_NO_WARNINGS /I "%REPO%\src\runtime" /I "%OUT%" "%REPO%\tests\recomp_diff.c" /Fo"%OUT%\diff\\" || exit /b 1
 cl /nologo /c /O1 /GS- "%REPO%\tests\recomp_diff_host.c" /Fo"%OUT%\diff\\" || exit /b 1
-link /nologo /DLL /OUT:"%OUT%\diff\recomp_diff.dll" "%OUT%\diff\recomp_diff.obj" "%OUT%\gen_*.obj" "%OUT%\table.obj" "%OUT%\runtime.obj" shell32.lib || exit /b 1
+link /nologo /DLL /OUT:"%OUT%\diff\recomp_diff.dll" "%OUT%\diff\recomp_diff.obj" "%OUT%\gen_*.obj" "%OUT%\table.obj" "%OUT%\runtime.obj" "%OUT%\kernel.obj" shell32.lib || exit /b 1
 rem the host's own image must cover the XBE range, so it is fixed at 0x10000
 link /nologo /BASE:0x10000 /FIXED /DYNAMICBASE:NO /OPT:NOREF /NODEFAULTLIB /ENTRY:start /SUBSYSTEM:CONSOLE /OUT:"%OUT%\diff\recomp_diff.exe" "%OUT%\diff\recomp_diff_host.obj" "%OUT%\diff\recomp_diff.lib" kernel32.lib || exit /b 1
 set CASES=%~2

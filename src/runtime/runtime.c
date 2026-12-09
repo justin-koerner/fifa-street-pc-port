@@ -1,9 +1,11 @@
 /* Runtime support for recompiled code: dispatch, traps and instruction helpers (docs/recompiler.md). */
 #include "guest.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <intrin.h>
 
 uint8_t *g_mem;
+void (*g_kernel)(struct cpu *c, uint32_t ordinal); /* set by the kernel shim; tests run without it */
 
 void call_guest(struct cpu *c, uint32_t target)
 {
@@ -13,8 +15,9 @@ void call_guest(struct cpu *c, uint32_t target)
         if (g_funcs[mid].va < target) lo = mid + 1; else hi = mid;
     }
     if (lo < g_nfuncs && g_funcs[lo].va == target) { g_funcs[lo].fn(c); return; }
-    /* ponytail: kernel imports (0x80000000 | ordinal) and unknown targets only log; the kernel shim replaces this */
+    if ((target & 0x80000000u) && g_kernel) { g_kernel(c, target & 0xffff); return; } /* kernel import thunk */
     fprintf(stderr, "call_guest: no function at %08x\n", target);
+    if (g_kernel) exit(5); /* in the game a missing function corrupts the stack: stop here */
     c->esp += 4; /* behave like an immediate ret */
 }
 

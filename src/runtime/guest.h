@@ -53,6 +53,7 @@ double fround(struct cpu *c, double v); /* round per FCW rounding control */
 
 /* calls between translated code and the runtime */
 void call_guest(struct cpu *c, uint32_t target);           /* indirect call/jump to guest code */
+extern void (*g_kernel)(struct cpu *c, uint32_t ordinal);  /* kernel import handler (kernel.c) */
 void host_trap(struct cpu *c, uint32_t addr, const char *what); /* privileged or unsupported instruction */
 uint64_t host_rdtsc(void);
 
