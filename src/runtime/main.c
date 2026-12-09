@@ -6,25 +6,22 @@
 #include <stdlib.h>
 #include <windows.h>
 #include <dbghelp.h>
+#include <tlhelp32.h>
 #pragma comment(lib, "dbghelp.lib")
 
 static uint32_t u32(const uint8_t *d, uint32_t off) { uint32_t v; memcpy(&v, d + off, 4); return v; }
 
-/* a crash names the recompiled functions on the host stack (f_XXXXXXXX = guest address), from the pdb */
-static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
+/* names the recompiled functions on a host stack (f_XXXXXXXX = guest address), from the pdb */
+static void print_stack(HANDLE thread, const CONTEXT *start)
 {
-    uintptr_t access = e->ExceptionRecord->NumberParameters > 1 ? e->ExceptionRecord->ExceptionInformation[1] : 0;
-    fprintf(stderr, "host exception %08lx at %p, access address %p (guest %08x)\n", e->ExceptionRecord->ExceptionCode,
-            e->ExceptionRecord->ExceptionAddress, (void *)access, (uint32_t)(access - (uintptr_t)g_mem));
-    extern __declspec(thread) uint32_t g_last_indirect;
-    fprintf(stderr, "last indirect call on this thread: %08x\n", g_last_indirect);
     HANDLE proc = GetCurrentProcess();
-    SymInitialize(proc, NULL, TRUE);
+    static int init;
+    if (!init++) SymInitialize(proc, NULL, TRUE);
     STACKFRAME64 f = {0};
-    CONTEXT ctx = *e->ContextRecord;
+    CONTEXT ctx = *start;
     f.AddrPC.Offset = ctx.Eip; f.AddrFrame.Offset = ctx.Ebp; f.AddrStack.Offset = ctx.Esp;
     f.AddrPC.Mode = f.AddrFrame.Mode = f.AddrStack.Mode = AddrModeFlat;
-    for (int k = 0; k < 24 && StackWalk64(IMAGE_FILE_MACHINE_I386, proc, GetCurrentThread(), &f, &ctx, NULL,
+    for (int k = 0; k < 24 && StackWalk64(IMAGE_FILE_MACHINE_I386, proc, thread, &f, &ctx, NULL,
                                            SymFunctionTableAccess64, SymGetModuleBase64, NULL); k++) {
         char buf[sizeof(SYMBOL_INFO) + 256];
         SYMBOL_INFO *s = (SYMBOL_INFO *)buf;
@@ -34,7 +31,44 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
         else fprintf(stderr, "  %08llx\n", f.AddrPC.Offset);
     }
     fflush(stderr);
+}
+
+/* a crash prints its stack */
+static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
+{
+    uintptr_t access = e->ExceptionRecord->NumberParameters > 1 ? e->ExceptionRecord->ExceptionInformation[1] : 0;
+    fprintf(stderr, "host exception %08lx at %p, access address %p (guest %08x)\n", e->ExceptionRecord->ExceptionCode,
+            e->ExceptionRecord->ExceptionAddress, (void *)access, (uint32_t)(access - (uintptr_t)g_mem));
+    extern __declspec(thread) uint32_t g_last_indirect;
+    fprintf(stderr, "last indirect call on this thread: %08x\n", g_last_indirect);
+    print_stack(GetCurrentThread(), e->ContextRecord);
     return EXCEPTION_EXECUTE_HANDLER;
+}
+
+/* XBOX_STACKS=n: after n seconds print every other thread's stack, 8 times 250 ms apart (where the game waits) */
+static DWORD WINAPI stacks_later(void *seconds)
+{
+    Sleep((DWORD)(uintptr_t)seconds * 1000);
+    for (int round = 0; round < 8; round++, Sleep(250)) {
+    fprintf(stderr, "--- stacks, sample %d\n", round);
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+    THREADENTRY32 te = {sizeof te};
+    for (BOOL ok = Thread32First(snap, &te); ok; ok = Thread32Next(snap, &te)) {
+        if (te.th32OwnerProcessID != GetCurrentProcessId() || te.th32ThreadID == GetCurrentThreadId()) continue;
+        HANDLE t = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, te.th32ThreadID);
+        if (!t) continue;
+        CONTEXT ctx = {0};
+        ctx.ContextFlags = CONTEXT_FULL;
+        if (SuspendThread(t) != (DWORD)-1) {
+            fprintf(stderr, "thread %lu:\n", te.th32ThreadID);
+            if (GetThreadContext(t, &ctx)) print_stack(t, &ctx);
+            ResumeThread(t);
+        }
+        CloseHandle(t);
+    }
+    CloseHandle(snap);
+    }
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -84,6 +118,10 @@ int main(int argc, char **argv)
     for (uint32_t a = thunk; RD32(a); a += 4, n++) WR32(a, kernel_thunk_value(RD32(a) & 0x7fffffffu));
     printf("%u functions, %d kernel imports, entry %08x\n", g_nfuncs, n, entry);
     fflush(stdout);
+    /* XBOX_DEBUG_TEXT: the game's debug_printf (0x228a10) prints when [0x3012d8] is set, through the hook
+       at [0x2daf50]; the hook becomes the kernel's DbgPrint */
+    if (getenv("XBOX_DEBUG_TEXT")) { g_mem[0x3012d8] = 1; WR32(0x2daf50, kernel_thunk_value(8)); }
+    if (getenv("XBOX_STACKS")) CloseHandle(CreateThread(NULL, 0, stacks_later, (void *)(uintptr_t)atoi(getenv("XBOX_STACKS")), 0, NULL));
     kernel_boot(entry, stack);
     printf("entry point returned\n");
     return 0;

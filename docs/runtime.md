@@ -9,6 +9,8 @@ fifastreet.exe <default.xbe> <extracted disc dir> [data dir, default .\xbox-data
 ```
 
 Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
+`XBOX_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
+`XBOX_STACKS=n` prints the host stacks of all threads eight times, 250 ms apart, after n seconds.
 
 ## Loader (main.c)
 
@@ -42,7 +44,11 @@ name and caller, which is how the next missing piece shows up.
 
 - **Threads.** Every guest thread is a host thread with its own `struct cpu`. One global lock lets
   one guest thread run at a time (the Xbox has one CPU); a thread drops it while it waits, sleeps
-  or reads a file. The program ends when the last guest thread ends.
+  or reads a file. The lock is first come, first served, and the running thread hands it over while
+  others wait: at every kernel call and at every backward jump of the generated code (`PREEMPT()`),
+  but not inside a DPC or at raised IRQL. This stands in for the Xbox scheduler's preemption; without
+  it the frontend's busy message loop (0x1bfe3a) starved the timer thread whose ticks it waits for.
+  The program ends when the last guest thread ends.
 - **`fs` layout**, as the game reads it: `fs:[0]` exception list, `fs:[4]` stack base,
   `fs:[0x20]` PRCB (= KPCR + 0x28, whose first field is the current thread), `fs:[0x24]` IRQL,
   `fs:[0x28]` current KTHREAD. The thread-local storage block sits directly below the stack base
