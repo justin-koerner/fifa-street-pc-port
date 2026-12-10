@@ -844,7 +844,8 @@ def address_taken(funcs, xbe):
     outside every translated function: functions the symbol lists miss. Also aligned dwords in any
     section (driver and dispatch tables inside the library sections) that point just behind a translated
     function, with only int3/nop padding in between, or into code no translated function covers, at a
-    16-byte boundary behind padding (handler tables into gaps of the symbol lists, e.g. 0x2c36d0)"""
+    16-byte boundary behind padding or behind a jump table (handler tables into gaps of the symbol lists,
+    e.g. 0x2c36d0, 0x2c34fc)"""
     spans = sorted((va, max(a + i.size for a, i in f.ins.items())) for va, f in funcs.items() if f.ins)
     firsts = [s for s, _ in spans]
     out = set()
@@ -856,8 +857,9 @@ def address_taken(funcs, xbe):
             k = bisect.bisect_right(firsts, t) - 1
             if k >= 0 and t >= spans[k][1] and t - spans[k][1] < 16 and                     all(b in (0xCC, 0x90) for b in xbe.read(spans[k][1], t - spans[k][1])):
                 out.add(t)
-            elif (k < 0 or t >= spans[k][1]) and t % 16 == 0 and xbe.read(t - 1, 1)[0] in (0xCC, 0x90):
-                out.add(t)
+            elif (k < 0 or t >= spans[k][1]) and t % 16 == 0 and (xbe.read(t - 1, 1)[0] in (0xCC, 0x90) or
+                    k >= 0 and spans[k][0] <= struct.unpack("<I", xbe.read(t - 4, 4))[0] < t):
+                out.add(t)  # behind padding, or behind the jump table of the code before it (0xc5080)
     for f in funcs.values():
         for i in f.ins.values():
             if f.mnem(i) not in ("push", "mov"):
