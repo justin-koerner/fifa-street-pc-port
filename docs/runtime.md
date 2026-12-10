@@ -170,20 +170,28 @@ points run on Windows XInput instead:
 DirectSound is linked statically too (XBE section `DSOUND`, 0x265ec0-0x26f2d4) and is routed the same
 way. It drives the MCPX audio hardware directly (APU registers at 0xFE800000, AC97 at 0xFEC00000) from
 about 45 functions, so the game-facing entry points (the C wrappers the game calls) are host code.
-Buffers keep the hardware's clock: `Play`, `Stop`, `Pause` and `SetCurrentPosition` move a cursor that
-advances at the buffer's byte rate and wraps in a looping buffer, and `GetStatus` and
+Buffers keep the hardware's clock: `Play`, `Stop`, `Pause` and `SetCurrentPosition` act on a position
+that advances while the buffer plays and wraps in a looping buffer, and `GetStatus` and
 `GetCurrentPosition` report it. The game's software mixer (0x174f60) fills its 0x7080-byte ring up to
-that cursor, and the movie player runs on the mixer's clock: with the cursor fixed at 0 the first movie
-never advanced.
+that position, and the movie player runs on the mixer's clock: with the position fixed at 0 the first
+movie never advanced.
 
-The ring is what is heard: the buffer created at 0x174e86 (6 channels, 48 kHz, 16-bit PCM, no mix bins)
-plays on Windows audio (`waveOut`) in its own format, channel i on speaker i (front left, right, centre,
-LFE, back left, right: the XDK default order, unverified), and Windows mixes the speakers down to the
-device. Its cursor is then where the audio thread reads (10 ms blocks, four in flight), so the mixer and
-the movies follow the sound card. If Windows audio cannot be opened, the ring keeps the tick clock.
-The hardware voices (Xbox ADPCM, created at 0x174bbd) keep only their clock and are not heard yet.
-`XBOX_SOUND_LOG` prints every buffer the game creates, `XBOX_SOUND_DUMP=file` writes the bytes sent to
-Windows audio, `XBOX_MUTE` sends silence instead (the clock keeps running).
+What is heard comes from one audio thread that stands in for the APU. Every 10 ms it takes the next
+block of the ring (6 channels, 48 kHz, 16-bit PCM; channel i on mix bin i, as the game routes it with
+`SetMixBins` at 0x174ee3) and adds every playing hardware voice. The game creates 176 of those at 0x174bbd:
+mono Xbox ADPCM (36-byte blocks, 64 samples per block from the format's `wSamplesPerBlock`) or 16-bit PCM.
+A voice plays at its `SetFrequency` rate (24 kHz for the menu sounds) and goes to the speaker bins with
+the volumes from `SetMixBins` and `SetMixBinVolumes` (1/100 dB, -10000 silent); the game pans itself,
+e.g. the two halves of a stereo sound go to bins 0 and 1. Bins above 5 are effect sends and are dropped,
+the bin numbers are the XDK's speaker ids. The block goes to Windows audio (`waveOut`, 5.1, mixed down by
+Windows). Buffer positions advance only in this thread, so the mixer, the movies and the end of a voice
+follow the sound card; without an audio device the thread keeps the same 10 ms clock with `Sleep`.
+Not applied yet: `SetFilter`, the amplitude envelope (`SetEG`, the game's has sustain 0xff and no times)
+and the envelope release of `StopEx`; resampling is linear. The voices' clock used to come from
+`nAvgBytesPerSec`, which the game sets to 48000 x 36 for ADPCM: a 1.5 s voice ended after 12 ms and the
+game stopped it at once.
+`XBOX_SOUND_LOG` prints every buffer, play and stop, `XBOX_SOUND_DUMP=file` writes the 6-channel blocks,
+`XBOX_MUTE` sends silence instead (the clock keeps running).
 
 ## Host-provided guest functions
 
