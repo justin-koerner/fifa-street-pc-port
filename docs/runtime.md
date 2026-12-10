@@ -207,8 +207,10 @@ e.g. the two halves of a stereo sound go to bins 0 and 1. Bins above 5 are effec
 the bin numbers are the XDK's speaker ids. The block goes to Windows audio (`waveOut`, 5.1, mixed down by
 Windows). Buffer positions advance only in this thread, so the mixer, the movies and the end of a voice
 follow the sound card; without an audio device the thread keeps the same 10 ms clock with `Sleep`.
-Not applied yet: `SetFilter`, the amplitude envelope (`SetEG`, the game's has sustain 0xff and no times)
-and the envelope release of `StopEx`; resampling is linear. The voices' clock used to come from
+The game's only amplitude envelope (`SetEG` at 0x174c75: sustain 0xff, all times 0) and the envelope release
+of `StopEx` (release time 0) change nothing and need no code. Not applied yet: `SetFilter` (a DLS2 low-pass
+from 0x178b88 with a coefficient from the table at 0x2a5830; the APU's filter response is not known);
+resampling is linear. The voices' clock used to come from
 `nAvgBytesPerSec`, which the game sets to 48000 x 36 for ADPCM: a 1.5 s voice ended after 12 ms and the
 game stopped it at once.
 `XBOX_SOUND_LOG` prints every buffer, play and stop, `XBOX_SOUND_DUMP=file` writes the 6-channel blocks,
