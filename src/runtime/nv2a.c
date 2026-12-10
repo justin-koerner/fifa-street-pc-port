@@ -115,6 +115,30 @@ static uint32_t src_token(unsigned kind, unsigned reg, unsigned swz, unsigned mo
 }
 
 static unsigned linear_stages; /* bit n: texture stage n holds a linear texture this draw (set by gpu_draw) */
+/* PROJECT2D stages (texture mode 1) look up (s/q, t/q). D3D8 projects by the third coordinate here (it does
+   not divide by w with a vertex shader: the arena went black with D3DTTFF_COUNT4), so the program's q (oTn.w)
+   is written to z as well, its own z writes are dropped (a 2D lookup does not use z) and q defaults to 1 */
+static int texcoord_out(const struct vop *o, const unsigned *phys, int c_scale)
+{
+    unsigned n = o->reg & 0xff, proj = fld(R(0x1e70), 5 * n, 5) == 1, mask = proj ? o->mask & ~4u : o->mask;
+    for (int pass = 0; pass < 2; pass++) {
+        if (pass && !(proj && (o->mask & 8))) break;
+        if (pass) mask = 4;
+        if (!mask) continue;
+        int scalar = o->op == D3DSIO_DP3 || o->op == D3DSIO_DP4 || o->op == D3DSIO_RCP || o->op == D3DSIO_RSQ ||
+                     o->op == D3DSIO_EXPP || o->op == D3DSIO_LOGP;
+        if (pass && !scalar && (o->op == D3DSIO_LIT || o->op == D3DSIO_DST)) { fprintf(stderr, "nv2a: projective q from op %u\n", o->op); return 0; }
+        put(c_scale >= 0 ? D3DSIO_MUL : o->op);
+        put(D3DSP_REG(D3DSPR_TEXCRDOUT, n) | mask << 16);
+        for (unsigned k = 0; k < (c_scale >= 0 ? 1 : o->nsrc); k++) {
+            unsigned swz = o->s[k].swz;
+            if (pass && !scalar) swz = (swz & ~0x30u) | (swz >> 2 & 0x30u); /* z takes what w takes */
+            put(src_token(o->s[k].kind, o->s[k].reg, swz, o->s[k].neg ? D3DSPSM_NEG : 0, o->s[k].rel, phys));
+        }
+        if (c_scale >= 0) put(D3DSP_REG(D3DSPR_CONST, (unsigned)c_scale) | D3DSP_NOSWIZZLE);
+    }
+    return 1;
+}
 static int linear_format(unsigned fmt) { return (fmt >= 0x10 && fmt <= 0x13) || (fmt >= 0x1b && fmt <= 0x20) || fmt == 0x24; }
 
 /* oPos = (screen position - offset) * (1 / scale) * w, w: undoes the program's own screen mapping (c192/c193) */
@@ -162,8 +186,9 @@ static int vertex_shader(uint32_t *flags)
         unsigned mac_end = nvops;
         if (ilu) {
             static const unsigned PICK2[1] = {2};
-            s[2].swz = (s[2].swz & 3) * 0x55; /* the ILU takes the first component */
-            if (ilu == 7) s[2].swz = swizzle_of(w[2], 8); /* lit takes the vector */
+            s[2].swz = (s[2].swz & 3) * 0x55; /* the scalar ILU ops take the first component */
+            if (ilu == 1 || ilu == 7) s[2].swz = swizzle_of(w[2], 8); /* mov and lit take the vector (an ILU mov
+                writes the floor's texture coordinates: replicated, they read the texture at (s, s)) */
             unsigned im = mask_of(fld(w[3], 16, 4));
             if (has_out && out_ilu) vop_add(ILU_OP[ilu], ok_kind, ok_reg, out_mask, 1, s, PICK2);
             if (im) vop_add(ILU_OP[ilu], K_TEMP, mac ? 1 : fld(w[3], 20, 4), im, 1, s, PICK2); /* with both units busy the ILU writes r1 */
@@ -275,11 +300,10 @@ static int vertex_shader(uint32_t *flags)
         /* texture coordinates of linear textures are texels: scaled by c<195 + n> (see gpu_draw) */
         if (o->kind == K_OUT && o->reg >> 8 == D3DSPR_TEXCRDOUT && (linear_stages >> (o->reg & 0xff) & 1)) {
             if (o->op != D3DSIO_MOV || o->s[0].kind == K_CONST) { fprintf(stderr, "nv2a: texture coordinate from op %u\n", o->op); return 0; }
-            put(D3DSIO_MUL); put(D3DSP_REG(D3DSPR_TEXCRDOUT, o->reg & 0xff) | o->mask << 16);
-            put(src_token(o->s[0].kind, o->s[0].reg, o->s[0].swz, o->s[0].neg ? D3DSPSM_NEG : 0, o->s[0].rel, phys));
-            put(D3DSP_REG(D3DSPR_CONST, c_tex[o->reg & 0xff]) | D3DSP_NOSWIZZLE);
+            if (!texcoord_out(o, phys, c_tex[o->reg & 0xff])) return 0;
             continue;
         }
+        if (o->kind == K_OUT && o->reg >> 8 == D3DSPR_TEXCRDOUT) { if (!texcoord_out(o, phys, -1)) return 0; continue; }
         put(o->op);
         if (o->kind == K_ADDR) put(D3DSP_REG(D3DSPR_ADDR, 0) | 1u << 16);
         else if (o->kind == K_TEMP) put(D3DSP_REG(D3DSPR_TEMP, vp[dst_v[i]]) | o->mask << 16);
@@ -288,6 +312,11 @@ static int vertex_shader(uint32_t *flags)
             put(src_token(o->s[k].kind, o->s[k].reg, o->s[k].swz, o->s[k].neg ? D3DSPSM_NEG : 0, o->s[k].rel, phys));
     }
     if (tail_after + 1 >= (int)nvops) pos_tail(vp[cur[VPOS]], c_off, c_inv);
+    for (unsigned n = 0; n < 4; n++) { /* q = 1 where the program leaves it (outputs start as 0, 0, 0, 1: xemu) */
+        int w = 0;
+        for (unsigned i = 0; i < nvops; i++) w |= vops[i].kind == K_OUT && vops[i].reg == (D3DSPR_TEXCRDOUT << 8 | n) && (vops[i].mask & 8);
+        if (!w && fld(R(0x1e70), 5 * n, 5) == 1) { put(D3DSIO_MOV); put(D3DSP_REG(D3DSPR_TEXCRDOUT, n) | 12u << 16); put(D3DSP_REG(D3DSPR_CONST, c_tex[n]) | 0xffu << 16); }
+    }
     put(D3DSHADER_END);
     return 1;
 }
@@ -318,9 +347,14 @@ static int ps_src(unsigned byte, int rgb, unsigned stage, uint32_t *t, int *zero
     if (reg == 0) {
         if (map == 0) { *zero = 1; return 1; }
         if (map == 1) { *one = 1; return 1; }
-        return ps_fail("input: mapped zero");
     }
     static const unsigned MOD[8] = {0, D3DSPSM_COMP, D3DSPSM_SIGN, D3DSPSM_SIGNNEG, D3DSPSM_BIAS, D3DSPSM_BIASNEG, 0, D3DSPSM_NEG};
+    if (reg == 0) { /* zero through a signed mapping: -1, 1, -0.5, 0.5 or 0, the zero constant with the same modifier */
+        int c = ps_const(18);
+        if (c < 0) return ps_fail("constants");
+        *t = D3DSP_REG(D3DSPR_CONST, c) | D3DSP_NOSWIZZLE | MOD[map] << 24;
+        return 1;
+    }
     uint32_t r;
     switch (reg) {
     case 1: case 2: { int c = ps_const(stage == 8 ? 15 + reg : stage * 2 + reg - 1); if (c < 0) return ps_fail("constants"); r = D3DSP_REG(D3DSPR_CONST, c); break; }
@@ -527,6 +561,7 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
     uint32_t a = R(base + 8), filt = R(base + 0x14);
     memset(t, 0, sizeof *t);
     t->addr = addr ? addr : 1; t->w = w; t->h = h;
+    t->projected = fld(R(0x1e70), 5 * i, 5) == 1;
     t->address_u = a & 15; t->address_v = (a >> 8) & 15; /* NV2A 1 wrap, 2 mirror, 3 clamp, 4 border = D3DTADDRESS_* */
     if (t->address_u > 4 || !t->address_u) t->address_u = D3DTADDRESS_CLAMP;
     if (t->address_v > 4 || !t->address_v) t->address_v = D3DTADDRESS_CLAMP;
