@@ -117,6 +117,18 @@ static uint32_t src_token(unsigned kind, unsigned reg, unsigned swz, unsigned mo
 static unsigned linear_stages; /* bit n: texture stage n holds a linear texture this draw (set by gpu_draw) */
 static int linear_format(unsigned fmt) { return (fmt >= 0x10 && fmt <= 0x13) || (fmt >= 0x1b && fmt <= 0x20) || fmt == 0x24; }
 
+/* oPos = (screen position - offset) * (1 / scale) * w, w: undoes the program's own screen mapping (c192/c193) */
+static void pos_tail(unsigned p, int c_off, int c_inv)
+{
+    put(D3DSIO_ADD); put(D3DSP_REG(D3DSPR_TEMP, p) | 7u << 16);
+    put(D3DSP_REG(D3DSPR_TEMP, p) | D3DSP_NOSWIZZLE); put(D3DSP_REG(D3DSPR_CONST, c_off) | D3DSP_NOSWIZZLE | (unsigned)D3DSPSM_NEG << 24);
+    put(D3DSIO_MUL); put(D3DSP_REG(D3DSPR_TEMP, p) | 7u << 16);
+    put(D3DSP_REG(D3DSPR_TEMP, p) | D3DSP_NOSWIZZLE); put(D3DSP_REG(D3DSPR_CONST, c_inv) | D3DSP_NOSWIZZLE);
+    put(D3DSIO_MUL); put(D3DSP_REG(D3DSPR_RASTOUT, 0) | 7u << 16);
+    put(D3DSP_REG(D3DSPR_TEMP, p) | D3DSP_NOSWIZZLE); put(D3DSP_REG(D3DSPR_TEMP, p) | 0xffu << 16);
+    put(D3DSIO_MOV); put(D3DSP_REG(D3DSPR_RASTOUT, 0) | 8u << 16); put(D3DSP_REG(D3DSPR_TEMP, p) | 0xffu << 16);
+}
+
 static int vertex_shader(uint32_t *flags)
 {
     static const unsigned MAC_OP[14] = {0, D3DSIO_MOV, D3DSIO_MUL, D3DSIO_ADD, D3DSIO_MAD, D3DSIO_DP3, 0 /* dph */, D3DSIO_DP4,
@@ -209,34 +221,52 @@ static int vertex_shader(uint32_t *flags)
     int c_inv = vs_slot(192), c_off = vs_slot(193), c_tex[4];
     for (unsigned k = 0; k < 4; k++) c_tex[k] = vs_slot(195 + k);
     if (c_tex[3] < 0 || vs_ncmap + rel_span > 96) { fprintf(stderr, "nv2a: vertex program reads more than 96 constants\n"); return 0; }
-    /* live ranges of the 13 virtual temps, then first-fit onto 12 physical ones */
-    int start[13], end[13];
-    for (unsigned r = 0; r < 13; r++) start[r] = -1, end[r] = -1;
+    /* values of the 13 virtual temps: a write of all four components that does not read the register
+       starts a new value, any other write continues the current one. Their live ranges are mapped first-fit
+       onto the 12 physical temps of vs.1.1 */
+    enum { MAXV = 4 * 512 };
+    static int vstart[MAXV], vend[MAXV], vread[MAXV]; /* vread: the value begins with a read (undefined on entry) */
+    static unsigned short dst_v[512], src_v[512][3];
+    unsigned nv = 0, vp[MAXV];
+    int cur[13];
+    for (unsigned r = 0; r < 13; r++) cur[r] = -1;
     for (unsigned i = 0; i < nvops; i++) {
-        for (unsigned k = 0; k < vops[i].nsrc; k++)
-            if (vops[i].s[k].kind == K_TEMP) { unsigned r = vops[i].s[k].reg; if (start[r] < 0) start[r] = (int)i; end[r] = (int)i; }
-        if (vops[i].kind == K_TEMP) { unsigned r = vops[i].reg; if (start[r] < 0) start[r] = (int)i; if (end[r] < (int)i) end[r] = (int)i; }
-    }
-    start[VPOS] = start[VPOS] < 0 ? 0 : start[VPOS];
-    end[VPOS] = (int)nvops; /* read by the tail */
-    unsigned phys[13], busy_until[12];
-    for (unsigned p = 0; p < 12; p++) busy_until[p] = 0;
-    int used_any[12] = {0}, taken_at[12];
-    for (unsigned p = 0; p < 12; p++) taken_at[p] = -1;
-    for (int t = 0; t <= (int)nvops; t++)
-        for (unsigned r = 0; r < 13; r++) {
-            if (start[r] != t) continue;
-            unsigned p = 0;
-            while (p < 12 && used_any[p] && ((int)busy_until[p] > t || taken_at[p] == t)) p++; /* a range may start where another ends */
-            if (p == 12) { fprintf(stderr, "nv2a: vertex program needs more than 12 temporaries at once\n"); return 0; }
-            phys[r] = p; used_any[p] = 1; busy_until[p] = (unsigned)end[r]; taken_at[p] = t;
+        const struct vop *o = &vops[i];
+        int reads_dst = 0;
+        for (unsigned k = 0; k < o->nsrc; k++) {
+            if (o->s[k].kind != K_TEMP) continue;
+            unsigned r = o->s[k].reg;
+            if (cur[r] < 0) { cur[r] = (int)nv; vstart[nv] = (int)i; vread[nv] = 1; nv++; }
+            vend[cur[r]] = (int)i; src_v[i][k] = (unsigned short)cur[r];
+            reads_dst |= o->kind == K_TEMP && r == o->reg;
         }
-    for (unsigned r = 0; r < 13; r++) if (start[r] < 0) phys[r] = 0;
+        if (o->kind != K_TEMP) continue;
+        unsigned r = o->reg;
+        if (cur[r] < 0 || (o->mask == 15 && !reads_dst)) { cur[r] = (int)nv; vstart[nv] = (int)i; vread[nv] = 0; nv++; }
+        vend[cur[r]] = (int)i; dst_v[i] = (unsigned short)cur[r];
+    }
+    /* the screen mapping of the position (pos_tail) follows the last op that touches it, which frees its
+       temp for the rest of the program: vs.1.1 has 12 temps, the NV2A 12 plus the readable position */
+    if (cur[VPOS] < 0) { cur[VPOS] = (int)nv; vstart[nv] = vend[nv] = (int)nvops - 1; vread[nv] = 1; nv++; } /* keeps start order */
+    int tail_after = vend[cur[VPOS]];
+    vend[cur[VPOS]] = tail_after + 1;
+    int busy_until[12];
+    for (unsigned p = 0; p < 12; p++) busy_until[p] = -1;
+    for (unsigned v = 0; v < nv; v++) { /* values are numbered in start order */
+        unsigned p = 0;
+        /* a value written by an op may take the temp of one that op reads last; one that begins with a read may not */
+        while (p < 12 && (busy_until[p] > vstart[v] || (vread[v] && busy_until[p] == vstart[v]))) p++;
+        if (p == 12) { fprintf(stderr, "nv2a: vertex program needs more than 12 temporaries at once\n"); return 0; }
+        vp[v] = p; busy_until[p] = vend[v];
+    }
+    unsigned phys[13] = {0};
     /* tokens */
     ntok = 0;
     put(D3DVS_VERSION8(1, 1));
     for (unsigned i = 0; i < nvops; i++) {
+        if ((int)i == tail_after + 1) pos_tail(vp[cur[VPOS]], c_off, c_inv);
         const struct vop *o = &vops[i];
+        for (unsigned k = 0; k < o->nsrc; k++) if (o->s[k].kind == K_TEMP) phys[o->s[k].reg] = vp[src_v[i][k]];
         if (o->op == OP_ARL) { /* the input holds the window start (gpu_draw), an integer */
             put(D3DSIO_MOV); put(D3DSP_REG(D3DSPR_ADDR, 0) | 1u << 16);
             put(src_token(K_IN, arl_in, arl_comp * 0x55, 0, 0, phys));
@@ -252,19 +282,12 @@ static int vertex_shader(uint32_t *flags)
         }
         put(o->op);
         if (o->kind == K_ADDR) put(D3DSP_REG(D3DSPR_ADDR, 0) | 1u << 16);
-        else if (o->kind == K_TEMP) put(D3DSP_REG(D3DSPR_TEMP, phys[o->reg]) | o->mask << 16);
+        else if (o->kind == K_TEMP) put(D3DSP_REG(D3DSPR_TEMP, vp[dst_v[i]]) | o->mask << 16);
         else put(D3DSP_REG(o->reg >> 8, o->reg & 0xff) | o->mask << 16);
         for (unsigned k = 0; k < o->nsrc; k++)
             put(src_token(o->s[k].kind, o->s[k].reg, o->s[k].swz, o->s[k].neg ? D3DSPSM_NEG : 0, o->s[k].rel, phys));
     }
-    unsigned p = phys[VPOS];
-    put(D3DSIO_ADD); put(D3DSP_REG(D3DSPR_TEMP, p) | 7u << 16);
-    put(D3DSP_REG(D3DSPR_TEMP, p) | D3DSP_NOSWIZZLE); put(D3DSP_REG(D3DSPR_CONST, c_off) | D3DSP_NOSWIZZLE | (unsigned)D3DSPSM_NEG << 24);
-    put(D3DSIO_MUL); put(D3DSP_REG(D3DSPR_TEMP, p) | 7u << 16);
-    put(D3DSP_REG(D3DSPR_TEMP, p) | D3DSP_NOSWIZZLE); put(D3DSP_REG(D3DSPR_CONST, c_inv) | D3DSP_NOSWIZZLE);
-    put(D3DSIO_MUL); put(D3DSP_REG(D3DSPR_RASTOUT, 0) | 7u << 16);
-    put(D3DSP_REG(D3DSPR_TEMP, p) | D3DSP_NOSWIZZLE); put(D3DSP_REG(D3DSPR_TEMP, p) | 0xffu << 16);
-    put(D3DSIO_MOV); put(D3DSP_REG(D3DSPR_RASTOUT, 0) | 8u << 16); put(D3DSP_REG(D3DSPR_TEMP, p) | 0xffu << 16);
+    if (tail_after + 1 >= (int)nvops) pos_tail(vp[cur[VPOS]], c_off, c_inv);
     put(D3DSHADER_END);
     return 1;
 }
@@ -290,6 +313,7 @@ static int ps_src(unsigned byte, int rgb, unsigned stage, uint32_t *t, int *zero
 {
     unsigned reg = byte & 15, alpha = (byte >> 4) & 1, map = byte >> 5;
     *zero = *one = 0;
+    *t = ~0u; /* the constant inputs read no register: same_reg matches no output against them */
     if (reg == 0) {
         if (map == 0) { *zero = 1; return 1; }
         if (map == 1) { *one = 1; return 1; }
@@ -351,7 +375,6 @@ static int combiner_portion(unsigned stage, int rgb, uint32_t in, uint32_t o)
     if ((ab && ab < 8) || (cd && cd < 8) || (sum && sum < 8)) return ps_fail("output register");
     /* the outputs are written one after another: none may feed a later computation of this portion */
     for (unsigned k = 0; k < 4; k++) {
-        if (z[k]) continue; /* the zero input reads no register */
         if (ab && (k >= 2 || sum) && same_reg(ps_dst(ab, rgb, 0), s[k])) return ps_fail("write order");
         if (cd && sum && same_reg(ps_dst(cd, rgb, 0), s[k])) return ps_fail("write order");
     }

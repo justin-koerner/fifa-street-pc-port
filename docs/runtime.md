@@ -108,7 +108,9 @@ available as `o_<address>`.
   attributes and vertex arrays) between `BEGIN_END` methods. Command and method encodings are taken from
   xemu and not verified on hardware.
 - **Translation** (`nv2a.c`). At each draw the NV2A state becomes PC Direct3D 8 state:
-  - vertex programs become `vs.1.1` tokens. The 13 NV2A temporaries are allocated onto 12 by live range.
+  - vertex programs become `vs.1.1` tokens. The 13 NV2A temporaries are allocated onto 12 by the live
+    range of each value (a write of all four components that does not read the register starts a new
+    value), and the screen mapping of the position follows the last op that touches it.
     A tail undoes the screen mapping the XDK appends, so D3D8 sees clip space.
   - D3D8 offers 96 vertex shader constants, the Xbox 192. Each program's static constants are copied to
     c0 onwards. Relative reads (skinning: `c[a0 + i]` with `a0` from a vertex input, the palette slot) get
@@ -126,7 +128,7 @@ available as `o_<address>`.
   needed) and creates a device on a window of its own thread, with hardware vertex processing when it
   offers `vs.1.1` and 96 constants, else D3D8's software vertex pipeline. `Swap` keeps the original's
   bookkeeping and then presents the surface drawn last. `XBOX_GPU_LOG=n` prints the first n draws,
-  clears and new surfaces. `XBOX_GRAB=n` saves the back buffer of the n-th frame as `grab.ppm`, which
+  clears and new surfaces. `XBOX_GRAB=n` saves the back buffer of every n-th frame as `grab_<frame>.ppm`, which
   shows what the game drew whatever the desktop does with the window.
 - **Status.** The loading screen (background, font, loading bar, downsample from the anti-aliased surface
   into the front buffers) renders. After it, the game clears its surface every frame and draws nothing
