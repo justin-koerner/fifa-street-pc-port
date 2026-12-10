@@ -17,7 +17,7 @@ enum {
     DEV_CreateTexture = 20, DEV_CreateRenderTarget = 25, DEV_CreateDepthStencilSurface = 26, DEV_CreateImageSurface = 27, DEV_CopyRects = 28,
     DEV_SetRenderTarget = 31, DEV_GetRenderTarget = 32, DEV_GetDepthStencilSurface = 33, DEV_BeginScene = 34,
     DEV_EndScene = 35, DEV_Clear = 36, DEV_SetViewport = 40, DEV_SetRenderState = 50, DEV_SetTexture = 61,
-    DEV_SetTextureStageState = 63, DEV_DrawPrimitiveUP = 72, DEV_CreateVertexShader = 75, DEV_SetVertexShader = 76,
+    DEV_SetTextureStageState = 63, DEV_DrawPrimitiveUP = 72, DEV_DrawIndexedPrimitiveUP = 73, DEV_CreateVertexShader = 75, DEV_SetVertexShader = 76,
     DEV_SetVertexShaderConstant = 79, DEV_CreatePixelShader = 87, DEV_SetPixelShader = 88,
     DEV_SetPixelShaderConstant = 91,
 };
@@ -61,6 +61,7 @@ typedef struct {
 #define D3DFMT_A8R8G8B8 21
 #define D3DFMT_X8R8G8B8 22
 #define D3DFMT_D24S8 75
+#define D3DFMT_INDEX16 101
 #define D3DFMT_DXT1 0x31545844
 #define D3DFMT_DXT3 0x33545844
 #define D3DFMT_DXT5 0x35545844

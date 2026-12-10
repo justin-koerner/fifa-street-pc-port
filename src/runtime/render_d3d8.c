@@ -239,7 +239,7 @@ static DWORD shader(const uint32_t *tokens, int pixel)
 /* ---- draws ------------------------------------------------------------------------------------------------ */
 void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts, const float *ps_consts,
                  const struct render_tex tex[4], const uint32_t *states, int d3d_primitive,
-                 const float *verts, unsigned nverts)
+                 const float *verts, unsigned nverts, const uint16_t *index, unsigned nindex)
 {
     if (!cur || !nverts) return;
     scene();
@@ -259,8 +259,11 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
     }
     for (; states[0]; states += 2) D3D8CALL(dev, HRESULT, DEV_SetRenderState, (void *, DWORD, DWORD), states[0], states[1]);
     unsigned per = d3d_primitive == D3DPT_TRIANGLELIST ? 3 : d3d_primitive == D3DPT_LINELIST ? 2 : 1;
-    HRESULT hr = D3D8CALL(dev, HRESULT, DEV_DrawPrimitiveUP, (void *, DWORD, UINT, const void *, UINT),
-                          d3d_primitive, nverts / per, verts, 64 * sizeof(float));
+    HRESULT hr = index
+        ? D3D8CALL(dev, HRESULT, DEV_DrawIndexedPrimitiveUP, (void *, DWORD, UINT, UINT, UINT, const void *, DWORD, const void *, UINT),
+                   d3d_primitive, 0, nverts, nindex / per, index, D3DFMT_INDEX16, verts, 64 * sizeof(float))
+        : D3D8CALL(dev, HRESULT, DEV_DrawPrimitiveUP, (void *, DWORD, UINT, const void *, UINT),
+                   d3d_primitive, nverts / per, verts, 64 * sizeof(float));
     if (FAILED(hr)) fprintf(stderr, "d3d8: DrawPrimitiveUP failed: %08lx\n", (unsigned long)hr);
     shown = cur;
 }

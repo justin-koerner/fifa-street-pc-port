@@ -26,7 +26,8 @@ struct render_tex {
 
 /* vs, ps: D3D8 shader tokens (vs.1.1 over 16 float4 inputs v0..v15, ps.1.1), each ended by 0x0000ffff;
    vs_consts: 96 float4; ps_consts: 8 float4; states: (D3DRS_*, value) pairs ended by 0;
-   verts: point, line or triangle list (D3DPT_*) of 16 float4 per vertex */
+   verts: nverts vertices of 16 float4; index: point, line or triangle list (D3DPT_*) of nindex entries into
+   verts, or NULL when verts is that list itself */
 void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts, const float *ps_consts,
                  const struct render_tex tex[4], const uint32_t *states, int d3d_primitive,
-                 const float *verts, unsigned nverts);
+                 const float *verts, unsigned nverts, const uint16_t *index, unsigned nindex);
