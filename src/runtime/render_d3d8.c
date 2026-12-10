@@ -264,12 +264,13 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
 }
 
 /* Present: the surface last drawn to, as a screen quad on the back buffer (fixed function) */
-/* XBOX_GRAB=n: the back buffer of the n-th frame as grab.ppm, independent of how the desktop shows the window */
+/* XBOX_GRAB=n: the back buffer of every n-th frame as grab_<frame>.ppm, independent of how the desktop shows
+   the window */
 static void grab(void)
 {
     static int frame, at = -1;
     if (at < 0) at = getenv("XBOX_GRAB") ? atoi(getenv("XBOX_GRAB")) : 0;
-    if (++frame != at) return;
+    if (!at || ++frame % at) return;
     void *img = NULL;
     D3DSURFACE_DESC8 d;
     D3DLOCKED_RECT8 lr;
@@ -281,7 +282,9 @@ static void grab(void)
         if (img) D3D8CALL0(img, ULONG, UNK_Release);
         return;
     }
-    FILE *fp = fopen("grab.ppm", "wb");
+    char name[32];
+    snprintf(name, sizeof name, "grab_%08d.ppm", frame);
+    FILE *fp = fopen(name, "wb");
     if (fp) {
         fprintf(fp, "P6 %u %u 255\n", d.Width, d.Height);
         for (unsigned y = 0; y < d.Height; y++)
