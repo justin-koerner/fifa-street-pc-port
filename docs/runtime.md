@@ -150,7 +150,9 @@ available as `o_<address>`.
     NV2A, so the program's output to `oTn` is scaled to 0..1 for those stages only; other stages keep
     the instruction as it is (texture matrices written with `dp4`). Render targets are D3D8 textures looked
     up by guest address.
-  - blend, depth, alpha test, cull and colour-mask registers become D3D8 render states.
+  - blend, depth, stencil, alpha test, cull and colour-mask registers become D3D8 render states (NV2A takes GL
+    enums; the stencil method offsets are from xemu). The match uses stencil to clear and to draw a strip only
+    once per pixel (NOTEQUAL 1, then REPLACE).
 - **Render layer** (`render.h`, `render_d3d8.c`): loads `d3d8.dll` at run time (no SDK or import library
   needed) and creates a device on a window of its own thread, with hardware vertex processing when it
   offers `vs.1.1` and 96 constants, else D3D8's software vertex pipeline. `Swap` keeps the original's
