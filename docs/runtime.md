@@ -12,7 +12,7 @@ Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stde
 `XBOX_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
 `XBOX_STACKS=n` prints the host stacks of all threads eight times, 250 ms apart, after n seconds.
 `XBOX_PROFILE=n` samples all threads 600 times, 5 ms apart, after n seconds and prints the busiest host and
-guest functions of the threads that were running.
+guest functions of the threads that were running (the top frame with its source line).
 
 ## Loader (main.c)
 
@@ -48,7 +48,7 @@ name and caller, which is how the next missing piece shows up.
   one guest thread run at a time (the Xbox has one CPU); a thread drops it while it waits, sleeps
   or reads a file. The lock is first come, first served, and the running thread hands it over while
   others wait, once it has held it for a 1 ms time slice: checked at every kernel call and at every
-  backward jump of the generated code (`PREEMPT()`), but not inside a DPC or at raised IRQL. (Handing
+  backward jump of the generated code (`PREEMPT()`, the clock is read every 64th time), but not inside a DPC or at raised IRQL. (Handing
   over at every check let a waiting thread's busy loop cost the main thread a switch per iteration.) This stands in for the Xbox scheduler's preemption; without
   it the frontend's busy message loop (0x1bfe3a) starved the timer thread whose ticks it waits for.
   The program ends when the last guest thread ends.
@@ -133,6 +133,9 @@ available as `o_<address>`.
     one window of constants per slot the draw uses. The input is rewritten to the window's start, and
     the draw is split where the windows run out. PC games of the time split skinned meshes by bone
     palette the same way.
+  - every draw goes to D3D8 as `DrawIndexedPrimitiveUP`: the collected vertices once, and the NV2A
+    primitive (strips, fans, quads) as a list of indices into them. A split skinned draw rewrites the
+    palette input of its batch's vertices right before each batch (the UP call copies them).
   - register combiners become `ps.1.1` (texture modes, combiner stages, final combiner). COMBINER_CONTROL
     bits 12/16 give every stage its own factor 0/1 (else all stages use stage 0's); a texture stage that
     is off reads 0; DOT_PRODUCT followed by DOT_ST becomes `texm3x2pad`/`texm3x2tex` (these three after

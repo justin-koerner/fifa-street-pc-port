@@ -629,14 +629,15 @@ void gpu_clear(uint32_t flags)
     render_clear((flags >> 4) & 15, R(0x1d90), flags & 1, (float)(zs >> 8) / 0xffffff, (flags & 2) != 0, zs & 0xff);
 }
 
-static float *list;
+/* the primitive as a D3D list of indices into g_nv.verts */
+static uint16_t *ix;
 static size_t list_cap;
 static unsigned expand(int *prim)
 {
     unsigned n = g_nv.nverts, k = 0, p = g_nv.prim;
     size_t need = (size_t)n * 3 + 6;
-    if (list_cap < need) { free(list); list_cap = need; list = malloc(need * 64 * sizeof(float)); }
-#define PUT(i) memcpy(list + (size_t)(k++) * 64, g_nv.verts[i], 64 * sizeof(float))
+    if (list_cap < need) { free(ix); list_cap = need; ix = malloc(need * sizeof *ix); }
+#define PUT(i) (ix[k++] = (uint16_t)(i))
     switch (p) { /* NV2A primitive = GL order + 1 */
     case 1: *prim = D3DPT_POINTLIST; for (unsigned i = 0; i < n; i++) PUT(i); break;
     case 2: *prim = D3DPT_LINELIST; for (unsigned i = 0; i + 1 < n; i += 2) { PUT(i); PUT(i + 1); } break;
@@ -683,6 +684,18 @@ static float vsc[96 * 4], psc[8 * 4];
 static void argb_float(uint32_t v, float *o)
 {
     o[0] = ((v >> 16) & 255) / 255.0f; o[1] = ((v >> 8) & 255) / 255.0f; o[2] = (v & 255) / 255.0f; o[3] = (v >> 24) / 255.0f;
+}
+
+/* palette windows: window u holds the constants c[slot_of[u] + rel_min ...] of rel_span registers */
+static void fill_windows(const int *slot_of, unsigned used)
+{
+    for (unsigned u = 0; u < used; u++)
+        for (unsigned i = 0; i < rel_span; i++) {
+            int hw = slot_of[u] + (int)(rel_min + i);
+            float *c = vsc + 4 * (vs_ncmap + u * rel_span + i);
+            if (hw >= 0 && hw < 192) for (unsigned q = 0; q < 4; q++) c[q] = f32(g_nv.consts[4 * hw + q]);
+            else memset(c, 0, 16);
+        }
 }
 
 void gpu_draw(void)
@@ -751,38 +764,39 @@ void gpu_draw(void)
         fprintf(stderr, "draw %u: prim %u, %u vertices, program %u, %u vs tokens, %u ps tokens, %u ps constants, target %08x, tex0 %08x %ux%u nv2a format %02x, tex1-3 %08x %08x %08x, modes %05x\n",
                 ndraw, g_nv.prim, g_nv.nverts, R(0x1ea0), nvs, ntok, nconst, R(0x210), tex[0].addr, tex[0].w, tex[0].h, fld(R(0x1b04), 8, 8),
                 tex[1].addr, tex[2].addr, tex[3].addr, R(0x1e70) & 0xfffff);
-    if (!rel_span) { render_draw(vs, ps, vsc, psc, tex, states, prim, list, n); return; }
-    /* palette windows: one per distinct slot (floor of the address input), batches of whole primitives */
+    if (!rel_span) { render_draw(vs, ps, vsc, psc, tex, states, prim, g_nv.verts[0][0], g_nv.nverts, ix, n); return; }
+    /* palette windows: one per distinct slot (floor of the address input) */
     unsigned per = prim == D3DPT_TRIANGLELIST ? 3 : prim == D3DPT_LINELIST ? 2 : 1, nwin = (96 - vs_ncmap) / rel_span, first = 0, used = 0;
     int slot_of[96];
+    static int *vslot;
+    static size_t vslot_cap;
+    if (vslot_cap < g_nv.nverts) { free(vslot); vslot_cap = g_nv.nverts; vslot = malloc(vslot_cap * sizeof *vslot); }
+    for (unsigned v = 0; v < g_nv.nverts; v++) vslot[v] = (int)floorf(g_nv.verts[v][arl_in][arl_comp]);
     if (nwin < per) { fprintf(stderr, "nv2a: no room for the palette windows of one primitive\n"); return; }
+    /* batches of whole primitives, each with the windows it needs; the address input of the batch's vertices is
+       rewritten before its draw (the UP draw copies the vertices, so the next batch may rewrite them again) */
+    unsigned hi = 0;
     for (unsigned v = 0; v <= n; v += per) {
         unsigned fresh = 0;
         for (unsigned j = v; j < v + per && v < n; j++) {
-            int s = (int)floorf(list[(size_t)j * 64 + arl_in * 4 + arl_comp]), known = 0;
+            int s = vslot[ix[j]], known = 0;
             for (unsigned u = 0; u < used; u++) known |= slot_of[u] == s;
-            for (unsigned i = v; i < j; i++) known |= (int)floorf(list[(size_t)i * 64 + arl_in * 4 + arl_comp]) == s; /* new in this primitive */
+            for (unsigned i = v; i < j; i++) known |= vslot[ix[i]] == s; /* new in this primitive */
             fresh += !known;
         }
         if (v == n || used + fresh > nwin) { /* draw the batch first..v-1 */
-            for (unsigned u = 0; u < used; u++)
-                for (unsigned i = 0; i < rel_span; i++) {
-                    int hw = slot_of[u] + (int)(rel_min + i);
-                    float *c = vsc + 4 * (vs_ncmap + u * rel_span + i);
-                    if (hw >= 0 && hw < 192) for (unsigned q = 0; q < 4; q++) c[q] = f32(g_nv.consts[4 * hw + q]);
-                    else memset(c, 0, 16);
-                }
-            if (v > first) render_draw(vs, ps, vsc, psc, tex, states, prim, list + (size_t)first * 64, v - first);
-            first = v; used = 0;
+            fill_windows(slot_of, used);
+            if (v > first) render_draw(vs, ps, vsc, psc, tex, states, prim, g_nv.verts[0][0], hi + 1, ix + first, v - first);
+            first = v; used = 0; hi = 0;
             if (v == n) break;
         }
         for (unsigned j = v; j < v + per; j++) {
-            float *a = &list[(size_t)j * 64 + arl_in * 4 + arl_comp];
-            int s = (int)floorf(*a);
+            int s = vslot[ix[j]];
             unsigned u = 0;
             while (u < used && slot_of[u] != s) u++;
             if (u == used) slot_of[used++] = s;
-            *a = (float)(vs_ncmap + u * rel_span);
+            g_nv.verts[ix[j]][arl_in][arl_comp] = (float)(vs_ncmap + u * rel_span);
+            if (ix[j] > hi) hi = ix[j];
         }
     }
     (void)u32;

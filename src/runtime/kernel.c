@@ -51,7 +51,8 @@ static void gil_enter(void)
     }
     gil_since = now_qpc();
 }
-static void gil_leave(void) { InterlockedIncrement(&gil_serving); WakeByAddressAll((void *)&gil_serving); }
+/* a waiter counts itself in g_gil_waiting before it reads gil_serving, both interlocked: no wake is missed */
+static void gil_leave(void) { InterlockedIncrement(&gil_serving); if (g_gil_waiting) WakeByAddressAll((void *)&gil_serving); }
 
 /* ---- guest memory: kernel area bump allocator, page allocator for the heap ---- */
 static uint32_t kernel_next = KERNEL_AREA;
@@ -1061,6 +1062,8 @@ void kernel_wait_change(volatile long *v, long seen)
 void kernel_preempt(void)
 {
     static LONGLONG slice;
+    static unsigned checks; /* the clock is read every 64th check: reading it each time cost 8% in a match */
+    if (++checks & 63) return;
     if (!slice) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); slice = f.QuadPart * TIME_SLICE_US / 1000000; }
     if (self && self != dpc_thread && !RD8(self->kpcr + 0x24) && now_qpc() - gil_since >= slice) { gil_leave(); gil_enter(); }
 }

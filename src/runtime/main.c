@@ -73,7 +73,7 @@ static DWORD WINAPI stacks_later(void *seconds)
 }
 
 /* XBOX_PROFILE=n: after n seconds sample every other thread 600 times, 5 ms apart, and print the busiest
-   host functions (top of stack and its caller) and guest functions (first f_ on the stack, so host helpers
+   host functions (top of stack with its source line, and its caller) and guest functions (first f_ on the stack, so host helpers
    count for the guest code that called them); samples of threads that wait are only counted */
 struct prof { char name[64]; unsigned n; };
 static void prof_add(struct prof *t, unsigned *nt, const char *name)
@@ -88,6 +88,7 @@ static DWORD WINAPI profile_later(void *seconds)
     unsigned nl = 0, ng = 0, total = 0, waiting = 0;
     Sleep((DWORD)(uintptr_t)seconds * 1000);
     HANDLE proc = GetCurrentProcess();
+    SymSetOptions(SymGetOptions() | SYMOPT_LOAD_LINES);
     SymInitialize(proc, NULL, TRUE);
     for (int round = 0; round < 600; round++, Sleep(5)) {
         HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
@@ -110,7 +111,12 @@ static DWORD WINAPI profile_later(void *seconds)
                         sy->SizeOfStruct = sizeof *sy; sy->MaxNameLen = 63;
                         DWORD64 off;
                         if (!SymFromAddr(proc, f.AddrPC.Offset, &off, sy)) continue;
-                        if (!k) snprintf(first, sizeof first, "%s", sy->Name);
+                        if (!k) {
+                            IMAGEHLP_LINE64 ln = {sizeof ln};
+                            DWORD disp;
+                            if (SymGetLineFromAddr64(proc, f.AddrPC.Offset, &disp, &ln)) snprintf(first, sizeof first, "%.40s:%lu", sy->Name, ln.LineNumber);
+                            else snprintf(first, sizeof first, "%s", sy->Name);
+                        }
                         if (k == 1) snprintf(pair, sizeof pair, "%.30s < %.30s", first, sy->Name);
                         if (!strncmp(sy->Name, "f_", 2)) snprintf(g, sizeof g, "%s", sy->Name);
                     }
