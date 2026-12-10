@@ -679,6 +679,17 @@ static uint32_t blend_op(unsigned e)
     return 1;
 }
 
+/* NV2A takes GL enum values for stencil operations: KEEP, ZERO, REPLACE, INCR, DECR, INVERT, INCR_WRAP, DECR_WRAP */
+static uint32_t stencil_op(unsigned o)
+{
+    switch (o) {
+    case 0x1e00: return 1; case 0: return 2; case 0x1e01: return 3; case 0x1e02: return 4; case 0x1e03: return 5;
+    case 0x150a: return 6; case 0x8507: return 7; case 0x8508: return 8;
+    }
+    fprintf(stderr, "nv2a: stencil op %x not handled\n", o);
+    return 1;
+}
+
 static float vsc[96 * 4], psc[8 * 4];
 
 static void argb_float(uint32_t v, float *o)
@@ -756,7 +767,11 @@ void gpu_draw(void)
         D3DRS_BLENDOP, blend_op(R(0x350)), D3DRS_ZENABLE, R(0x30c) != 0, D3DRS_ZFUNC, (R(0x354) & 7) + 1,
         D3DRS_ZWRITEENABLE, R(0x35c) != 0, D3DRS_CULLMODE, cull, D3DRS_ALPHATESTENABLE, R(0x300) != 0,
         D3DRS_ALPHAFUNC, (R(0x33c) & 7) + 1, D3DRS_ALPHAREF, R(0x340) & 0xff, D3DRS_LIGHTING, 0, D3DRS_FOGENABLE, 0,
-        D3DRS_STENCILENABLE, 0, /* shortcut: stencil not translated yet, upgrade when a draw enables it */
+        /* stencil (method offsets after xemu): test 0x32c, write mask 0x360, func/ref/mask 0x364-0x36c (GL compare =
+           0x200 + D3DCMP - 1), operations on fail / depth fail / pass 0x370-0x378 */
+        D3DRS_STENCILENABLE, R(0x32c) != 0, D3DRS_STENCILFUNC, (R(0x364) & 7) + 1, D3DRS_STENCILREF, R(0x368) & 0xff,
+        D3DRS_STENCILMASK, R(0x36c) & 0xff, D3DRS_STENCILWRITEMASK, R(0x360) & 0xff, D3DRS_STENCILFAIL, stencil_op(R(0x370)),
+        D3DRS_STENCILZFAIL, stencil_op(R(0x374)), D3DRS_STENCILPASS, stencil_op(R(0x378)),
         D3DRS_COLORWRITEENABLE, (mask >> 16 & 1) | (mask >> 7 & 2) | (mask << 2 & 4) | (mask >> 21 & 8), 0};
     int prim = D3DPT_TRIANGLELIST;
     unsigned n = expand(&prim);
