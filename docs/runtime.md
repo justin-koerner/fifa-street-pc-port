@@ -66,7 +66,11 @@ name and caller, which is how the next missing piece shows up.
   the root directory handle `-3`, the `\??` directory. `Partition0` is the raw disk: the file
   `<data dir>\disk0.bin` holds its 512 KiB config area, where XAPI keeps the cache partition table
   (sector 4, magic 0x97315286). Volume queries report FATX geometry (16 KiB clusters), which XAPI
-  checks before it mounts a partition.
+  checks before it mounts a partition. `NtQueryDirectoryFile` returns one FileDirectoryInformation
+  entry per call (ANSI name, no `.` and `..` as on FATX), which is how XAPI's `FindFirstFile` lists
+  the save games.
+- **Save signatures.** `XcSHAInit/Update/Final` compute SHA-1 for XAPI's HMAC save signatures
+  (0x1606b8). The game only passes the context on, so the host keeps its own state in it.
 - **Timers and DPCs.** `KeSetTimer(Ex)` arms a host thread-pool timer; when it fires, the timer is
   signalled and its DPC routine runs in a separate guest context at DISPATCH_LEVEL under the global
   lock. `KeInsertQueueDpc` queues the routine the same way.
@@ -158,6 +162,8 @@ points run on Windows XInput instead:
 - `XInputOpen/Close/GetCapabilities/GetState/SetState` use the XDK structure layouts, checked against
   the game's callers. The analog face buttons read 0 or 255; Black and White sit on the right and left
   shoulder buttons (a host mapping, the PC pad has no such buttons). Rumble requests complete at once.
+- `XBOX_PAD=ms:buttons,...` scripts pad 0 for test runs without a controller: from `ms` after the first
+  poll it holds `buttons` (hex, Windows `XINPUT_GAMEPAD` bits, e.g. `10` START, `1000` A).
 
 ## Sound (sound.c)
 

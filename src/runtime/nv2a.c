@@ -483,7 +483,6 @@ static int pixel_shader(void)
     else return ps_fail("final combiner shape");
     if (zg || og) { uint32_t zt; if (!zero_const(&zt)) return 0; put(D3DSIO_MOV); put(D3DSP_REG(D3DSPR_TEMP, 0) | 8u << 16); put(og ? zt | (unsigned)D3DSPSM_COMP << 24 : zt); }
     else if (!same_reg(g, r0) || (g & 0x0fff0000u) != 0xffu << 16) { put(D3DSIO_MOV); put(D3DSP_REG(D3DSPR_TEMP, 0) | 8u << 16); put(g); }
-    if (R(0x1e60) >> 8 & 0xff) { /* fog in the final combiner (E/F) is skipped: shortcut, upgrade with fog support */ }
     put(D3DSHADER_END);
     return 1;
 }

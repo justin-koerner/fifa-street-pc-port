@@ -24,6 +24,8 @@
 #define STATUS_OBJECT_NAME_COLLISION 0xc0000035u
 #define STATUS_OBJECT_PATH_NOT_FOUND 0xc000003au
 #define STATUS_NOT_IMPLEMENTED 0xc0000002u
+#define STATUS_NO_SUCH_FILE 0xc000000fu
+#define STATUS_NO_MORE_FILES_ 0x80000006u
 
 static int trace;
 static char disc_root[MAX_PATH], data_root[MAX_PATH];
@@ -102,6 +104,7 @@ enum { O_FREE, O_EVENT, O_MUTANT, O_THREAD, O_FILE, O_SYMLINK };
 struct obj {
     int type;
     HANDLE h;            /* host event, mutex, thread or file */
+    HANDLE find;         /* directory: host search of NtQueryDirectoryFile */
     uint32_t body;       /* guest address of the object body (dispatcher header, KTHREAD) */
     char path[MAX_PATH]; /* file: host path; symlink: target */
 };
@@ -112,7 +115,7 @@ static uint32_t new_handle(int type, HANDLE h, uint32_t body)
 {
     for (int k = 1; k < MAX_OBJ; k++)
         if (objs[k].type == O_FREE) {
-            objs[k].type = type; objs[k].h = h; objs[k].body = body; objs[k].path[0] = 0;
+            objs[k].type = type; objs[k].h = h; objs[k].body = body; objs[k].path[0] = 0; objs[k].find = NULL;
             return (uint32_t)k * 4;
         }
     fprintf(stderr, "handle table full\n");
@@ -496,6 +499,7 @@ static uint64_t k_NtClose(struct cpu *c)
     struct obj *o = get_obj(ARG(0));
     if (!o) return STATUS_INVALID_HANDLE;
     if (o->h && o->type != O_SYMLINK) CloseHandle(o->h);
+    if (o->find) FindClose(o->find);
     o->type = O_FREE;
     return STATUS_SUCCESS;
 }
@@ -685,6 +689,49 @@ static uint64_t k_NtSetInformationFile(struct cpu *c)
     WR32(iosb, 0); WR32(iosb + 4, 0);
     return STATUS_SUCCESS;
 }
+/* NtQueryDirectoryFile(h, event, apc, apc ctx, iosb, info, length, class, mask, restart): XAPI's
+   FindFirstFile/FindNextFile (0x2453e7) ask for one FileDirectoryInformation entry per call (class 1,
+   0x148 bytes) with an ANSI_STRING mask (length 0 = all). Entry: times 8..0x27, end of file 0x28,
+   allocation 0x30, attributes 0x38, name length 0x3c, ANSI name 0x40 (FATX has no "." and "..") */
+static uint64_t k_NtQueryDirectoryFile(struct cpu *c)
+{
+    struct obj *o = get_obj(ARG(0));
+    uint32_t iosb = ARG(4), info = ARG(5), len = ARG(6), mask = ARG(8);
+    if (!o || o->type != O_FILE) return STATUS_INVALID_HANDLE;
+    if (ARG(7) != 1) { fprintf(stderr, "NtQueryDirectoryFile class %u not implemented\n", ARG(7)); exit(3); }
+    WIN32_FIND_DATAA fd;
+    int first = !o->find || ARG(9);
+    BOOL ok;
+    if (first) {
+        char pat[MAX_PATH], m[MAX_PATH] = "*";
+        if (mask && RD16(mask)) { uint32_t n = RD16(mask) < MAX_PATH ? RD16(mask) : MAX_PATH - 1; memcpy(m, g_mem + RD32(mask + 4), n); m[n] = 0; }
+        snprintf(pat, sizeof pat, "%s\\%s", o->path, m);
+        if (o->find) FindClose(o->find);
+        o->find = FindFirstFileA(pat, &fd);
+        ok = o->find != INVALID_HANDLE_VALUE;
+        if (!ok) o->find = NULL;
+    } else ok = FindNextFileA(o->find, &fd);
+    while (ok && (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, ".."))) ok = FindNextFileA(o->find, &fd);
+    uint32_t n = ok ? (uint32_t)strlen(fd.cFileName) : 0;
+    uint32_t st = !ok ? (first ? STATUS_NO_SUCH_FILE : STATUS_NO_MORE_FILES_) : 0x40 + n > len ? STATUS_INVALID_PARAMETER : STATUS_SUCCESS;
+    if (st == STATUS_SUCCESS) {
+        for (uint32_t i = 0; i < 0x40; i++) WR8(info + i, 0);
+        filetime_to_guest(info + 8, &fd.ftCreationTime);
+        filetime_to_guest(info + 0x10, &fd.ftLastAccessTime);
+        filetime_to_guest(info + 0x18, &fd.ftLastWriteTime);
+        filetime_to_guest(info + 0x20, &fd.ftLastWriteTime);
+        uint64_t size = ((uint64_t)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
+        WR64(info + 0x28, size);
+        WR64(info + 0x30, (size + 0x3fff) & ~0x3fffull);
+        WR32(info + 0x38, fd.dwFileAttributes & 0x37);
+        WR32(info + 0x3c, n);
+        memcpy(g_mem + info + 0x40, fd.cFileName, n);
+    }
+    WR32(iosb, st); WR32(iosb + 4, st == STATUS_SUCCESS ? 0x40 + n : 0);
+    if (trace) fprintf(stderr, "query dir %s -> %s (%x)\n", o->path, ok ? fd.cFileName : "-", st);
+    return st;
+}
+
 static uint64_t k_NtQueryFullAttributesFile(struct cpu *c)
 {
     char path[MAX_PATH];
@@ -709,6 +756,56 @@ static uint64_t k_NtQueryVolumeInformationFile(struct cpu *c)
     WR32(info + 16, 32); WR32(info + 20, 512);
     WR32(iosb, 0); WR32(iosb + 4, 24);
     return STATUS_SUCCESS;
+}
+
+/* XcSHAInit/Update/Final(ctx, ...): SHA-1 for XAPI's save signatures (HMAC at 0x1606b8). The game only
+   passes the context on, so its layout is the host's: state 0x00, byte count 0x14, block 0x1c (0x5c bytes,
+   inside the kernel's larger A_SHA_CTX the caller sizes it for) */
+static void sha1_block(uint32_t ctx)
+{
+    uint32_t w[80], h[5];
+    for (int i = 0; i < 16; i++) w[i] = (uint32_t)RD8(ctx + 0x1c + 4 * i) << 24 | RD8(ctx + 0x1d + 4 * i) << 16 | RD8(ctx + 0x1e + 4 * i) << 8 | RD8(ctx + 0x1f + 4 * i);
+    for (int i = 16; i < 80; i++) { uint32_t x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = x << 1 | x >> 31; }
+    for (int i = 0; i < 5; i++) h[i] = RD32(ctx + 4 * i);
+    uint32_t a = h[0], b = h[1], cc = h[2], d = h[3], e = h[4];
+    for (int i = 0; i < 80; i++) {
+        uint32_t f = i < 20 ? (b & cc) | (~b & d) : i < 40 ? b ^ cc ^ d : i < 60 ? (b & cc) | (b & d) | (cc & d) : b ^ cc ^ d;
+        uint32_t k = i < 20 ? 0x5a827999u : i < 40 ? 0x6ed9eba1u : i < 60 ? 0x8f1bbcdcu : 0xca62c1d6u;
+        uint32_t t = (a << 5 | a >> 27) + f + e + k + w[i];
+        e = d; d = cc; cc = b << 30 | b >> 2; b = a; a = t;
+    }
+    WR32(ctx, h[0] + a); WR32(ctx + 4, h[1] + b); WR32(ctx + 8, h[2] + cc); WR32(ctx + 12, h[3] + d); WR32(ctx + 16, h[4] + e);
+}
+static void sha1_update(uint32_t ctx, uint32_t data, uint32_t len)
+{
+    for (uint32_t i = 0; i < len; i++) {
+        uint64_t n = RD64(ctx + 0x14);
+        WR8(ctx + 0x1c + (uint32_t)(n & 63), RD8(data + i));
+        WR64(ctx + 0x14, n + 1);
+        if ((n & 63) == 63) sha1_block(ctx);
+    }
+}
+static uint64_t k_XcSHAInit(struct cpu *c)
+{
+    static const uint32_t h0[5] = {0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u, 0xc3d2e1f0u};
+    for (int i = 0; i < 5; i++) WR32(ARG(0) + 4 * i, h0[i]);
+    WR64(ARG(0) + 0x14, 0);
+    return 0;
+}
+static uint64_t k_XcSHAUpdate(struct cpu *c) { sha1_update(ARG(0), ARG(1), ARG(2)); return 0; }
+static uint64_t k_XcSHAFinal(struct cpu *c)
+{
+    uint32_t ctx = ARG(0), out = ARG(1);
+    uint64_t bits = RD64(ctx + 0x14) * 8;
+    static uint32_t pad;
+    if (!pad) pad = kalloc(72);
+    WR8(pad, 0x80);
+    for (uint32_t i = 1; i < 64; i++) WR8(pad + i, 0);
+    sha1_update(ctx, pad, 1 + (uint32_t)((119 - (RD64(ctx + 0x14) & 63)) & 63));
+    for (int i = 0; i < 8; i++) WR8(pad + 64 + i, (uint8_t)(bits >> (56 - 8 * i)));
+    sha1_update(ctx, pad + 64, 8);
+    for (int i = 0; i < 20; i++) WR8(out + i, (uint8_t)(RD32(ctx + (i & ~3)) >> (24 - 8 * (i & 3))));
+    return 0;
 }
 
 static uint64_t k_RtlEqualString(struct cpu *c)
@@ -928,7 +1025,7 @@ static const struct { uint16_t ord; int16_t nargs; const char *name; kfn fn; } t
     K(190, NtCreateFile, 9, k_NtCreateFile), K(192, NtCreateMutant, 3, k_NtCreateMutant), K(196, NtDeviceIoControlFile, 10, NULL),
     K(198, NtFlushBuffersFile, 2, k_NtFlushBuffersFile), K(199, NtFreeVirtualMemory, 3, k_NtFreeVirtualMemory),
     K(200, NtFsControlFile, 10, NULL), K(202, NtOpenFile, 6, k_NtOpenFile), K(203, NtOpenSymbolicLinkObject, 2, k_NtOpenSymbolicLinkObject),
-    K(205, NtPulseEvent, 2, k_NtPulseEvent), K(207, NtQueryDirectoryFile, 10, NULL),
+    K(205, NtPulseEvent, 2, k_NtPulseEvent), K(207, NtQueryDirectoryFile, 10, k_NtQueryDirectoryFile),
     K(210, NtQueryFullAttributesFile, 2, k_NtQueryFullAttributesFile), K(211, NtQueryInformationFile, 5, k_NtQueryInformationFile),
     K(215, NtQuerySymbolicLinkObject, 3, k_NtQuerySymbolicLinkObject), K(217, NtQueryVirtualMemory, 2, k_NtQueryVirtualMemory),
     K(218, NtQueryVolumeInformationFile, 5, k_NtQueryVolumeInformationFile), K(219, NtReadFile, 8, k_NtReadFile), K(221, NtReleaseMutant, 2, k_NtReleaseMutant),
@@ -942,7 +1039,7 @@ static const struct { uint16_t ord; int16_t nargs; const char *name; kfn fn; } t
     K(294, RtlLeaveCriticalSection, 1, k_RtlLeaveCriticalSection), K(301, RtlNtStatusToDosError, 1, k_RtlNtStatusToDosError),
     K(302, RtlRaiseException, 1, NULL), K(304, RtlTimeFieldsToTime, 2, NULL), K(305, RtlTimeToTimeFields, 2, NULL),
     K(312, RtlUnwind, 4, NULL), K(327, XeLoadSection, 1, k_XeLoadSection), K(328, XeUnloadSection, 1, k_XeUnloadSection),
-    K(335, XcSHAInit, 1, NULL), K(336, XcSHAUpdate, 3, NULL), K(337, XcSHAFinal, 2, NULL), K(340, XcHMAC, 7, NULL),
+    K(335, XcSHAInit, 1, k_XcSHAInit), K(336, XcSHAUpdate, 3, k_XcSHAUpdate), K(337, XcSHAFinal, 2, k_XcSHAFinal), K(340, XcHMAC, 7, NULL),
     K(358, HalIsResetOrShutdownPending, 0, k_nothing), K(359, IoMarkIrpMustComplete, 1, NULL), K(360, HalInitiateShutdown, 0, NULL),
 };
 
