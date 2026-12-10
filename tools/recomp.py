@@ -109,11 +109,35 @@ class Func:
         m = i.mnemonic
         return m[5:] if m.startswith("lock ") else m
 
+    def cases(self, i, index):
+        """entry count of a switch guarded by `cmp index, n; ja default` right before the jump, else None"""
+        for jl in (2, 6):
+            j = self.dec.at(i.address - jl)
+            if j is None or j.address + j.size != i.address or j.mnemonic != "ja":
+                continue
+            for cl in (3, 5, 6):
+                p = self.dec.at(j.address - cl)
+                if (p is not None and p.address + p.size == j.address and p.mnemonic == "cmp" and
+                        p.operands[0].type == x86.X86_OP_REG and p.operands[0].reg == index and
+                        p.operands[1].type == x86.X86_OP_IMM):
+                    return (p.operands[1].imm & 0xffffffff) + 1
+        return None
+
     def table(self, i):
-        """targets of `jmp [index*4 + table]`, read until an entry leaves the function"""
+        """targets of `jmp [index*4 + table]`: as many as the switch bound allows (entries behind the
+        function's end, cut short by a wrong start in the symbol lists, become tail jumps), else read
+        until an entry leaves the function"""
         op = i.operands[0]
         if op.type != x86.X86_OP_MEM or op.mem.base or not op.mem.index or op.mem.scale != 4:
             return None
+        n = self.cases(i, op.mem.index)
+        if n and n <= 1024:
+            try:
+                out = list(struct.unpack(f"<{n}I", self.dec.xbe.read(op.mem.disp & 0xffffffff, 4 * n)))
+                if all(0x11000 <= e < CODE_END for e in out):
+                    return out
+            except (ValueError, struct.error):
+                pass
         out, a = [], op.mem.disp & 0xffffffff
         # CRT memmove 0x23af91 never uses entry 0 of its table (index = edi & 3 with edi unaligned); skip it
         start = a
@@ -570,10 +594,9 @@ class Func:
                 return self.goto(ops[0].imm & 0xffffffff)
             out = [f"t = {g(0)};"]
             if a in self.tables:
-                out.append(("PREEMPT(); " if min(self.tables[a]) <= a else "") + "switch (t) {")
+                out.append("switch (t) {")
                 for tgt in sorted(set(self.tables[a])):
-                    self.labels.add(tgt)
-                    out.append(f"case 0x{tgt:x}u: goto L_{tgt:08x};")
+                    out.append(f"case 0x{tgt:x}u: {' '.join(self.goto(tgt))}")
                 out.append("}")
             return out + ["SAVE(); call_guest(c, t); return;"]
         if cc_of(m, "j"):
@@ -820,7 +843,8 @@ def address_taken(funcs, xbe):
     """code addresses a `push imm` / `mov x, imm` uses as a pointer (callbacks, handlers) that lie
     outside every translated function: functions the symbol lists miss. Also aligned dwords in any
     section (driver and dispatch tables inside the library sections) that point just behind a translated
-    function, with only int3/nop padding in between"""
+    function, with only int3/nop padding in between, or into code no translated function covers, at a
+    16-byte boundary behind padding (handler tables into gaps of the symbol lists, e.g. 0x2c36d0)"""
     spans = sorted((va, max(a + i.size for a, i in f.ins.items())) for va, f in funcs.items() if f.ins)
     firsts = [s for s, _ in spans]
     out = set()
@@ -831,6 +855,8 @@ def address_taken(funcs, xbe):
                 continue
             k = bisect.bisect_right(firsts, t) - 1
             if k >= 0 and t >= spans[k][1] and t - spans[k][1] < 16 and                     all(b in (0xCC, 0x90) for b in xbe.read(spans[k][1], t - spans[k][1])):
+                out.add(t)
+            elif (k < 0 or t >= spans[k][1]) and t % 16 == 0 and xbe.read(t - 1, 1)[0] in (0xCC, 0x90):
                 out.add(t)
     for f in funcs.values():
         for i in f.ins.values():
