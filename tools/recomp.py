@@ -93,8 +93,8 @@ class Decoder:
 
 
 class Func:
-    def __init__(self, dec, va, end):
-        self.dec, self.va, self.end = dec, va, end
+    def __init__(self, dec, va, end, end_of=None):
+        self.dec, self.va, self.end, self.end_of = dec, va, end, end_of
         self.ins = {}       # address -> capstone instruction
         self.labels = set()
         self.ext = set()    # functions this one calls or tail-jumps to
@@ -171,8 +171,14 @@ class Func:
     def decode(self):
         work = [self.va]
         while work:
-            a = work.pop()
-            while a not in self.ins and self.inside(a):
+            a, fell = work.pop(), False
+            while a not in self.ins:
+                if not self.inside(a):
+                    # code that runs on into the next function start is one function split in two (Ghidra's
+                    # 0xc80fd starts after a cmp whose flags the next jump reads): translate it on
+                    if not (fell and a == self.end and self.end_of):
+                        break
+                    self.end = self.end_of(a)
                 i = self.dec.at(a)
                 if i is None:
                     break
@@ -192,7 +198,7 @@ class Func:
                     break
                 if (cc_of(m, "j") or m in ("jecxz", "loop", "loope", "loopne")) and ops[0].type == x86.X86_OP_IMM:
                     work.append(ops[0].imm & 0xffffffff)
-                a = nxt
+                a, fell = nxt, True
 
     # ---- flag liveness -------------------------------------------------------------------------
     def effect(self, i):
@@ -817,7 +823,7 @@ def translate(xbe, starts, only=None):
             va = work.pop()
             if va in funcs:
                 continue
-            f = Func(dec, va, end_of(va))
+            f = Func(dec, va, end_of(va), end_of)
             f.lines = f.emit()
             funcs[va] = f
             if only is None:
@@ -826,7 +832,7 @@ def translate(xbe, starts, only=None):
             cand = [t for t in address_taken(funcs, dec.xbe) if t not in rejected]
             known = sorted(set(known) | set(cand))
             for t in cand:  # a constant that only looks like a code address decodes to junk with traps
-                f = Func(dec, t, end_of(t))
+                f = Func(dec, t, end_of(t), end_of)
                 f.emit()  # records the traps
                 if f.traps or not f.ins:
                     rejected.add(t)
