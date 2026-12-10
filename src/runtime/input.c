@@ -14,14 +14,54 @@
 #define GAMEPAD_TYPE 0x0026f314u /* XDEVICE_TYPE_GAMEPAD: {current, changed, previous} port bitmasks */
 #define ERROR_IO_PENDING_ 997u
 
+/* The keyboard plays pad 0 while no controller is in port 0 (host mapping, not from the original):
+   WASD left stick, arrow keys d-pad, IJKL right stick, Space A, E B, Q X, R Y, C Black, Z White,
+   Left Shift left trigger, Left Ctrl right trigger, Enter START, Escape BACK, F and V the stick clicks.
+   Keys count only while the game window has the focus. */
+static void keyboard(XINPUT_STATE *s)
+{
+    static XINPUT_GAMEPAD last;
+    static DWORD packet;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    memset(s, 0, sizeof *s);
+    if (pid == GetCurrentProcessId()) {
+        static const struct { int vk; WORD bit; } keys[] = {
+            {VK_UP, XINPUT_GAMEPAD_DPAD_UP}, {VK_DOWN, XINPUT_GAMEPAD_DPAD_DOWN}, {VK_LEFT, XINPUT_GAMEPAD_DPAD_LEFT},
+            {VK_RIGHT, XINPUT_GAMEPAD_DPAD_RIGHT}, {VK_RETURN, XINPUT_GAMEPAD_START}, {VK_ESCAPE, XINPUT_GAMEPAD_BACK},
+            {'F', XINPUT_GAMEPAD_LEFT_THUMB}, {'V', XINPUT_GAMEPAD_RIGHT_THUMB}, {'Z', XINPUT_GAMEPAD_LEFT_SHOULDER},
+            {'C', XINPUT_GAMEPAD_RIGHT_SHOULDER}, {VK_SPACE, XINPUT_GAMEPAD_A}, {'E', XINPUT_GAMEPAD_B},
+            {'Q', XINPUT_GAMEPAD_X}, {'R', XINPUT_GAMEPAD_Y}};
+        for (unsigned k = 0; k < sizeof keys / sizeof *keys; k++)
+            if (GetAsyncKeyState(keys[k].vk) & 0x8000) s->Gamepad.wButtons |= keys[k].bit;
+#define AXIS(neg, pos) (SHORT)((GetAsyncKeyState(pos) & 0x8000 ? 32767 : 0) - (GetAsyncKeyState(neg) & 0x8000 ? 32767 : 0))
+        s->Gamepad.sThumbLX = AXIS('A', 'D'); s->Gamepad.sThumbLY = AXIS('S', 'W');
+        s->Gamepad.sThumbRX = AXIS('J', 'L'); s->Gamepad.sThumbRY = AXIS('K', 'I');
+#undef AXIS
+        s->Gamepad.bLeftTrigger = GetAsyncKeyState(VK_LSHIFT) & 0x8000 ? 255 : 0;
+        s->Gamepad.bRightTrigger = GetAsyncKeyState(VK_LCONTROL) & 0x8000 ? 255 : 0;
+    }
+    if (memcmp(&last, &s->Gamepad, sizeof last)) { last = s->Gamepad; packet++; }
+    s->dwPacketNumber = packet;
+}
+
 /* XBOX_PAD=ms:buttons,... (buttons in hex, Windows XINPUT_GAMEPAD bits): a scripted pad 0 for test runs
    without a controller; from ms after the first poll it holds those buttons until the next entry */
 static DWORD pad_get(DWORD i, XINPUT_STATE *s)
 {
     static const char *script = (const char *)1;
-    static ULONGLONG start;
+    static ULONGLONG start, checked;
+    static int controller0;
     if (script == (const char *)1) script = getenv("XBOX_PAD");
-    if (!script || i) return XInputGetState(i, s);
+    if (i) return XInputGetState(i, s);
+    if (!script) {
+        ULONGLONG now = GetTickCount64(); /* XInputGetState on an empty port is slow: look for a controller once a second */
+        if (!checked || now - checked >= 1000) { checked = now; controller0 = XInputGetState(0, s) == ERROR_SUCCESS; }
+        if (controller0 && XInputGetState(0, s) == ERROR_SUCCESS) return ERROR_SUCCESS;
+        controller0 = 0;
+        keyboard(s);
+        return ERROR_SUCCESS;
+    }
     if (!start) start = GetTickCount64();
     ULONGLONG now = GetTickCount64() - start;
     unsigned long long at;

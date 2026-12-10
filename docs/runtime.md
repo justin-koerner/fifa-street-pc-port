@@ -162,6 +162,10 @@ points run on Windows XInput instead:
 - `XInputOpen/Close/GetCapabilities/GetState/SetState` use the XDK structure layouts, checked against
   the game's callers. The analog face buttons read 0 or 255; Black and White sit on the right and left
   shoulder buttons (a host mapping, the PC pad has no such buttons). Rumble requests complete at once.
+- While no controller is in port 0, the keyboard plays pad 0 (host mapping): WASD left stick, arrow
+  keys d-pad, IJKL right stick, Space A, E B, Q X, R Y, C Black, Z White, Left Shift / Left Ctrl the
+  left / right trigger, Enter START, Escape BACK, F / V the stick clicks. Keys count only while the game
+  window has the focus; port 0 is looked for a controller once a second.
 - `XBOX_PAD=ms:buttons,...` scripts pad 0 for test runs without a controller: from `ms` after the first
   poll it holds `buttons` (hex, Windows `XINPUT_GAMEPAD` bits, e.g. `10` START, `1000` A).
 
