@@ -117,7 +117,9 @@ available as `o_<address>`.
     palette the same way.
   - register combiners become `ps.1.1` (texture modes, combiner stages, final combiner).
   - textures are decoded from swizzled, linear or DXT memory; the movie frames are linear YUY2
-    (format 0x24) and become RGB with the BT.601 video-range formula. Render targets are D3D8 textures looked
+    (format 0x24) and become RGB with the BT.601 video-range formula. Linear textures are addressed in texels on the
+    NV2A, so the program's output to `oTn` is scaled to 0..1 for those stages only; other stages keep
+    the instruction as it is (texture matrices written with `dp4`). Render targets are D3D8 textures looked
     up by guest address.
   - blend, depth, alpha test, cull and colour-mask registers become D3D8 render states.
 - **Render layer** (`render.h`, `render_d3d8.c`): loads `d3d8.dll` at run time (no SDK or import library

@@ -14,7 +14,7 @@ An open-source, native PC port of **FIFA Street (2005)**, based on the **Xbox bu
 
 ## Current status
 
-Rough estimates by the maintainers, not measured percentages, except the function counts, which are taken from the Ghidra project. Rows describe analysis plus tooling. Port code so far is the recompiler and its runtime: the whole game code translates to C, compiles and links, and `fifastreet.exe` boots it through the Xbox system initialisation, Direct3D, sound and input set-up and the game's data loading into its frame loop, renders the loading screen through PC Direct3D 8 and plays the opening movies (picture only, no sound output yet). Last updated 2026-12-10.
+Rough estimates by the maintainers, not measured percentages, except the function counts, which are taken from the Ghidra project. Rows describe analysis plus tooling. Port code so far is the recompiler and its runtime: the whole game code translates to C, compiles and links, and `fifastreet.exe` boots it through the Xbox system initialisation, Direct3D, sound and input set-up and the game's data loading into its frame loop, renders the loading screen through PC Direct3D 8 plays the opening movies and shows the title screen (picture only, no sound output yet). Last updated 2026-12-10.
 
 | Area | Progress | State |
 |---|---|---|
@@ -49,7 +49,7 @@ Rough estimates by the maintainers, not measured percentages, except the functio
   - [x] Milestone 4: Direct3D, input and sound entry points run on the host (`docs/runtime.md`); the game reaches its frame loop and presents cleared frames in a host window
 - [ ] Render layer on PC Direct3D 8: draws, textures, shaders and the game's own push-buffer writes; kernel shim grows with each import the game reaches
   - [x] Milestone 5: the loading screen renders through PC Direct3D 8 (`docs/runtime.md`)
-  - [x] Milestone 6: the boot goes on past the loading screen and plays the EA SPORTS BIG and intro movies (picture only)
+  - [x] Milestone 6: the boot goes on past the loading screen, plays the EA SPORTS BIG and intro movies (picture only) and shows the title screen ("Press Start")
 - [ ] Boot to the main menu
 - [ ] Load a pitch and render a match scene
 - [ ] Full gameplay, identical to the original
