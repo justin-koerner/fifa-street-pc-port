@@ -14,7 +14,7 @@ enum { UNK_Release = 2 };
 enum { D3D_GetDeviceCaps = 13, D3D_CreateDevice = 15 };
 enum {
     DEV_GetAvailableTextureMem = 4, DEV_GetDeviceCaps = 7, DEV_Reset = 14, DEV_Present = 15, DEV_GetBackBuffer = 16,
-    DEV_CreateTexture = 20, DEV_CreateRenderTarget = 25, DEV_CreateDepthStencilSurface = 26, DEV_CopyRects = 28,
+    DEV_CreateTexture = 20, DEV_CreateRenderTarget = 25, DEV_CreateDepthStencilSurface = 26, DEV_CreateImageSurface = 27, DEV_CopyRects = 28,
     DEV_SetRenderTarget = 31, DEV_GetRenderTarget = 32, DEV_GetDepthStencilSurface = 33, DEV_BeginScene = 34,
     DEV_EndScene = 35, DEV_Clear = 36, DEV_SetViewport = 40, DEV_SetRenderState = 50, DEV_SetTexture = 61,
     DEV_SetTextureStageState = 63, DEV_DrawPrimitiveUP = 72, DEV_CreateVertexShader = 75, DEV_SetVertexShader = 76,
@@ -22,7 +22,7 @@ enum {
     DEV_SetPixelShaderConstant = 91,
 };
 enum { TEX_GetSurfaceLevel = 15, TEX_LockRect = 16, TEX_UnlockRect = 17 };
-enum { SURF_GetDesc = 8 };
+enum { SURF_GetDesc = 8, SURF_LockRect = 9, SURF_UnlockRect = 10 };
 typedef struct { DWORD Format, Type, Usage, Pool; UINT Size; DWORD MultiSampleType; UINT Width, Height; } D3DSURFACE_DESC8;
 
 typedef struct {
