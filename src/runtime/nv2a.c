@@ -114,6 +114,9 @@ static uint32_t src_token(unsigned kind, unsigned reg, unsigned swz, unsigned mo
     return D3DSP_REG(type, kind == K_TEMP ? phys[reg] : reg) | swz << 16 | mod << 24 | (rel ? D3DVS_ADDRMODE_RELATIVE : 0);
 }
 
+static unsigned linear_stages; /* bit n: texture stage n holds a linear texture this draw (set by gpu_draw) */
+static int linear_format(unsigned fmt) { return (fmt >= 0x10 && fmt <= 0x13) || (fmt >= 0x1b && fmt <= 0x20) || fmt == 0x24; }
+
 static int vertex_shader(uint32_t *flags)
 {
     static const unsigned MAC_OP[14] = {0, D3DSIO_MOV, D3DSIO_MUL, D3DSIO_ADD, D3DSIO_MAD, D3DSIO_DP3, 0 /* dph */, D3DSIO_DP4,
@@ -239,8 +242,8 @@ static int vertex_shader(uint32_t *flags)
             put(src_token(K_IN, arl_in, arl_comp * 0x55, 0, 0, phys));
             continue;
         }
-        /* texture coordinates are scaled by c<195 + n> (texel coordinates of linear textures, see gpu_draw) */
-        if (o->kind == K_OUT && o->reg >> 8 == D3DSPR_TEXCRDOUT) {
+        /* texture coordinates of linear textures are texels: scaled by c<195 + n> (see gpu_draw) */
+        if (o->kind == K_OUT && o->reg >> 8 == D3DSPR_TEXCRDOUT && (linear_stages >> (o->reg & 0xff) & 1)) {
             if (o->op != D3DSIO_MOV || o->s[0].kind == K_CONST) { fprintf(stderr, "nv2a: texture coordinate from op %u\n", o->op); return 0; }
             put(D3DSIO_MUL); put(D3DSP_REG(D3DSPR_TEXCRDOUT, o->reg & 0xff) | o->mask << 16);
             put(src_token(o->s[0].kind, o->s[0].reg, o->s[0].swz, o->s[0].neg ? D3DSPSM_NEG : 0, o->s[0].rel, phys));
@@ -488,7 +491,7 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
     static size_t cap[4];
     uint32_t base = 0x1b00 + 0x40 * i, fmtw = R(base + 4), addr = PHYS(R(base)); /* DMA A/B base 0 (unverified) */
     unsigned fmt = fld(fmtw, 8, 8), lw = fld(fmtw, 20, 4), lh = fld(fmtw, 24, 4);
-    int linear = (fmt >= 0x10 && fmt <= 0x13) || (fmt >= 0x1b && fmt <= 0x20) || fmt == 0x24;
+    int linear = linear_format(fmt);
     unsigned w = linear ? R(base + 0x1c) >> 16 : 1u << lw, h = linear ? R(base + 0x1c) & 0xffff : 1u << lh;
     uint32_t a = R(base + 8), filt = R(base + 0x14);
     memset(t, 0, sizeof *t);
@@ -606,6 +609,9 @@ void gpu_draw(void)
     if ((R(0x1e94) & 3) != 2) { fprintf(stderr, "nv2a: fixed-function transform (mode %u) not handled\n", R(0x1e94) & 3); return; }
     static uint32_t vs[1024], ps[1024];
     uint32_t vflags;
+    linear_stages = 0;
+    for (unsigned i = 0; i < 4; i++)
+        if ((R(0x1b0c + 0x40 * i) >> 30 & 1) && linear_format(fld(R(0x1b04 + 0x40 * i), 8, 8))) linear_stages |= 1u << i;
     if (!vertex_shader(&vflags)) return;
     memcpy(vs, tok, ntok * 4);
     unsigned nvs = ntok;
