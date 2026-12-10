@@ -264,6 +264,37 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
 }
 
 /* Present: the surface last drawn to, as a screen quad on the back buffer (fixed function) */
+/* XBOX_GRAB=n: the back buffer of the n-th frame as grab.ppm, independent of how the desktop shows the window */
+static void grab(void)
+{
+    static int frame, at = -1;
+    if (at < 0) at = getenv("XBOX_GRAB") ? atoi(getenv("XBOX_GRAB")) : 0;
+    if (++frame != at) return;
+    void *img = NULL;
+    D3DSURFACE_DESC8 d;
+    D3DLOCKED_RECT8 lr;
+    D3D8CALL(back, HRESULT, SURF_GetDesc, (void *, D3DSURFACE_DESC8 *), &d);
+    if (FAILED(D3D8CALL(dev, HRESULT, DEV_CreateImageSurface, (void *, UINT, UINT, DWORD, void **), d.Width, d.Height, d.Format, &img)) ||
+        FAILED(D3D8CALL(dev, HRESULT, DEV_CopyRects, (void *, void *, const RECT *, UINT, void *, const POINT *), back, NULL, 0, img, NULL)) ||
+        FAILED(D3D8CALL(img, HRESULT, SURF_LockRect, (void *, D3DLOCKED_RECT8 *, const RECT *, DWORD), &lr, NULL, 0))) {
+        fprintf(stderr, "d3d8: grab failed\n");
+        if (img) D3D8CALL0(img, ULONG, UNK_Release);
+        return;
+    }
+    FILE *fp = fopen("grab.ppm", "wb");
+    if (fp) {
+        fprintf(fp, "P6 %u %u 255\n", d.Width, d.Height);
+        for (unsigned y = 0; y < d.Height; y++)
+            for (unsigned x = 0; x < d.Width; x++) {
+                uint32_t v = ((const uint32_t *)((const uint8_t *)lr.pBits + (size_t)y * lr.Pitch))[x]; /* X8R8G8B8 */
+                fputc(v >> 16 & 255, fp); fputc(v >> 8 & 255, fp); fputc(v & 255, fp);
+            }
+        fclose(fp);
+    }
+    D3D8CALL0(img, HRESULT, SURF_UnlockRect);
+    D3D8CALL0(img, ULONG, UNK_Release);
+}
+
 void render_present(void)
 {
     if (!dev) return;
@@ -299,5 +330,6 @@ void render_present(void)
         if (FAILED(hq) && fails++ < 3) fprintf(stderr, "d3d8: present quad failed: %08lx\n", (unsigned long)hq);
     }
     if (in_scene) { D3D8CALL0(dev, HRESULT, DEV_EndScene); in_scene = 0; }
+    grab();
     D3D8CALL(dev, HRESULT, DEV_Present, (void *, const RECT *, const RECT *, HWND, const void *), NULL, NULL, NULL, NULL);
 }

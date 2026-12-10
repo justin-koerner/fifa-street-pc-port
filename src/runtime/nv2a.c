@@ -455,6 +455,16 @@ static uint32_t argb_of(unsigned fmt, uint32_t v, uint32_t palette)
     return 0xffff00ffu; /* unknown format: magenta */
 }
 
+/* 0x24 LC_IMAGE_CR8YB8CB8YA8 (YUY2, the movie frames): a pixel pair as bytes Y0 U Y1 V; BT.601 video range
+   to RGB as xemu converts it (unverified against the hardware) */
+static uint32_t yuy2_of(uint32_t pair, unsigned odd)
+{
+    int y = (int)(pair >> (odd ? 16 : 0) & 255) - 16, u = (int)(pair >> 8 & 255) - 128, v = (int)(pair >> 24) - 128;
+    int r = (298 * y + 409 * v + 128) >> 8, g = (298 * y - 100 * u - 208 * v + 128) >> 8, b = (298 * y + 516 * u + 128) >> 8;
+    r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b;
+    return 0xff000000u | (uint32_t)r << 16 | (uint32_t)g << 8 | (uint32_t)b;
+}
+
 static unsigned bytes_of(unsigned fmt)
 {
     switch (fmt) {
@@ -478,7 +488,7 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
     static size_t cap[4];
     uint32_t base = 0x1b00 + 0x40 * i, fmtw = R(base + 4), addr = PHYS(R(base)); /* DMA A/B base 0 (unverified) */
     unsigned fmt = fld(fmtw, 8, 8), lw = fld(fmtw, 20, 4), lh = fld(fmtw, 24, 4);
-    int linear = (fmt >= 0x10 && fmt <= 0x13) || (fmt >= 0x1b && fmt <= 0x20);
+    int linear = (fmt >= 0x10 && fmt <= 0x13) || (fmt >= 0x1b && fmt <= 0x20) || fmt == 0x24;
     unsigned w = linear ? R(base + 0x1c) >> 16 : 1u << lw, h = linear ? R(base + 0x1c) & 0xffff : 1u << lh;
     uint32_t a = R(base + 8), filt = R(base + 0x14);
     memset(t, 0, sizeof *t);
@@ -507,7 +517,7 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
         for (unsigned x = 0; x < w; x++) {
             uint32_t p = addr + (linear ? y * pitch + x * bpp : swizzle(x, y, lw, lh) * bpp);
             uint32_t v = bpp == 4 ? RD32(p) : bpp == 2 ? RD16(p) : RD8(p);
-            texels[i][(size_t)y * w + x] = argb_of(fmt, v, pal);
+            texels[i][(size_t)y * w + x] = fmt == 0x24 ? yuy2_of(RD32(p & ~3u), x & 1) : argb_of(fmt, v, pal);
         }
     t->data = texels[i];
 }
@@ -646,8 +656,8 @@ void gpu_draw(void)
     int prim = D3DPT_TRIANGLELIST;
     unsigned n = expand(&prim);
     if (ndraw++ < (unsigned)log_draws)
-        fprintf(stderr, "draw %u: prim %u, %u vertices, program %u, %u vs tokens, %u ps tokens, %u ps constants, target %08x, tex0 %08x %ux%u fmt %u\n",
-                ndraw, g_nv.prim, g_nv.nverts, R(0x1ea0), nvs, ntok, nconst, R(0x210), tex[0].addr, tex[0].w, tex[0].h, tex[0].format);
+        fprintf(stderr, "draw %u: prim %u, %u vertices, program %u, %u vs tokens, %u ps tokens, %u ps constants, target %08x, tex0 %08x %ux%u nv2a format %02x\n",
+                ndraw, g_nv.prim, g_nv.nverts, R(0x1ea0), nvs, ntok, nconst, R(0x210), tex[0].addr, tex[0].w, tex[0].h, fld(R(0x1b04), 8, 8));
     if (!rel_span) { render_draw(vs, ps, vsc, psc, tex, states, prim, list, n); return; }
     /* palette windows: one per distinct slot (floor of the address input), batches of whole primitives */
     unsigned per = prim == D3DPT_TRIANGLELIST ? 3 : prim == D3DPT_LINELIST ? 2 : 1, nwin = (96 - vs_ncmap) / rel_span, first = 0, used = 0;

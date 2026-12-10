@@ -116,14 +116,16 @@ available as `o_<address>`.
     the draw is split where the windows run out. PC games of the time split skinned meshes by bone
     palette the same way.
   - register combiners become `ps.1.1` (texture modes, combiner stages, final combiner).
-  - textures are decoded from swizzled, linear or DXT memory. Render targets are D3D8 textures looked
+  - textures are decoded from swizzled, linear or DXT memory; the movie frames are linear YUY2
+    (format 0x24) and become RGB with the BT.601 video-range formula. Render targets are D3D8 textures looked
     up by guest address.
   - blend, depth, alpha test, cull and colour-mask registers become D3D8 render states.
 - **Render layer** (`render.h`, `render_d3d8.c`): loads `d3d8.dll` at run time (no SDK or import library
   needed) and creates a device on a window of its own thread, with hardware vertex processing when it
   offers `vs.1.1` and 96 constants, else D3D8's software vertex pipeline. `Swap` keeps the original's
   bookkeeping and then presents the surface drawn last. `XBOX_GPU_LOG=n` prints the first n draws,
-  clears and new surfaces.
+  clears and new surfaces. `XBOX_GRAB=n` saves the back buffer of the n-th frame as `grab.ppm`, which
+  shows what the game drew whatever the desktop does with the window.
 - **Status.** The loading screen (background, font, loading bar, downsample from the anti-aliased surface
   into the front buffers) renders. After it, the game clears its surface every frame and draws nothing
   yet; why the boot does not go on to the intro movie or the menu is open.
@@ -149,9 +151,12 @@ points run on Windows XInput instead:
 
 DirectSound is linked statically too (XBE section `DSOUND`, 0x265ec0-0x26f2d4) and is routed the same
 way. It drives the MCPX audio hardware directly (APU registers at 0xFE800000, AC97 at 0xFEC00000) from
-about 45 functions, so the game-facing entry points (the C wrappers the game calls) are host code. For
-now sound is off: objects are inert tokens, every call succeeds, buffers report "not playing" and
-position 0. The audio step will mix the game's buffers and its software ring on Windows audio.
+about 45 functions, so the game-facing entry points (the C wrappers the game calls) are host code.
+Buffers keep the hardware's clock: `Play`, `Stop`, `Pause` and `SetCurrentPosition` move a cursor that
+advances at the buffer's byte rate and wraps in a looping buffer, and `GetStatus` and
+`GetCurrentPosition` report it. The game's software mixer (0x174f60) fills its 0x7080-byte ring up to
+that cursor, and the movie player runs on the mixer's clock: with the cursor fixed at 0 the first movie
+never advanced. Nothing is heard yet; the audio step will play the buffers on Windows audio.
 
 ## Host-provided guest functions
 
