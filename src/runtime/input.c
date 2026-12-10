@@ -6,10 +6,33 @@
 #include "kernel.h"
 #include <windows.h>
 #include <xinput.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define ARG(n) RD32(c->esp + 4 + 4 * (n))
 #define GAMEPAD_TYPE 0x0026f314u /* XDEVICE_TYPE_GAMEPAD: {current, changed, previous} port bitmasks */
 #define ERROR_IO_PENDING_ 997u
+
+/* XBOX_PAD=ms:buttons,... (buttons in hex, Windows XINPUT_GAMEPAD bits): a scripted pad 0 for test runs
+   without a controller; from ms after the first poll it holds those buttons until the next entry */
+static DWORD pad_get(DWORD i, XINPUT_STATE *s)
+{
+    static const char *script = (const char *)1;
+    static ULONGLONG start;
+    if (script == (const char *)1) script = getenv("XBOX_PAD");
+    if (!script || i) return XInputGetState(i, s);
+    if (!start) start = GetTickCount64();
+    ULONGLONG now = GetTickCount64() - start;
+    unsigned long long at;
+    unsigned buttons = 0, b;
+    int n;
+    for (const char *p = script; sscanf(p, "%llu:%x%n", &at, &b, &n) == 2 && at <= now; p += n + (p[n] == ',')) buttons = b;
+    memset(s, 0, sizeof *s);
+    s->dwPacketNumber = (DWORD)(now / 16);
+    s->Gamepad.wButtons = (WORD)buttons;
+    return ERROR_SUCCESS;
+}
 
 static uint32_t connected_pads(void)
 {
@@ -21,7 +44,7 @@ static uint32_t connected_pads(void)
     mask = 0;
     for (DWORD i = 0; i < 4; i++) {
         XINPUT_STATE s;
-        if (XInputGetState(i, &s) == ERROR_SUCCESS) mask |= 1u << i;
+        if (pad_get(i, &s) == ERROR_SUCCESS) mask |= 1u << i;
     }
     return mask;
 }
@@ -65,7 +88,7 @@ void xpp_input_get_state(struct cpu *c)
 {
     uint32_t h = ARG(0), st = ARG(1);
     XINPUT_STATE s;
-    if (h < 1 || h > 4 || XInputGetState(h - 1, &s) != ERROR_SUCCESS) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
+    if (h < 1 || h > 4 || pad_get(h - 1, &s) != ERROR_SUCCESS) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
     WORD b = s.Gamepad.wButtons;
     WR32(st, s.dwPacketNumber);
     WR16(st + 4, b & 0xff);
@@ -88,7 +111,9 @@ void xpp_input_set_state(struct cpu *c)
 {
     uint32_t h = ARG(0), fb = ARG(1);
     XINPUT_VIBRATION v = {RD16(fb + 0x42), RD16(fb + 0x44)};
-    if (h < 1 || h > 4 || XInputSetState(h - 1, &v) != ERROR_SUCCESS) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
+    XINPUT_STATE s;
+    if (h < 1 || h > 4 || pad_get(h - 1, &s) != ERROR_SUCCESS) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
+    XInputSetState(h - 1, &v); /* the scripted pad has no motors */
     WR32(fb, ERROR_SUCCESS);
     c->eax = ERROR_IO_PENDING_;
 }
