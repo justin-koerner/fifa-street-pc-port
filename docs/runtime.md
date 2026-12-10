@@ -174,7 +174,16 @@ Buffers keep the hardware's clock: `Play`, `Stop`, `Pause` and `SetCurrentPositi
 advances at the buffer's byte rate and wraps in a looping buffer, and `GetStatus` and
 `GetCurrentPosition` report it. The game's software mixer (0x174f60) fills its 0x7080-byte ring up to
 that cursor, and the movie player runs on the mixer's clock: with the cursor fixed at 0 the first movie
-never advanced. Nothing is heard yet; the audio step will play the buffers on Windows audio.
+never advanced.
+
+The ring is what is heard: the buffer created at 0x174e86 (6 channels, 48 kHz, 16-bit PCM, no mix bins)
+plays on Windows audio (`waveOut`) in its own format, channel i on speaker i (front left, right, centre,
+LFE, back left, right: the XDK default order, unverified), and Windows mixes the speakers down to the
+device. Its cursor is then where the audio thread reads (10 ms blocks, four in flight), so the mixer and
+the movies follow the sound card. If Windows audio cannot be opened, the ring keeps the tick clock.
+The hardware voices (Xbox ADPCM, created at 0x174bbd) keep only their clock and are not heard yet.
+`XBOX_SOUND_LOG` prints every buffer the game creates, `XBOX_SOUND_DUMP=file` writes the bytes sent to
+Windows audio, `XBOX_MUTE` sends silence instead (the clock keeps running).
 
 ## Host-provided guest functions
 
