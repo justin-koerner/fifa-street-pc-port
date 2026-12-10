@@ -4,6 +4,7 @@
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <windows.h>
 #include <dbghelp.h>
 #include <tlhelp32.h>
@@ -71,6 +72,67 @@ static DWORD WINAPI stacks_later(void *seconds)
     return 0;
 }
 
+/* XBOX_PROFILE=n: after n seconds sample every other thread 600 times, 5 ms apart, and print the busiest
+   host functions (top of stack and its caller) and guest functions (first f_ on the stack, so host helpers
+   count for the guest code that called them); samples of threads that wait are only counted */
+struct prof { char name[64]; unsigned n; };
+static void prof_add(struct prof *t, unsigned *nt, const char *name)
+{
+    for (unsigned i = 0; i < *nt; i++) if (!strcmp(t[i].name, name)) { t[i].n++; return; }
+    if (*nt < 4096) { strncpy(t[*nt].name, name, 63); t[(*nt)++].n = 1; }
+}
+static int prof_cmp(const void *a, const void *b) { return (int)((const struct prof *)b)->n - (int)((const struct prof *)a)->n; }
+static DWORD WINAPI profile_later(void *seconds)
+{
+    static struct prof leaf[4096], guest[4096];
+    unsigned nl = 0, ng = 0, total = 0, waiting = 0;
+    Sleep((DWORD)(uintptr_t)seconds * 1000);
+    HANDLE proc = GetCurrentProcess();
+    SymInitialize(proc, NULL, TRUE);
+    for (int round = 0; round < 600; round++, Sleep(5)) {
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+        THREADENTRY32 te = {sizeof te};
+        for (BOOL ok = Thread32First(snap, &te); ok; ok = Thread32Next(snap, &te)) {
+            if (te.th32OwnerProcessID != GetCurrentProcessId() || te.th32ThreadID == GetCurrentThreadId()) continue;
+            HANDLE t = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, te.th32ThreadID);
+            if (!t) continue;
+            CONTEXT ctx = {0};
+            ctx.ContextFlags = CONTEXT_FULL;
+            if (SuspendThread(t) != (DWORD)-1) {
+                if (GetThreadContext(t, &ctx)) {
+                    STACKFRAME64 f = {0};
+                    f.AddrPC.Offset = ctx.Eip; f.AddrFrame.Offset = ctx.Ebp; f.AddrStack.Offset = ctx.Esp;
+                    f.AddrPC.Mode = f.AddrFrame.Mode = f.AddrStack.Mode = AddrModeFlat;
+                    char buf[sizeof(SYMBOL_INFO) + 64], first[64] = "?", g[64] = "", pair[64] = "";
+                    SYMBOL_INFO *sy = (SYMBOL_INFO *)buf;
+                    for (int k = 0; k < 32 && !g[0] && StackWalk64(IMAGE_FILE_MACHINE_I386, proc, t, &f, &ctx, NULL,
+                                                                    SymFunctionTableAccess64, SymGetModuleBase64, NULL); k++) {
+                        sy->SizeOfStruct = sizeof *sy; sy->MaxNameLen = 63;
+                        DWORD64 off;
+                        if (!SymFromAddr(proc, f.AddrPC.Offset, &off, sy)) continue;
+                        if (!k) snprintf(first, sizeof first, "%s", sy->Name);
+                        if (k == 1) snprintf(pair, sizeof pair, "%.30s < %.30s", first, sy->Name);
+                        if (!strncmp(sy->Name, "f_", 2)) snprintf(g, sizeof g, "%s", sy->Name);
+                    }
+                    if (strstr(first, "Wait") || strstr(first, "GetMessage") || strstr(first, "DelayExecution")) waiting++;
+                    else { prof_add(leaf, &nl, pair[0] ? pair : first); prof_add(guest, &ng, g[0] ? g : "(no guest frame)"); total++; }
+                }
+                ResumeThread(t);
+            }
+            CloseHandle(t);
+        }
+        CloseHandle(snap);
+    }
+    qsort(leaf, nl, sizeof *leaf, prof_cmp);
+    qsort(guest, ng, sizeof *guest, prof_cmp);
+    fprintf(stderr, "--- profile, %u running samples (%u waiting): top of stack < caller\n", total, waiting);
+    for (unsigned i = 0; i < nl && i < 40; i++) fprintf(stderr, "%6.2f%% %s\n", 100.0 * leaf[i].n / total, leaf[i].name);
+    fprintf(stderr, "--- guest function\n");
+    for (unsigned i = 0; i < ng && i < 40; i++) fprintf(stderr, "%6.2f%% %s\n", 100.0 * guest[i].n / total, guest[i].name);
+    fflush(stderr);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 3) { fprintf(stderr, "usage: fifastreet <default.xbe> <extracted disc dir> [data dir]\n"); return 2; }
@@ -121,6 +183,7 @@ int main(int argc, char **argv)
     /* XBOX_DEBUG_TEXT: the game's debug_printf (0x228a10) prints when [0x3012d8] is set, through the hook
        at [0x2daf50]; the hook becomes the kernel's DbgPrint */
     if (getenv("XBOX_DEBUG_TEXT")) { g_mem[0x3012d8] = 1; WR32(0x2daf50, kernel_thunk_value(8)); }
+    if (getenv("XBOX_PROFILE")) CloseHandle(CreateThread(NULL, 0, profile_later, (void *)(uintptr_t)atoi(getenv("XBOX_PROFILE")), 0, NULL));
     if (getenv("XBOX_STACKS")) CloseHandle(CreateThread(NULL, 0, stacks_later, (void *)(uintptr_t)atoi(getenv("XBOX_STACKS")), 0, NULL));
     kernel_boot(entry, stack);
     printf("entry point returned\n");

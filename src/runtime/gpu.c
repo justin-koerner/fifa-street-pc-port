@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
 
 #define PHYS(a) ((a) & 0x0fffffffu) /* push-buffer and GPU addresses are physical; low guest memory is identity-mapped */
 
@@ -75,6 +76,16 @@ static void inline_word(uint32_t v)
     if (++inline_attr == n) { inline_attr = 0; emit(); }
 }
 
+/* Flips: the library ends each Swap with FLIP_INCREMENT_WRITE (0x12c) and FLIP_STALL (0x130); the GPU stalls
+   there until the vertical blank has performed the queued flip (one flip per vertical blank), and Swap's
+   D3D_BlockOnTime on the previous frame's fence holds the CPU behind it, which paces the game at the display
+   rate (D3DPRESENT_INTERVAL_DEFAULT) with the CPU one frame ahead. The host reads the push buffer at once, so
+   the reader waits at frame n's FLIP_STALL, inside Swap n, until frame n-1's flip is done: the moment that
+   fence would pass. */
+static volatile long vblanks;
+static long flip_due, prev_due; /* vertical blank count at which the last and the one before flip */
+void gpu_vblank(void) { InterlockedIncrement(&vblanks); WakeByAddressAll((void *)&vblanks); }
+
 static void method(unsigned sub, uint32_t m, uint32_t v)
 {
     hist[sub][m >> 2]++;
@@ -87,7 +98,7 @@ static void method(unsigned sub, uint32_t m, uint32_t v)
     } else if (m >= 0xaf0 && m < 0xb00) g_nv.consts[58 * 4 + ((m - 0xaf0) >> 2)] = v; /* VIEWPORT_SCALE: c[-38] (xemu) */
     else if (m >= 0xa20 && m < 0xa30) g_nv.consts[59 * 4 + ((m - 0xa20) >> 2)] = v;  /* VIEWPORT_OFFSET: c[-37] (xemu) */
     else if (m == 0x1e9c) g_nv.prog_load = v * 4;
-    else if (m == 0x1ea4) { g_nv.const_load = v * 4; if (getenv("XBOX_GPU_CONSTS")) fprintf(stderr, "const load %u\n", v); }
+    else if (m == 0x1ea4) { static int log = -1; if (log < 0) log = getenv("XBOX_GPU_CONSTS") != NULL; g_nv.const_load = v * 4; if (log) fprintf(stderr, "const load %u\n", v); }
     else if (m >= 0x1880 && m < 0x1900) { /* VERTEX_DATA2F_M[16]: x, y */
         unsigned a = (m - 0x1880) >> 3, k = (m >> 2) & 1;
         g_nv.attr[a][k] = f32(v);
@@ -111,6 +122,8 @@ static void method(unsigned sub, uint32_t m, uint32_t v)
     else if (m == 0x1810) { for (uint32_t i = 0; i <= v >> 24; i++) array_vertex((v & 0xffffff) + i); } /* DRAW_ARRAYS */
     else if (m == 0x1818) inline_word(v);
     else if (m == 0x1d94) gpu_clear(v);
+    else if (m == 0x12c) { prev_due = flip_due; flip_due = vblanks + 1 > prev_due + 1 ? vblanks + 1 : prev_due + 1; g_nv.frame++; }
+    else if (m == 0x130) { long seen; while ((seen = vblanks) < prev_due) kernel_wait_change(&vblanks, seen); }
 }
 
 static void dump(void)

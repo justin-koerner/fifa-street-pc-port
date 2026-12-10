@@ -541,11 +541,31 @@ static unsigned bytes_of(unsigned fmt)
     }
 }
 
+/* content hash that tells a changed texture: FNV-style over 8-byte words in four independent lanes (byte-wise
+   FNV was 39% of the match's CPU time) */
 static uint32_t fnv(uint32_t a, size_t n)
 {
-    uint32_t h = 2166136261u;
-    for (size_t i = 0; i < n; i++) h = (h ^ g_mem[a + i]) * 16777619u;
-    return h;
+    uint64_t h[4] = {0xcbf29ce484222325ull, 0x84222325cbf29ce4ull, 0x9ce484222325cbf2ull, 0x2325cbf29ce48422ull}, w;
+    const uint8_t *p = g_mem + a;
+    size_t i = 0;
+    for (; i + 32 <= n; i += 32)
+        for (int k = 0; k < 4; k++) { memcpy(&w, p + i + 8 * k, 8); h[k] = (h[k] ^ w) * 0x100000001b3ull; }
+    for (; i < n; i++) h[0] = (h[0] ^ p[i]) * 0x100000001b3ull;
+    uint64_t r = h[0] ^ h[1] * 3 ^ h[2] * 5 ^ h[3] * 7 ^ n;
+    return (uint32_t)(r ^ r >> 32);
+}
+
+/* a texture's hash, computed once per frame and address.
+   shortcut: a texture the CPU rewrites between two draws of one frame keeps its first upload; upgrade to
+   write tracking of texture memory if one shows up */
+static uint32_t tex_hash(uint32_t addr, size_t n, uint32_t salt)
+{
+    static struct { uint32_t addr, salt, frame, hash; size_t n; } c[512];
+    unsigned k = (addr >> 6 ^ addr >> 16) & 511;
+    if (c[k].addr != addr || c[k].n != n || c[k].salt != salt || c[k].frame != g_nv.frame) {
+        c[k].addr = addr; c[k].n = n; c[k].salt = salt; c[k].frame = g_nv.frame; c[k].hash = fnv(addr, n) ^ salt;
+    }
+    return c[k].hash;
 }
 
 /* texture stage i; scale: factor for its coordinates (linear textures take texel coordinates) */
@@ -570,15 +590,14 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
     if (fmt == 0x0c || fmt == 0x0e || fmt == 0x0f) {
         size_t size = (size_t)((w + 3) / 4) * ((h + 3) / 4) * (fmt == 0x0c ? 8 : 16);
         t->format = fmt == 0x0c ? RENDER_DXT1 : fmt == 0x0e ? RENDER_DXT3 : RENDER_DXT5;
-        t->hash = fnv(addr, size) ^ fmtw;
+        t->hash = tex_hash(addr, size, fmtw);
         if (!render_texture_known(t->addr, t->hash)) t->data = g_mem + addr;
         return;
     }
     unsigned bpp = bytes_of(fmt), pitch = linear ? R(base + 0x10) >> 16 : w * bpp;
     uint32_t pal = PHYS(R(base + 0x20) & ~0x3fu);
     t->format = RENDER_ARGB8;
-    /* shortcut: hashes the texture every draw, upgrade to write tracking when it shows in profiles */
-    t->hash = fnv(addr, (size_t)pitch * h) ^ fmtw ^ (fmt == 0x0b ? fnv(pal, 1024) : 0);
+    t->hash = tex_hash(addr, (size_t)pitch * h, fmtw) ^ (fmt == 0x0b ? tex_hash(pal, 1024, 0) : 0);
     if (render_texture_known(t->addr, t->hash)) return;
     if (cap[i] < (size_t)w * h) { free(texels[i]); cap[i] = (size_t)w * h; texels[i] = malloc(cap[i] * 4); }
     for (unsigned y = 0; y < h; y++)

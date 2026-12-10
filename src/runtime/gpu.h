@@ -12,9 +12,11 @@ struct nv2a {
     uint32_t consts[NV_CONSTS * 4], const_load;
     float attr[16][4];                    /* current vertex attributes */
     uint32_t prim, nverts;                /* primitive of the open BEGIN_END and its vertices */
+    uint32_t frame;                       /* flips so far (FLIP_INCREMENT_WRITE) */
     float verts[NV_MAX_VERTS][16][4];
 };
 extern struct nv2a g_nv;
 
 void gpu_draw(void);            /* BEGIN_END closed: draw g_nv.verts */
 void gpu_clear(uint32_t flags); /* CLEAR_SURFACE */
+void gpu_vblank(void);          /* the display's vertical blank: performs the queued flip */
