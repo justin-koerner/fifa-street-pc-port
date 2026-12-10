@@ -81,8 +81,10 @@ static int sample(struct buf *b, unsigned f)
 }
 
 /* one output block: the ring's frames (channel i on bin i, as SetMixBins at 0x174ee3 routes it), then every
-   playing voice added. shortcut: linear resampling, and SetFilter / SetEG are not applied (the envelope the
-   game sets has sustain 0xff and no times); upgrade if voices sound too bright or click */
+   playing voice added. The one envelope the game sets (SetEG at 0x174c75: attack mode, sustain 0xff, all times
+   0) changes nothing, so it needs no code. shortcut: linear resampling, and SetFilter (a DLS2 low-pass from
+   0x178b88, coefficient from the table at 0x2a5830) is not applied: the APU's filter response is not known;
+   upgrade when it is */
 static void mix(int16_t *o)
 {
     static float acc[BLOCK][BINS];
@@ -218,8 +220,8 @@ void ds_play(struct cpu *c) /* (buf, reserved, reserved, flags): DSBPLAY_LOOPING
     if (log_sound) fprintf(stderr, "sound: play %u t %lu: %u frames at %u Hz%s\n", RD32(ARG(0) + 4), GetTickCount(), frames(b), b->freq, ARG(3) & 1 ? ", looping" : "");
     c->eax = 0;
 }
-/* Stop(buf), StopEx(buf, timestamp, flags): the envelope release StopEx can ask for is not applied
-   (shortcut with SetEG) */
+/* Stop(buf), StopEx(buf, timestamp, flags): StopEx asks for the envelope release (flags 1), which is 0 in the
+   game's envelope, so the voice ends at once */
 void ds_stop(struct cpu *c)
 {
     EnterCriticalSection(&lock);
