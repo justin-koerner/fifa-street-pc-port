@@ -108,6 +108,9 @@ void ds_play(struct cpu *c);
 void ds_stop(struct cpu *c);
 void ds_pause(struct cpu *c);
 void ds_set_current_position(struct cpu *c);
+void ds_set_frequency(struct cpu *c);
+void ds_set_mix_bins(struct cpu *c);
+void ds_set_mix_bin_volumes(struct cpu *c);
 static void xpp_get_devices(struct cpu *c) { xpp_refresh_devices(); o_00270579(c); }
 static void xpp_get_device_changes(struct cpu *c) { xpp_refresh_devices(); o_0027059b(c); }
 
@@ -128,7 +131,7 @@ static const struct entry entries[] = {
     {0x00266dc0, "IDirectSound_SetMixBinHeadroom", 12, ds_ok},
     {0x00266de0, "IDirectSoundBuffer_SetEG", 8, ds_ok},
     {0x00266dfc, "IDirectSoundBuffer_SetFilter", 8, ds_ok},
-    {0x00266e18, "IDirectSoundBuffer_SetMixBinVolumes", 8, ds_ok},
+    {0x00266e18, "IDirectSoundBuffer_SetMixBinVolumes", 8, ds_set_mix_bin_volumes},
     {0x00266e34, "IDirectSoundBuffer_Play", 16, ds_play},
     {0x00266e58, "IDirectSoundBuffer_Stop", 4, ds_stop},
     {0x00266e70, "IDirectSoundBuffer_StopEx", 16, ds_stop},
@@ -138,8 +141,8 @@ static const struct entry entries[] = {
     {0x00266eec, "IDirectSoundBuffer_GetCurrentPosition", 12, ds_get_current_position},
     {0x00266f0c, "IDirectSoundBuffer_SetCurrentPosition", 8, ds_set_current_position},
     {0x00266f28, "DirectSoundDoWork", 0, ds_ok},
-    {0x0026731a, "IDirectSoundBuffer_SetFrequency", 8, ds_ok},
-    {0x00267336, "IDirectSoundBuffer_SetMixBins", 8, ds_ok},
+    {0x0026731a, "IDirectSoundBuffer_SetFrequency", 8, ds_set_frequency},
+    {0x00267336, "IDirectSoundBuffer_SetMixBins", 8, ds_set_mix_bins},
     {0x00267868, "IDirectSoundBuffer_SetBufferData", 12, ds_set_buffer_data},
     {0x00267dfe, "IDirectSound_CreateSoundBuffer", 16, ds_create_sound_buffer},
     {0x00267e22, "IDirectSound_SetI3DL2Listener", 12, ds_ok},
