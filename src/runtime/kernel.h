@@ -14,3 +14,4 @@ uint32_t kalloc(uint32_t size);                     /* zeroed memory in the kern
 uint32_t mem_alloc(uint32_t size, uint32_t align);  /* zeroed pages from the heap, 0 when full */
 void kernel_boot(uint32_t entry, uint32_t stack_size); /* runs the XBE entry point on the first guest thread; returns when it ends */
 void kernel_dpc_call(uint32_t func, uint32_t this_ptr); /* runs a guest thiscall routine in DPC context (host thread, takes the lock) */
+void kernel_wait_change(volatile long *v, long seen);  /* the calling guest thread waits until *v != seen, other threads run */

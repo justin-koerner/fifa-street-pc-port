@@ -8,6 +8,7 @@
 #include "kernel.h"
 #include "gen.h"
 #include "render.h"
+#include "gpu.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
@@ -62,6 +63,7 @@ static DWORD WINAPI vblank_thread(void *arg)
             SetWaitableTimer(timer, &due, 0, NULL, NULL, FALSE);
             WaitForSingleObject(timer, INFINITE);
         }
+        gpu_vblank();
         kernel_dpc_call(0x00259430u, MINIPORT);
     }
 }

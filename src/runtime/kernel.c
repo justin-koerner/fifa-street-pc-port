@@ -39,13 +39,17 @@ static char disc_root[MAX_PATH], data_root[MAX_PATH];
 #pragma comment(lib, "synchronization.lib")
 static volatile LONG gil_next, gil_serving;
 volatile long g_gil_waiting;
+static LONGLONG gil_since; /* when the running thread got the lock (performance counter) */
+static LONGLONG now_qpc(void) { LARGE_INTEGER t; QueryPerformanceCounter(&t); return t.QuadPart; }
 static void gil_enter(void)
 {
     LONG my = InterlockedIncrement(&gil_next) - 1, cur;
-    if (gil_serving == my) return;
-    InterlockedIncrement(&g_gil_waiting);
-    while ((cur = gil_serving) != my) WaitOnAddress(&gil_serving, &cur, sizeof cur, INFINITE);
-    InterlockedDecrement(&g_gil_waiting);
+    if (gil_serving != my) {
+        InterlockedIncrement(&g_gil_waiting);
+        while ((cur = gil_serving) != my) WaitOnAddress(&gil_serving, &cur, sizeof cur, INFINITE);
+        InterlockedDecrement(&g_gil_waiting);
+    }
+    gil_since = now_qpc();
 }
 static void gil_leave(void) { InterlockedIncrement(&gil_serving); WakeByAddressAll((void *)&gil_serving); }
 
@@ -1043,10 +1047,22 @@ static const struct { uint16_t ord; int16_t nargs; const char *name; kfn fn; } t
     K(358, HalIsResetOrShutdownPending, 0, k_nothing), K(359, IoMarkIrpMustComplete, 1, NULL), K(360, HalInitiateShutdown, 0, NULL),
 };
 
-/* hand over to waiting threads; not inside a DPC or at raised IRQL, which the game uses as a lock */
+void kernel_wait_change(volatile long *v, long seen)
+{
+    gil_leave();
+    while (*v == seen) WaitOnAddress(v, &seen, sizeof seen, INFINITE);
+    gil_enter();
+}
+
+/* hand over to waiting threads once the running one has had its time slice (handing over at every backward
+   jump let a waiting thread's busy loop cost the main thread a thread switch per loop iteration: the match
+   ran at 14 fps); not inside a DPC or at raised IRQL, which the game uses as a lock */
+#define TIME_SLICE_US 1000 /* shortcut: a host choice, not the Xbox scheduler's quantum and priorities */
 void kernel_preempt(void)
 {
-    if (self && self != dpc_thread && !RD8(self->kpcr + 0x24)) { gil_leave(); gil_enter(); }
+    static LONGLONG slice;
+    if (!slice) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); slice = f.QuadPart * TIME_SLICE_US / 1000000; }
+    if (self && self != dpc_thread && !RD8(self->kpcr + 0x24) && now_qpc() - gil_since >= slice) { gil_leave(); gil_enter(); }
 }
 
 void kernel_call(struct cpu *c, uint32_t ord)

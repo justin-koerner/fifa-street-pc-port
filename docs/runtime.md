@@ -11,6 +11,8 @@ fifastreet.exe <default.xbe> <extracted disc dir> [data dir, default .\xbox-data
 Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
 `XBOX_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
 `XBOX_STACKS=n` prints the host stacks of all threads eight times, 250 ms apart, after n seconds.
+`XBOX_PROFILE=n` samples all threads 600 times, 5 ms apart, after n seconds and prints the busiest host and
+guest functions of the threads that were running.
 
 ## Loader (main.c)
 
@@ -45,8 +47,9 @@ name and caller, which is how the next missing piece shows up.
 - **Threads.** Every guest thread is a host thread with its own `struct cpu`. One global lock lets
   one guest thread run at a time (the Xbox has one CPU); a thread drops it while it waits, sleeps
   or reads a file. The lock is first come, first served, and the running thread hands it over while
-  others wait: at every kernel call and at every backward jump of the generated code (`PREEMPT()`),
-  but not inside a DPC or at raised IRQL. This stands in for the Xbox scheduler's preemption; without
+  others wait, once it has held it for a 1 ms time slice: checked at every kernel call and at every
+  backward jump of the generated code (`PREEMPT()`), but not inside a DPC or at raised IRQL. (Handing
+  over at every check let a waiting thread's busy loop cost the main thread a switch per iteration.) This stands in for the Xbox scheduler's preemption; without
   it the frontend's busy message loop (0x1bfe3a) starved the timer thread whose ticks it waits for.
   The program ends when the last guest thread ends.
 - **`fs` layout**, as the game reads it: `fs:[0]` exception list, `fs:[4]` stack base,
@@ -103,6 +106,15 @@ available as `o_<address>`.
   per field: vblank count, due flips, the device's VerticalBlankEvent that `BlockUntilVerticalBlank`
   waits on, and the game's vblank callback. A host thread calls that same handler in DPC context at
   the display rate (the presentation parameters' refresh rate, else 50 Hz for the PAL region).
+- **Frame pacing.** The game asks for `D3DPRESENT_INTERVAL_DEFAULT` (presentation interval 0), so the Xbox
+  shows one frame per vertical blank. Its logic steps once per frame (the match clock advances by the
+  same amount per frame at any frame rate), so the pace has to be the Xbox's. Each `Swap` ends with
+  `FLIP_INCREMENT_WRITE` and `FLIP_STALL`. The GPU stalls there until the vertical blank has performed the
+  queued flip (one flip per vertical blank), and `Swap` waits with `D3D_BlockOnTime` for the previous
+  frame's fence behind it, so the CPU runs one frame ahead. The host reads the push buffer at once, so
+  the reader waits at frame n's `FLIP_STALL` (inside `Swap` n, global lock released) until frame n-1's
+  flip is done on the host vertical blank above: the moment that fence would pass. Menus and matches
+  run at 50 frames per second.
 - **Where the draws come from.** The XDK library is a thin writer: its draw and state calls put NV2A
   methods into the push buffer, and the game also writes methods itself (immediate-mode batches,
   `BeginPush`, prebuilt push buffers run by `RunPushBuffer`). The push buffer is therefore the one
