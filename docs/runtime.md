@@ -117,7 +117,10 @@ available as `o_<address>`.
     one window of constants per slot the draw uses. The input is rewritten to the window's start, and
     the draw is split where the windows run out. PC games of the time split skinned meshes by bone
     palette the same way.
-  - register combiners become `ps.1.1` (texture modes, combiner stages, final combiner).
+  - register combiners become `ps.1.1` (texture modes, combiner stages, final combiner). COMBINER_CONTROL
+    bits 12/16 give every stage its own factor 0/1 (else all stages use stage 0's); a texture stage that
+    is off reads 0; DOT_PRODUCT followed by DOT_ST becomes `texm3x2pad`/`texm3x2tex` (these three after
+    xemu, unverified on hardware).
   - textures are decoded from swizzled, linear or DXT memory; the movie frames are linear YUY2
     (format 0x24) and become RGB with the BT.601 video-range formula. Linear textures are addressed in texels on the
     NV2A, so the program's output to `oTn` is scaled to 0..1 for those stages only; other stages keep
