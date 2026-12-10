@@ -121,6 +121,11 @@ available as `o_<address>`.
     bits 12/16 give every stage its own factor 0/1 (else all stages use stage 0's); a texture stage that
     is off reads 0; DOT_PRODUCT followed by DOT_ST becomes `texm3x2pad`/`texm3x2tex` (these three after
     xemu, unverified on hardware).
+  - texture mode 1 (PROJECT2D) looks up at (s/q, t/q). D3D8 does not divide by w when a vertex shader
+    runs, so the program's q (oTn.w) is also written to z, its own z writes to such a stage are dropped and
+    the stage uses `D3DTTFF_PROJECTED | D3DTTFF_COUNT3`; q is 1 where the program leaves it (xemu). The
+    arena floors take projected shadow maps this way. An ILU `mov` copies the whole vector; only the scalar
+    ILU ops take the first component.
   - textures are decoded from swizzled, linear or DXT memory; the movie frames are linear YUY2
     (format 0x24) and become RGB with the BT.601 video-range formula. Linear textures are addressed in texels on the
     NV2A, so the program's output to `oTn` is scaled to 0..1 for those stages only; other stages keep

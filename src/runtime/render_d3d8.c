@@ -254,6 +254,8 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
         D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_ADDRESSV, tex[i].address_v);
         D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_MAGFILTER, tex[i].filter);
         D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_MINFILTER, tex[i].filter);
+        D3D8CALL(dev, HRESULT, DEV_SetTextureStageState, (void *, DWORD, DWORD, DWORD), i, D3DTSS_TEXTURETRANSFORMFLAGS,
+                 tex[i].projected ? D3DTTFF_PROJECTED | D3DTTFF_COUNT3 : 0);
     }
     for (; states[0]; states += 2) D3D8CALL(dev, HRESULT, DEV_SetRenderState, (void *, DWORD, DWORD), states[0], states[1]);
     unsigned per = d3d_primitive == D3DPT_TRIANGLELIST ? 3 : d3d_primitive == D3DPT_LINELIST ? 2 : 1;
@@ -284,6 +286,7 @@ static void grab(void)
     }
     char name[32];
     snprintf(name, sizeof name, "grab_%08d.ppm", frame);
+    fprintf(stderr, "grab %d\n", frame); /* places the frame in the draw log */
     FILE *fp = fopen(name, "wb");
     if (fp) {
         fprintf(fp, "P6 %u %u 255\n", d.Width, d.Height);

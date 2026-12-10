@@ -21,6 +21,7 @@ struct render_tex {
     const void *data;       /* A8R8G8B8 rows of w texels, or DXT blocks; NULL when known or a render target */
     uint32_t hash;          /* content hash of the guest data */
     unsigned address_u, address_v, filter; /* D3DTADDRESS_*, D3DTEXF_* */
+    int projected;          /* 2D lookup at (s/q, t/q), q in the third coordinate */
 };
 
 /* vs, ps: D3D8 shader tokens (vs.1.1 over 16 float4 inputs v0..v15, ps.1.1), each ended by 0x0000ffff;
