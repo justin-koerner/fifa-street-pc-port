@@ -314,6 +314,7 @@ static int ps_src(unsigned byte, int rgb, unsigned stage, uint32_t *t, int *zero
     unsigned reg = byte & 15, alpha = (byte >> 4) & 1, map = byte >> 5;
     *zero = *one = 0;
     *t = ~0u; /* the constant inputs read no register: same_reg matches no output against them */
+    if (reg >= 8 && reg <= 11 && !fld(R(0x1e70), 5 * (reg - 8), 5)) reg = 0; /* a stage that is off reads 0 (xemu) */
     if (reg == 0) {
         if (map == 0) { *zero = 1; return 1; }
         if (map == 1) { *one = 1; return 1; }
@@ -416,7 +417,14 @@ static int pixel_shader(void)
         if (m == 0) continue;
         if (m == 1) { put(D3DSIO_TEX); put(D3DSP_REG(D3DSPR_TEXTURE, t) | 15u << 16); }
         else if (m == 4) { put(64 /* texcoord */); put(D3DSP_REG(D3DSPR_TEXTURE, t) | 15u << 16); }
-        else return ps_fail("texture mode");
+        /* DOT_PRODUCT then DOT_ST: the 3x2 matrix lookup, from stage 0 with unsigned mapping (dot rgb
+           mapping 0x1e74 and other-stage input 0x1e78 zero), which ps.1.1 has as texm3x2pad/texm3x2tex */
+        else if (m == 17 && t < 3 && fld(modes, 5 * (t + 1), 5) == 9 && !R(0x1e74) && !R(0x1e78)) {
+            put(0x47 /* texm3x2pad */); put(D3DSP_REG(D3DSPR_TEXTURE, t) | 15u << 16); put(D3DSP_REG(D3DSPR_TEXTURE, 0) | D3DSP_NOSWIZZLE);
+            put(0x48 /* texm3x2tex */); put(D3DSP_REG(D3DSPR_TEXTURE, t + 1) | 15u << 16); put(D3DSP_REG(D3DSPR_TEXTURE, 0) | D3DSP_NOSWIZZLE);
+            t++;
+        }
+        else { static char why[64]; snprintf(why, sizeof why, "texture modes %05x (rgb mapping %x, inputs %x)", modes & 0xfffff, R(0x1e74), R(0x1e78)); return ps_fail(why); }
     }
     unsigned n = R(0x1e60) & 0xff;
     for (unsigned s = 0; s < n && s < 8; s++) {
@@ -668,7 +676,9 @@ void gpu_draw(void)
     for (unsigned i = 0; i < nconst; i++) {
         unsigned s = const_src[i];
         uint32_t v = s == 18 ? 0 : s >= 16 ? R(0x1e20 + 4 * (s - 16)) :
-                     R((s & 1 ? 0xa80 : 0xa60) + 4 * ((R(0x1e60) >> (s & 1 ? 16 : 12) & 1) ? 0 : s / 2)); /* one factor for every stage */
+                     R((s & 1 ? 0xa80 : 0xa60) + 4 * ((R(0x1e60) >> (s & 1 ? 16 : 12) & 1) ? s / 2 : 0));
+        /* COMBINER_CONTROL bits 12/16 set: every stage has its own factor 0/1, else all use stage 0's
+           (XDK PS_COMBINERCOUNT_UNIQUE_C0/C1, as in xemu) */
         argb_float(v, psc + 4 * i);
     }
     uint32_t mask = R(0x358);
@@ -685,8 +695,9 @@ void gpu_draw(void)
     int prim = D3DPT_TRIANGLELIST;
     unsigned n = expand(&prim);
     if (ndraw++ < (unsigned)log_draws)
-        fprintf(stderr, "draw %u: prim %u, %u vertices, program %u, %u vs tokens, %u ps tokens, %u ps constants, target %08x, tex0 %08x %ux%u nv2a format %02x\n",
-                ndraw, g_nv.prim, g_nv.nverts, R(0x1ea0), nvs, ntok, nconst, R(0x210), tex[0].addr, tex[0].w, tex[0].h, fld(R(0x1b04), 8, 8));
+        fprintf(stderr, "draw %u: prim %u, %u vertices, program %u, %u vs tokens, %u ps tokens, %u ps constants, target %08x, tex0 %08x %ux%u nv2a format %02x, tex1-3 %08x %08x %08x, modes %05x\n",
+                ndraw, g_nv.prim, g_nv.nverts, R(0x1ea0), nvs, ntok, nconst, R(0x210), tex[0].addr, tex[0].w, tex[0].h, fld(R(0x1b04), 8, 8),
+                tex[1].addr, tex[2].addr, tex[3].addr, R(0x1e70) & 0xfffff);
     if (!rel_span) { render_draw(vs, ps, vsc, psc, tex, states, prim, list, n); return; }
     /* palette windows: one per distinct slot (floor of the address input), batches of whole primitives */
     unsigned per = prim == D3DPT_TRIANGLELIST ? 3 : prim == D3DPT_LINELIST ? 2 : 1, nwin = (96 - vs_ncmap) / rel_span, first = 0, used = 0;
