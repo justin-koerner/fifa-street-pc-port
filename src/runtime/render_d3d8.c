@@ -47,7 +47,9 @@ int render_init(unsigned width, unsigned height)
 {
     static unsigned args[3];
     HANDLE ready = CreateEventW(NULL, TRUE, FALSE, NULL);
-    args[0] = width; args[1] = height; args[2] = (unsigned)(uintptr_t)ready;
+    /* the Xbox shows its 640x480 or 640x576 picture on a 4:3 screen: the window has that aspect and Present
+       stretches the back buffer into it. shortcut: no 16:9 (the dashboard widescreen setting), upgrade with it */
+    args[0] = height * 4 / 3; args[1] = height; args[2] = (unsigned)(uintptr_t)ready;
     CloseHandle(CreateThread(NULL, 0, window_thread, args, 0, NULL));
     WaitForSingleObject(ready, INFINITE);
     CloseHandle(ready);
