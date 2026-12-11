@@ -149,7 +149,10 @@ available as `o_<address>`.
     (format 0x24) and become RGB with the BT.601 video-range formula. Linear textures are addressed in texels on the
     NV2A, so the program's output to `oTn` is scaled to 0..1 for those stages only; other stages keep
     the instruction as it is (texture matrices written with `dp4`). Render targets are D3D8 textures looked
-    up by guest address.
+    up by guest address. The surface clip (0x200/0x204: x or y in the low 16 bits, width or height in the
+    high, as xemu reads them) becomes the D3D8 viewport, and a surface keeps its texture when a later clip on
+    it is smaller: after a match the replay draws letterboxed (clip y 115, height 346) into the same frame
+    buffer that was cleared at full height, and a new texture per size lost the picture (black screen).
   - blend, depth, stencil, alpha test, cull and colour-mask registers become D3D8 render states (NV2A takes GL
     enums; the stencil method offsets are from xemu). The match uses stencil to clear and to draw a strip only
     once per pixel (NOTEQUAL 1, then REPLACE).

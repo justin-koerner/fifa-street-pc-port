@@ -7,8 +7,9 @@ int render_init(unsigned w, unsigned h); /* opens the window and the device; 0 o
 void render_present(void);               /* shows the colour surface last drawn to */
 
 /* Surfaces are named by their guest address; a surface later read as a texture is found by that address.
-   w, h: logical size (the clip rectangle); anti-aliased surfaces are rendered at that size. */
-void render_target(uint32_t color, uint32_t zeta, unsigned w, unsigned h);
+   x, y, w, h: the clip rectangle, which becomes the viewport; the surface covers x + w by y + h, and one already
+   that large keeps its content. Anti-aliased surfaces are rendered at the clip size. */
+void render_target(uint32_t color, uint32_t zeta, unsigned x, unsigned y, unsigned w, unsigned h);
 void render_clear(int color, uint32_t argb, int z, float depth, int stencil, unsigned stencil_value);
 int render_is_target(uint32_t addr);
 /* a texture at addr with this content hash is already uploaded: the caller may pass data NULL */
