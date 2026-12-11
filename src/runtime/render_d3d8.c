@@ -248,16 +248,28 @@ static DWORD shader(const uint32_t *tokens, int pixel)
 }
 
 /* ---- draws ------------------------------------------------------------------------------------------------ */
+static DWORD last_vs, last_ps; /* shaders and constants the device has; Present sets its own shaders */
+static float last_vc[96 * 4], last_pc[8 * 4];
+static int consts_set;
 void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts, const float *ps_consts,
                  const struct render_tex tex[4], const uint32_t *states, int d3d_primitive,
                  const float *verts, unsigned nverts, const uint16_t *index, unsigned nindex)
 {
     if (!cur || !nverts) return;
     scene();
-    D3D8CALL(dev, HRESULT, DEV_SetVertexShader, (void *, DWORD), shader(vs, 0));
-    D3D8CALL(dev, HRESULT, DEV_SetPixelShader, (void *, DWORD), shader(ps, 1));
-    D3D8CALL(dev, HRESULT, DEV_SetVertexShaderConstant, (void *, DWORD, const void *, DWORD), 0, vs_consts, 96);
-    D3D8CALL(dev, HRESULT, DEV_SetPixelShaderConstant, (void *, DWORD, const void *, DWORD), 0, ps_consts, 8);
+    /* the runtime validates every shader and constant call: repeat calls with the same values are skipped */
+    DWORD hv = shader(vs, 0), hp = shader(ps, 1);
+    if (hv != last_vs) { D3D8CALL(dev, HRESULT, DEV_SetVertexShader, (void *, DWORD), hv); last_vs = hv; }
+    if (hp != last_ps) { D3D8CALL(dev, HRESULT, DEV_SetPixelShader, (void *, DWORD), hp); last_ps = hp; }
+    if (!consts_set || memcmp(last_vc, vs_consts, sizeof last_vc)) {
+        D3D8CALL(dev, HRESULT, DEV_SetVertexShaderConstant, (void *, DWORD, const void *, DWORD), 0, vs_consts, 96);
+        memcpy(last_vc, vs_consts, sizeof last_vc);
+    }
+    if (!consts_set || memcmp(last_pc, ps_consts, sizeof last_pc)) {
+        D3D8CALL(dev, HRESULT, DEV_SetPixelShaderConstant, (void *, DWORD, const void *, DWORD), 0, ps_consts, 8);
+        memcpy(last_pc, ps_consts, sizeof last_pc);
+    }
+    consts_set = 1;
     for (unsigned i = 0; i < 4; i++) {
         D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), i, tex[i].addr ? texture(&tex[i]) : NULL);
         if (!tex[i].addr) continue;
@@ -331,6 +343,7 @@ void render_present(void)
         float quad[4][6] = {{-0.5f, -0.5f, 0, 1, 0, 0}, {w, -0.5f, 0, 1, 1, 0}, {-0.5f, h, 0, 1, 0, 1}, {w, h, 0, 1, 1, 1}};
         D3D8CALL(dev, HRESULT, DEV_SetVertexShader, (void *, DWORD), D3DFVF_XYZRHW | D3DFVF_TEX1);
         D3D8CALL(dev, HRESULT, DEV_SetPixelShader, (void *, DWORD), 0);
+        last_vs = last_ps = 0;
         D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), 0, shown->tex);
         for (unsigned i = 1; i < 4; i++) D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), i, NULL);
         static const DWORD tss[][2] = {{D3DTSS_COLOROP, D3DTOP_SELECTARG1}, {D3DTSS_COLORARG1, D3DTA_TEXTURE},
