@@ -11,6 +11,7 @@
 static HWND wnd;
 static void *dev; /* IDirect3DDevice8 */
 static void *back, *back_depth;
+#pragma comment(lib, "gdi32.lib")
 static int in_scene;
 
 static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
@@ -24,8 +25,10 @@ static DWORD WINAPI window_thread(void *arg)
     unsigned *size = arg;
     WNDCLASSW wc = {0};
     wc.lpfnWndProc = wnd_proc;
+    wc.style = CS_HREDRAW | CS_VREDRAW; /* a resize erases the whole client area to the black background */
     wc.hInstance = GetModuleHandleW(NULL);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH); /* gdi32 */
     wc.lpszClassName = L"fifastreet";
     RegisterClassW(&wc);
     RECT r = {0, 0, (LONG)size[0], (LONG)size[1]};
@@ -348,5 +351,10 @@ void render_present(void)
     }
     if (in_scene) { D3D8CALL0(dev, HRESULT, DEV_EndScene); in_scene = 0; }
     grab();
-    D3D8CALL(dev, HRESULT, DEV_Present, (void *, const RECT *, const RECT *, HWND, const void *), NULL, NULL, NULL, NULL);
+    /* the picture keeps its 4:3 shape in a resized window; the rest of the client area is the black background */
+    RECT c, r;
+    GetClientRect(wnd, &c);
+    LONG w = c.right, h = c.bottom, fw = h * 4 / 3 < w ? h * 4 / 3 : w, fh = fw * 3 / 4;
+    r.left = (w - fw) / 2; r.top = (h - fh) / 2; r.right = r.left + fw; r.bottom = r.top + fh;
+    D3D8CALL(dev, HRESULT, DEV_Present, (void *, const RECT *, const RECT *, HWND, const void *), NULL, fw > 0 ? &r : NULL, NULL, NULL);
 }
