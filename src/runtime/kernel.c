@@ -92,12 +92,14 @@ uint32_t mem_alloc(uint32_t size, uint32_t align)
 
 static uint32_t mem_size(uint32_t a)
 {
+    a &= 0x0fffffffu; /* contiguous memory is handed out in the 0x80000000 view */
     if (a < HEAP_BASE || a >= GUEST_MEM_SIZE) return 0;
     return page_len[(a - HEAP_BASE) / 4096] * 4096;
 }
 
 static void mem_free(uint32_t a)
 {
+    a &= 0x0fffffffu; /* contiguous memory is handed out in the 0x80000000 view */
     if (a < HEAP_BASE || a >= GUEST_MEM_SIZE) return;
     uint32_t k = (a - HEAP_BASE) / 4096, n = page_len[k];
     for (uint32_t j = 0; j < n; j++) page_used[k + j] = 0;
@@ -414,8 +416,11 @@ static uint64_t k_NtQueryVirtualMemory(struct cpu *c)
     WR32(info + 16, sz ? 0x1000 : 0x10000); WR32(info + 20, 4); WR32(info + 24, 0x20000);
     return STATUS_SUCCESS;
 }
-static uint64_t k_MmAllocateContiguousMemory(struct cpu *c) { return mem_alloc(ARG(0), 4096); }
-static uint64_t k_MmAllocateContiguousMemoryEx(struct cpu *c) { return mem_alloc(ARG(0), ARG(3) ? ARG(3) : 4096); }
+/* the kernel returns contiguous memory as 0x80000000 | physical; the game tests for that range (texture setup
+   at 0x195061 registers a texture in place when its record lies there and copies it once otherwise) */
+static uint32_t contiguous(uint32_t a) { return a ? 0x80000000u | a : 0; }
+static uint64_t k_MmAllocateContiguousMemory(struct cpu *c) { return contiguous(mem_alloc(ARG(0), 4096)); }
+static uint64_t k_MmAllocateContiguousMemoryEx(struct cpu *c) { return contiguous(mem_alloc(ARG(0), ARG(3) ? ARG(3) : 4096)); }
 static uint64_t k_MmFreeContiguousMemory(struct cpu *c) { mem_free(ARG(0)); return 0; }
 static uint64_t k_MmQueryAllocationSize(struct cpu *c) { return mem_size(ARG(0)); }
 static uint64_t k_MmPersistContiguousMemory(struct cpu *c) { (void)c; return 0; }

@@ -167,7 +167,9 @@ available as `o_<address>`.
   yet; why the boot does not go on to the intro movie or the menu is open.
 - Physical memory view: like the Xbox, guest memory is visible a second time at 0x80000000 (resource
   locks return `0x80000000 | physical`); the loader maps the same pages 2 GiB higher, which needs a
-  large-address-aware build.
+  large-address-aware build. MmAllocateContiguousMemory(Ex) hands out its blocks in that view too, as the
+  kernel does: texture setup (0x195061) registers a texture in place only when its record lies in
+  0x80000000-0x8fffffff and otherwise copies the pixels once, which froze the replay fade lookup.
 
 ## Input (input.c)
 
