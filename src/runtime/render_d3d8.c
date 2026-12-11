@@ -99,7 +99,7 @@ static struct target *find(struct target *list, unsigned n, uint32_t addr, unsig
     struct target *slot = NULL;
     for (unsigned i = 0; i < n; i++) {
         if (list[i].surf && list[i].addr == addr) {
-            if (list[i].w == w && list[i].h == h) return &list[i];
+            if (list[i].w == w && list[i].h >= h) return &list[i]; /* a smaller clip on the same surface */
             D3D8CALL0(list[i].surf, ULONG, UNK_Release);
             if (list[i].tex) D3D8CALL0(list[i].tex, ULONG, UNK_Release);
             memset(&list[i], 0, sizeof list[i]);
@@ -120,16 +120,22 @@ static struct target *find(struct target *list, unsigned n, uint32_t addr, unsig
     return slot;
 }
 
-void render_target(uint32_t color, uint32_t zeta, unsigned w, unsigned h)
+void render_target(uint32_t color, uint32_t zeta, unsigned x, unsigned y, unsigned w, unsigned h)
 {
     if (!dev) return;
-    struct target *t = find(targets, 64, color, w, h, 0), *z = zeta ? find(zetas, 16, zeta, w, h, 1) : NULL;
-    if (t == cur && z == cur_z) return;
+    static D3DVIEWPORT8 last;
+    D3DVIEWPORT8 vp = {x, y, w, h, 0, 1};
+    struct target *t = find(targets, 64, color, x + w, y + h, 0), *z = zeta ? find(zetas, 16, zeta, x + w, y + h, 1) : NULL;
+    if (t == cur && z == cur_z) {
+        if (memcmp(&vp, &last, sizeof vp)) D3D8CALL(dev, HRESULT, DEV_SetViewport, (void *, const D3DVIEWPORT8 *), &vp);
+        last = vp;
+        return;
+    }
     for (unsigned i = 0; i < 4; i++) D3D8CALL(dev, HRESULT, DEV_SetTexture, (void *, DWORD, void *), i, NULL); /* may be bound as a texture */
     check(D3D8CALL(dev, HRESULT, DEV_SetRenderTarget, (void *, void *, void *), t->surf, z ? z->surf : NULL), "SetRenderTarget");
     cur = t; cur_z = z;
-    D3DVIEWPORT8 vp = {0, 0, w, h, 0, 1};
     D3D8CALL(dev, HRESULT, DEV_SetViewport, (void *, const D3DVIEWPORT8 *), &vp);
+    last = vp;
 }
 
 int render_is_target(uint32_t addr)

@@ -616,7 +616,7 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
 static void target(void)
 {
     unsigned w = R(0x200) >> 16, h = R(0x204) >> 16;
-    render_target(PHYS(R(0x210)), (R(0x208) >> 4) & 15 ? PHYS(R(0x214)) : 0, w ? w : 640, h ? h : 480);
+    render_target(PHYS(R(0x210)), (R(0x208) >> 4) & 15 ? PHYS(R(0x214)) : 0, R(0x200) & 0xffff, R(0x204) & 0xffff, w ? w : 640, h ? h : 480);
 }
 
 /* CLEAR_SURFACE: colour from COLOR_CLEAR_VALUE (A8R8G8B8 so far), depth and stencil from ZSTENCIL_CLEAR_VALUE
@@ -736,12 +736,13 @@ void gpu_draw(void)
     /* host constant 192 = 1 / scale, 193 = offset of the screen mapping the program applied: the viewport constants
        when it reads them, else the surface (a program that writes screen coordinates itself) */
     float w = (float)(R(0x200) >> 16), h = (float)(R(0x204) >> 16), zmax = f32(R(0x398)), inv[4], off[4];
+    float cx = (float)(R(0x200) & 0xffff), cy = (float)(R(0x204) & 0xffff);
     if (!w) w = 640;
     if (!h) h = 480;
     if (zmax <= 0) zmax = 1;
     if (vflags & 1)
         for (unsigned k = 0; k < 3; k++) { float s = f32(g_nv.consts[58 * 4 + k]); inv[k] = s ? 1 / s : 0; off[k] = f32(g_nv.consts[59 * 4 + k]); }
-    else { inv[0] = 2 / w; inv[1] = -2 / h; inv[2] = 1 / zmax; off[0] = w / 2; off[1] = h / 2; off[2] = 0; }
+    else { inv[0] = 2 / w; inv[1] = -2 / h; inv[2] = 1 / zmax; off[0] = cx + w / 2; off[1] = cy + h / 2; off[2] = 0; }
     inv[3] = 0; off[3] = 0;
     for (unsigned k = 0; k < vs_ncmap; k++) {
         unsigned o = vs_cmap[k];
