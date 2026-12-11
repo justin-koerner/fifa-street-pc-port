@@ -620,8 +620,9 @@ static void target(void)
 }
 
 /* CLEAR_SURFACE: colour from COLOR_CLEAR_VALUE (A8R8G8B8 so far), depth and stencil from ZSTENCIL_CLEAR_VALUE
-   (Z24S8: depth in the top 24 bits). shortcut: the clear rectangle (0x1d98/0x1d9c) and a partial channel
-   mask are ignored, upgrade when one shows up */
+   (Z24S8: depth in the top 24 bits). The clear rectangle (0x1d98/0x1d9c, max << 16 | min) equalled the surface
+   clip in every clear of a menu-to-replay run, and D3D clears the viewport, which is that clip.
+   shortcut: a rectangle other than the clip and a partial channel mask are ignored, upgrade when one shows up */
 void gpu_clear(uint32_t flags)
 {
     uint32_t zs = R(0x1d8c);
