@@ -644,9 +644,13 @@ static uint64_t k_NtReadFile(struct cpu *c)
     if (!o || o->type != O_FILE) return STATUS_INVALID_HANDLE;
     if (off) { LARGE_INTEGER li; li.QuadPart = (LONGLONG)RD64(off); SetFilePointerEx(o->h, li, NULL, FILE_BEGIN); }
     DWORD got = 0;
+    uint8_t *tmp = malloc(len ? len : 1); /* not straight into guest memory: texture pages may be read-only (nv2a.c) */
+    if (!tmp) return STATUS_NO_MEMORY;
     gil_leave();
-    BOOL ok = ReadFile(o->h, g_mem + buf, len, &got, NULL);
+    BOOL ok = ReadFile(o->h, tmp, len, &got, NULL);
     gil_enter();
+    memcpy(g_mem + buf, tmp, got);
+    free(tmp);
     uint32_t st = !ok ? STATUS_INVALID_PARAMETER : (len && !got) ? STATUS_END_OF_FILE : STATUS_SUCCESS;
     WR32(iosb, st); WR32(iosb + 4, got);
     if (event) { struct obj *e = get_obj(event); if (e) SetEvent(e->h); }

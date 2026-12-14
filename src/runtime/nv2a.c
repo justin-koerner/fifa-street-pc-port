@@ -555,16 +555,61 @@ static uint32_t fnv(uint32_t a, size_t n)
     return (uint32_t)(r ^ r >> 32);
 }
 
-/* a texture's hash, computed once per frame and address.
-   shortcut: a texture the CPU rewrites between two draws of one frame keeps its first upload; upgrade to
-   write tracking of texture memory if one shows up */
+/* write tracking of texture memory: once hashed, a texture's pages are read-only in both views of guest memory
+   (g_mem and the 0x80000000 mirror); the first write faults, stamps the page with a new epoch and makes it
+   writable again. Win32 calls must not write into guest memory directly (they fail on a read-only page
+   instead of faulting): NtReadFile goes through a host buffer. */
+#define NPAGE (GUEST_MEM_SIZE / 4096)
+static volatile uint32_t page_epoch[NPAGE], epoch;
+static uint8_t page_ro[NPAGE];
+static CRITICAL_SECTION wlock;
+
+static void protect(uint32_t p, uint32_t n, DWORD prot)
+{
+    DWORD old;
+    if (!VirtualProtect(g_mem + p * 4096, n * 4096, prot, &old) ||
+        !VirtualProtect(g_mem + 0x80000000u + p * 4096, n * 4096, prot, &old)) {
+        fprintf(stderr, "nv2a: VirtualProtect %x failed (%lu)\n", p * 4096, GetLastError()); exit(9);
+    }
+}
+
+static LONG CALLBACK on_write(EXCEPTION_POINTERS *e)
+{
+    EXCEPTION_RECORD *r = e->ExceptionRecord;
+    if (r->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || r->ExceptionInformation[0] != 1) return EXCEPTION_CONTINUE_SEARCH;
+    uintptr_t off = (uintptr_t)r->ExceptionInformation[1] - (uintptr_t)g_mem;
+    if (off >= 0x80000000u) off -= 0x80000000u;
+    if (off >= GUEST_MEM_SIZE) return EXCEPTION_CONTINUE_SEARCH;
+    uint32_t p = (uint32_t)(off / 4096);
+    EnterCriticalSection(&wlock);
+    if (page_ro[p]) { protect(p, 1, PAGE_READWRITE); page_ro[p] = 0; page_epoch[p] = ++epoch; }
+    LeaveCriticalSection(&wlock);
+    return EXCEPTION_CONTINUE_EXECUTION; /* guest memory is writable unless tracked: another thread unprotected it */
+}
+
+/* a texture's hash, recomputed only after a write to one of its pages */
 static uint32_t tex_hash(uint32_t addr, size_t n, uint32_t salt)
 {
-    static struct { uint32_t addr, salt, frame, hash; size_t n; } c[512];
-    unsigned k = (addr >> 6 ^ addr >> 16) & 511;
-    if (c[k].addr != addr || c[k].n != n || c[k].salt != salt || c[k].frame != g_nv.frame) {
-        c[k].addr = addr; c[k].n = n; c[k].salt = salt; c[k].frame = g_nv.frame; c[k].hash = fnv(addr, n) ^ salt;
+    static struct { uint32_t addr, salt, epoch, hash; size_t n; } c[4096];
+    static int init;
+    if (!init) { InitializeCriticalSection(&wlock); AddVectoredExceptionHandler(1, on_write); init = 1; }
+    unsigned k = ((addr ^ salt * 0x9e3779b9u) * 0x9e3779b9u) >> 20; /* 4096 slots; one texture under two formats gets two */
+    uint32_t p0 = addr / 4096, p1 = (uint32_t)((addr + (n ? n : 1) - 1) / 4096), p;
+    if (p1 >= NPAGE) return fnv(addr, n) ^ salt;
+    if (c[k].addr == addr && c[k].n == n && c[k].salt == salt) {
+        for (p = p0; p <= p1 && page_epoch[p] <= c[k].epoch; p++) {}
+        if (p > p1) return c[k].hash;
     }
+    EnterCriticalSection(&wlock); /* protect first, then hash: a write after this faults and gets a newer epoch */
+    for (p = p0; p <= p1; p++) {
+        uint32_t q = p;
+        while (q <= p1 && !page_ro[q]) page_ro[q++] = 1;
+        if (q > p) protect(p, q - p, PAGE_READONLY);
+        p = q;
+    }
+    c[k].epoch = epoch;
+    LeaveCriticalSection(&wlock);
+    c[k].addr = addr; c[k].n = n; c[k].salt = salt; c[k].hash = fnv(addr, n) ^ salt;
     return c[k].hash;
 }
 
