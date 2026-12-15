@@ -8,6 +8,7 @@
 #define HEAP_BASE 0x00400000u        /* NtAllocateVirtualMemory, contiguous memory, pool */
 
 void kernel_init(const char *disc_dir, const char *data_dir);
+extern int g_widescreen; /* the dashboard's widescreen setting (XBOX_WIDESCREEN): the game renders 16:9 */
 void kernel_quit(void); /* end the process once no guest file is open for writing (window closed) */
 void kernel_call(struct cpu *c, uint32_t ordinal);  /* stdcall/fastcall entry from call_guest */
 uint32_t kernel_thunk_value(uint32_t ordinal);      /* what the loader writes into the thunk table */

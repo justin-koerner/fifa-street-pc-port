@@ -20,6 +20,8 @@ while holding the GIL, so a save is never cut off mid-file. `scripts/setup.cmd <
 disc's game files, without the XBE, the ISO or the generated C.
 
 Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
+`XBOX_WIDESCREEN=1` answers the dashboard's widescreen setting (XC_VIDEO_FLAGS bit 16, read by XGetVideoFlags
+0x15b60e): the game (0x138b30) then renders anamorphic 16:9 and the window and Present use 16:9.
 `XBOX_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
 `XBOX_STACKS=n` prints the host stacks of all threads eight times, 250 ms apart, after n seconds.
 `XBOX_PROFILE=n` samples all threads 600 times, 5 ms apart, after n seconds and prints the busiest host and

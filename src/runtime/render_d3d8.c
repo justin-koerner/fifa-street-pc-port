@@ -51,9 +51,9 @@ int render_init(unsigned width, unsigned height)
 {
     static unsigned args[3];
     HANDLE ready = CreateEventW(NULL, TRUE, FALSE, NULL);
-    /* the Xbox shows its 640x480 or 640x576 picture on a 4:3 screen: the window has that aspect and Present
-       stretches the back buffer into it. shortcut: no 16:9 (the dashboard widescreen setting), upgrade with it */
-    args[0] = height * 4 / 3; args[1] = height; args[2] = (unsigned)(uintptr_t)ready;
+    /* the Xbox shows its 640x480 or 640x576 picture on a 4:3 screen, or with the dashboard's widescreen setting
+       anamorphic on a 16:9 one: the window has that aspect and Present stretches the back buffer into it */
+    args[0] = height * (g_widescreen ? 16 : 4) / (g_widescreen ? 9 : 3); args[1] = height; args[2] = (unsigned)(uintptr_t)ready;
     CloseHandle(CreateThread(NULL, 0, window_thread, args, 0, NULL));
     WaitForSingleObject(ready, INFINITE);
     CloseHandle(ready);
@@ -387,10 +387,11 @@ void render_present(void)
     }
     if (in_scene) { D3D8CALL0(dev, HRESULT, DEV_EndScene); in_scene = 0; }
     grab();
-    /* the picture keeps its 4:3 shape in a resized window; the rest of the client area is the black background */
+    /* the picture keeps its 4:3 (16:9) shape in a resized window; the rest of the client area is the black background */
     RECT c, r;
     GetClientRect(wnd, &c);
-    LONG w = c.right, h = c.bottom, fw = h * 4 / 3 < w ? h * 4 / 3 : w, fh = fw * 3 / 4;
+    LONG ax = g_widescreen ? 16 : 4, ay = g_widescreen ? 9 : 3;
+    LONG w = c.right, h = c.bottom, fw = h * ax / ay < w ? h * ax / ay : w, fh = fw * ay / ax;
     r.left = (w - fw) / 2; r.top = (h - fh) / 2; r.right = r.left + fw; r.bottom = r.top + fh;
     D3D8CALL(dev, HRESULT, DEV_Present, (void *, const RECT *, const RECT *, HWND, const void *), NULL, fw > 0 ? &r : NULL, NULL, NULL);
 }

@@ -116,6 +116,7 @@ struct obj {
     char path[MAX_PATH]; /* file: host path; symlink: target */
     int writing;         /* file opened for writing: counted in open_writes */
 };
+int g_widescreen;
 static int open_writes; /* guest files open for writing (saves); read and changed under the GIL */
 #define MAX_OBJ 4096
 static struct obj objs[MAX_OBJ];
@@ -311,6 +312,8 @@ uint32_t kernel_thunk_value(uint32_t ord)
 void kernel_init(const char *disc_dir, const char *data_dir)
 {
     trace = getenv("XBOX_TRACE") != NULL;
+    g_widescreen = getenv("XBOX_WIDESCREEN") != NULL; /* shortcut: an environment variable stands in for the
+                                                          dashboard setting, upgrade with a settings file */
     g_kernel = kernel_call;
     strcpy(disc_root, disc_dir);
     strcpy(data_root, data_dir);
@@ -380,6 +383,8 @@ static uint64_t k_ExQueryNonVolatileSetting(struct cpu *c)
     uint32_t index = ARG(0), type = ARG(1), value = ARG(2), len = ARG(3), result_len = ARG(4), v;
     switch (index) {
     case 7: v = 1; break;               /* XC_LANGUAGE: English */
+    case 8: v = g_widescreen ? 0x00010000u : 0; break; /* XC_VIDEO_FLAGS: XGetVideoFlags (0x15b60e) returns
+                                           (v >> 16) & 0x5f; bit 0 = the dashboard's widescreen setting */
     case 0x103: v = 0x00800300; break;  /* XC_FACTORY_AV_REGION: PAL-I, 50 Hz (the disc is the PAL release) */
     case 0x104: v = 4; break;           /* XC_FACTORY_GAME_REGION: rest of world */
     default: v = 0; if (trace) fprintf(stderr, "ExQueryNonVolatileSetting %#x -> 0\n", index);
