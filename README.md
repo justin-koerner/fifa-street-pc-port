@@ -41,7 +41,7 @@ Understanding the formats and code by name. The port does not need this (the tra
 |---|---|---|
 | Disc / archive formats | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
 | Binary analysis (`default.xbe`) | ![25%](https://progress-bar.xyz/25/?width=140&style=for-the-badge) | 2,801 of 11,109 functions named, 235 class vtables labelled, field schemas of 126 datafile classes, XDK/D3D calls identified |
-| Textures and UI art | ![70%](https://progress-bar.xyz/70/?width=140&style=for-the-badge) | SHPX `.xsh` sheets decode and re-encode; fonts `.xfn` decoded (6 glyph bytes open) |
+| Textures and UI art | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | All 5,361 SHPX images on the disc decode (P8, A8R8G8B8, DXT1, DXT3); all 21 fonts decode with metrics and kerning |
 | 3D models | ![60%](https://progress-bar.xyz/60/?width=140&style=for-the-badge) | EAGL object container, vertex streams and triangle strips decoded (63 models checked) |
 | Animations | ![80%](https://progress-bar.xyz/80/?width=140&style=for-the-badge) | All 4 curve types decoded and exported (18 banks, 2644 animations), skinning solved; blending between keys and hair open |
 | Game data | ![50%](https://progress-bar.xyz/50/?width=140&style=for-the-badge) | `.adf` database, `.loc` strings (read and rebuilt) and datafile commands parsed; many columns unnamed |

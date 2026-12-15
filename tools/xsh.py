@@ -5,7 +5,11 @@ Usage:
   xsh.py list FILE
   xsh.py export FILE OUTDIR [NAME]    (all entries, or just NAME)
 
-Only 8-bit indexed entries (code 0x7b) are decoded.
+Entry code -> D3D format (engine table xsh_entry_d3d_format 0x194750, swizzled / linear): 0x60 DXT1, 0x61 DXT3,
+0x62 DXT5, 0x64 A8, 0x65 A8L8, 0x68 YUY2, 0x6d A4R4G4B4, 0x78 R5G6B5, 0x7b P8, 0x7d A8R8G8B8, 0x7e A1R5G5B5.
+Decoded: the five the disc uses: 0x7b 8-bit indexed with a BGRA palette, 0x7d A8R8G8B8, 0x60 DXT1, 0x61 DXT3
+(sheets) and 0x64 A8 (font atlases, white with the byte as alpha). Byte 13 bit 0x20 = swizzled (Morton order, square tiles
+along the long side).
 ponytail: needs Pillow; swizzled entries with a non-power-of-two short side are skipped.
 """
 import os
@@ -53,11 +57,25 @@ def decode(d, off):
     w, h = struct.unpack("<HH", d[off + 4:off + 8])
     pal_at = off + block
     m = min(w, h)
-    swizzled = d[off + 13] & 0x20  # inferred: set in shared.xsh, clear in the HUD sheets
-    if code != 0x7b or d[pal_at] != 0x2a or (swizzled and m & (m - 1)):
+    swizzled = d[off + 13] & 0x20  # the engine's bit 0x2000 of the word at +12 (xsh_entry_d3d_format)
+    if code in (0x60, 0x61):  # DXT1 / DXT3: 4x4 blocks of 8 / 16 bytes, never swizzled
+        n = (w + 3) // 4 * ((h + 3) // 4) * (8 if code == 0x60 else 16)
+        return w, h, Image.frombuffer("RGBA", (w, h), d[off + 16:off + 16 + n], "bcn", 1 if code == 0x60 else 2)
+    if swizzled and m & (m - 1):
+        return w, h, None
+    bits = m.bit_length() - 1
+    if code in (0x7d, 0x64):  # A8R8G8B8 stored B, G, R, A; A8 one alpha byte
+        bpp = 4 if code == 0x7d else 1
+        px, im = d[off + 16:off + 16 + bpp * w * h], Image.new("RGBA", (w, h))
+        for y in range(h):
+            for x in range(w):
+                i = morton(x % m, y % m, bits) + (x // m if w >= h else y // m) * m * m if swizzled else y * w + x
+                b, g, r, a = px[4 * i:4 * i + 4] if bpp == 4 else (255, 255, 255, px[i])
+                im.putpixel((x, y), (r, g, b, a))
+        return w, h, im
+    if code != 0x7b or d[pal_at] != 0x2a:
         return w, h, None
     px, pal = d[off + 16:off + 16 + w * h], d[pal_at + 16:pal_at + 16 + 1024]
-    bits = m.bit_length() - 1
     im = Image.new("RGBA", (w, h))
     for y in range(h):
         for x in range(w):
