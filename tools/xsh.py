@@ -71,6 +71,29 @@ def decode(d, off):
     return w, h, im
 
 
+def encode(d, off, im):
+    """d with the 8-bit entry at off replaced by the RGBA image im (same size, palette of its own colours)."""
+    w, h = struct.unpack("<HH", d[off + 4:off + 8])
+    pal_at = off + int.from_bytes(d[off + 1:off + 4], "little")
+    m = min(w, h)
+    swizzled = d[off + 13] & 0x20
+    if d[off] != 0x7b or d[pal_at] != 0x2a or im.size != (w, h) or (swizzled and m & (m - 1)):
+        raise SystemExit(f"entry at {off}: cannot write a {im.size} image there")
+    q = im.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE)
+    rgba = q.getpalette("RGBA") + [0] * 1024
+    pal = bytes(c for i in range(256) for c in (rgba[4 * i + 2], rgba[4 * i + 1], rgba[4 * i], rgba[4 * i + 3]))
+    px = bytearray(w * h)
+    bits = m.bit_length() - 1
+    for y in range(h):
+        for x in range(w):
+            tile = x // m if w >= h else y // m
+            px[morton(x % m, y % m, bits) + tile * m * m if swizzled else y * w + x] = q.getpixel((x, y))
+    out = bytearray(d)
+    out[off + 16:off + 16 + w * h] = px
+    out[pal_at + 16:pal_at + 16 + 1024] = pal
+    return bytes(out)
+
+
 def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ("list", "export"):
         raise SystemExit(__doc__)

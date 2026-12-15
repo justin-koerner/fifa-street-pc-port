@@ -36,6 +36,25 @@ def entries(data):
     return out
 
 
+def rebuild(data, new):
+    """A BIGF/BIG4 archive with the entries named in new (name -> bytes) replaced, stored raw. Same layout as
+    the game's archives: directory unchanged except offsets and sizes, data aligned to 128 bytes, zero fill."""
+    if data[:4] not in (b"BIGF", b"BIG4"):
+        raise SystemExit("only BIGF/BIG4 archives can be rebuilt")
+    header_size = struct.unpack(">I", data[12:16])[0]
+    head, body, pos = bytearray(data[:header_size]), bytearray(), 16
+    for name, offset, size in entries(data):
+        blob = new.get(name, data[offset:offset + size])
+        at = header_size + len(body)
+        at += -at % 128
+        body += bytes(at - header_size - len(body)) + blob
+        head[pos:pos + 8] = struct.pack(">II", at, len(blob))
+        pos = data.index(b"\0", pos + 8) + 1
+    out = head + body
+    out[4:8] = struct.pack("<I", len(out))
+    return bytes(out)
+
+
 def refpack(src):
     """Decode a RefPack stream (header 10 FB / 90 FB). Returns bytes."""
     flags = src[0]

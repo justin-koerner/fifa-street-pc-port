@@ -70,12 +70,12 @@ Findings that are not verified against the binary are marked as such in the tool
 
 ## Build from your disc
 
-Needs Windows, Python 3 with `capstone` (`pip install capstone`), Visual Studio with the C++ x86 tools, and your own image of the
+Needs Windows, Python 3 with `capstone` and `Pillow` (`pip install capstone pillow`), Visual Studio with the C++ x86 tools, and your own image of the
 European Xbox disc (En/Fr/De; the build checks the SHA-256 of its `default.xbe`). One command extracts the disc,
 translates the game code to C, compiles it with the game's data embedded in `fifastreet.exe` (the original x86 code bytes are zeroed
 in that copy; the translated C replaces them), and then deletes the XBE and the generated code. The folder keeps only `fifastreet.exe` and the disc's game files (`data\`); the ISO is
 no longer needed. The game texts that name the console (saving, hard disk, controller port) get PC wording on the way
-(`tools/pc_texts.tsv`). Settings (`[Display] Widescreen`, `[Game] Language`) are in `fifastreet.ini` next to the exe, saves in
+(`tools/pc_texts.tsv`), and the button icons show the keyboard keys of the host mapping (`tools/pc_assets.py`). Settings (`[Display] Widescreen`, `[Game] Language`) are in `fifastreet.ini` next to the exe, saves in
 `save\`. Nothing of the game leaves your machine or goes into this repository:
 
 ```
