@@ -46,7 +46,7 @@ Goal: translate the x86 code of the user's own `default.xbe` into C at build tim
 - The test found and fixed three translation errors: `fxch` swapped the wrong register, `fsin`/`fcos`/`fptan`/`fsincos` must leave |x| >= 2^63 unchanged and set C2, and `fscale` overflowed its exponent.
 
 ## Known limits
-- x87 exception flags (status word bits 0-5) are not modelled.
+- x87 exception flags (status word bits 0-5) are not modelled. Re-run 2026-12-15 (3 cases per function: 4,236 functions, 5,330 cases, 42 with findings): besides the flags only the CRT cases remain, and they are explained. 0x23be61 and 0x23c8f4 differ in stack-fault results (status 0x41: the random input calls them with an empty x87 stack, which the real code never does); 0x23da7c raises exceptions on purpose to set the flags. The game reads the flags in four places only (`and ax, 0x20` after `fnstsw` at 0x23d1b2 and 0x240de5), each behind a check that the precision exception is unmasked; the game's control word 0x27f masks it, so those paths never run.
 - x87 values are doubles, not 80-bit; precision control in the FCW is ignored.
 - `call_guest` only finds function starts; a computed jump into the middle of a function is logged (and stops `fifastreet.exe`, where it would corrupt the stack).
 - SEH via `FS:[0]` is translated as plain memory accesses; exception dispatch itself is a later runtime task.
