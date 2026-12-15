@@ -1,7 +1,7 @@
 # FIFA Street (2005) – PC Port
 
-![status](https://img.shields.io/badge/status-reverse%20engineering-orange)
-![playable](https://img.shields.io/badge/playable-no-red)
+![status](https://img.shields.io/badge/status-port%20runs%2C%20testing-yellowgreen)
+![playable](https://img.shields.io/badge/playable-menus%20and%20matches%2C%20not%20yet%20by%20hand-yellow)
 ![assets](https://img.shields.io/badge/game%20assets-not%20included-blue)
 ![ai](https://img.shields.io/badge/AI--assisted-yes%2C%20disclosed-lightgrey)
 
