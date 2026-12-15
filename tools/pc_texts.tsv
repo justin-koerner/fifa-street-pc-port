@@ -1,4 +1,5 @@
-# PC wording for the game's texts that name the console (ADR 0005), written for this repo.
+# PC wording for the game's texts that name the console or its START button (ADR 0005), written for this repo;
+# buttons are named by their key in the host keyboard mapping (src/runtime/input.c: Start = Enter).
 # file	string index	crc32 of the disc's UTF-16LE string (guard)	replacement (%N and ~N as in the disc string)
 MCENG	4	318acd86	Free more space
 MCENG	8	c418bf07	There is not enough free disk space to save games. You need to free %1 more 16 KB block(s).
@@ -18,17 +19,23 @@ MCFR	13	c471dd8e	Espace disque insuffisant pour sauvegarder les parties.
 MCFR	17	14625ae9	Sauvegarde de %1 en cours. Ne pas éteindre l'ordinateur.
 MCFR	22	9febf1dc	Suppression de %1. Ne pas éteindre l'ordinateur.
 MCFR	26	9f12ea22	Disque dur
-FEENG	71	161011ce	Please reconnect controller ~1 and press START to continue.
+FEENG	71	161011ce	Please reconnect controller ~1 and press ENTER to continue.
 FEENG	74	2f763fe1	Please reconnect controller ~1
-FEENG	295	6e9fcd1c	Please reconnect controller ~1 and press START to continue.
+FEENG	295	6e9fcd1c	Please reconnect controller ~1 and press ENTER to continue.
 FEENG	296	0525ce90	Please reconnect controller ~1
-FEGER	71	4ca488a1	Bitte Controller ~1 wieder anschließen und START drücken.
+FEGER	71	4ca488a1	Bitte Controller ~1 wieder anschließen und ENTER drücken.
 FEGER	74	9f95fce5	Bitte Controller ~1 wieder anschließen.
-FEGER	295	16af5cd3	Bitte Controller ~1 wieder anschließen und START drücken.
+FEGER	295	16af5cd3	Bitte Controller ~1 wieder anschließen und ENTER drücken.
 FEGER	296	090caa18	Bitte Controller ~1 wieder anschließen.
-FEFR	71	bcd2d451	Rebrancher la manette ~1 et appuyer sur START pour continuer.
+FEFR	71	bcd2d451	Rebrancher la manette ~1 et appuyer sur ENTRÉE pour continuer.
 FEFR	72	cd1f0893	Rebrancher la manette ~1
 FEFR	73	a7b73034	Rebrancher la manette ~1
 FEFR	74	a7b73034	Rebrancher la manette ~1
-FEFR	295	a18674cd	Rebrancher la manette ~1 et appuyer sur START pour continuer.
+FEFR	295	a18674cd	Rebrancher la manette ~1 et appuyer sur ENTRÉE pour continuer.
 FEFR	296	a7b73034	Rebrancher la manette ~1
+FEENG	319	d045bbb1	PRESS ENTER
+FEENG	482	d045bbb1	PRESS ENTER
+FEGER	319	492b145e	ENTER DRÜCKEN
+FEGER	482	ad1c8c86	ENTER DRÜCKEN
+FEFR	319	2d4aebb8	APPUYER SUR ENTRÉE
+FEFR	482	2d4aebb8	APPUYER SUR ENTRÉE

@@ -13,7 +13,7 @@ import re
 import struct
 import sys
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 
 NAME_RE = re.compile(rb"\0*p\0\0\0([\x21-\x7e]+)\0")
@@ -91,6 +91,31 @@ def encode(d, off, im):
     out = bytearray(d)
     out[off + 16:off + 16 + w * h] = px
     out[pal_at + 16:pal_at + 16 + 1024] = pal
+    return bytes(out)
+
+
+def repaint(d, off, im):
+    """d with the pixels where im differs from the entry's current picture set to the nearest palette colour;
+    the palette and every other pixel stay as they are."""
+    w, h, old = decode(d, off)
+    if old is None or im.size != (w, h):
+        raise SystemExit(f"entry at {off}: cannot repaint it with a {im.size} image")
+    pal_at = off + int.from_bytes(d[off + 1:off + 4], "little")
+    pal = d[pal_at + 16:pal_at + 16 + 1024]
+    colours = [(pal[4 * i + 2], pal[4 * i + 1], pal[4 * i], pal[4 * i + 3]) for i in range(256)]
+    m = min(w, h)
+    bits, swizzled = m.bit_length() - 1, d[off + 13] & 0x20
+    out = bytearray(d)
+    boxes = [b.getbbox() for b in ImageChops.difference(old, im.convert("RGBA")).split()]  # RGBA getbbox looks at alpha only
+    boxes = [b for b in boxes if b] or [(0, 0, 0, 0)]
+    box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    for y in range(box[1], box[3]):
+        for x in range(box[0], box[2]):
+            c = im.getpixel((x, y))
+            if c != old.getpixel((x, y)):
+                tile = x // m if w >= h else y // m
+                i = morton(x % m, y % m, bits) + tile * m * m if swizzled else y * w + x
+                out[off + 16 + i] = min(range(256), key=lambda k: sum((a - b) ** 2 for a, b in zip(colours[k], c)))
     return bytes(out)
 
 
