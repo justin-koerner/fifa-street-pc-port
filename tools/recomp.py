@@ -7,7 +7,7 @@ Function starts come from symbols/functions.tsv and symbols/pending_functions.ts
 targets found while decoding become functions too. Instructions the translator does not cover
 become host_trap() calls and are listed in <out_dir>/report.txt.
 """
-import bisect, collections, pathlib, struct, sys
+import bisect, collections, hashlib, pathlib, struct, sys
 import capstone
 from capstone import x86
 
@@ -925,7 +925,13 @@ def routed(va):
     return any(s <= va < e for s, e in HOST_LIBS)
 
 
+# SHA-256 of the default.xbe the symbol tables and the runtime's addresses belong to (Europe, En/Fr/De)
+XBE_SHA256 = "8a67bfb82f8a7b99c957c17803a5626b5f27f93dfff4bc32ea3815941aa220a0"
+
+
 def main(argv):
+    if hashlib.sha256(pathlib.Path(argv[1]).read_bytes()).hexdigest() != XBE_SHA256:
+        sys.exit(f"{argv[1]} is not the supported default.xbe (FIFA Street, Xbox, Europe En/Fr/De)")
     xbe = XBE(argv[1])
     if argv[2] == "--all":
         out = pathlib.Path(argv[3])

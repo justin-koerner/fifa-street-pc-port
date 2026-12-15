@@ -8,9 +8,9 @@
 An open-source, native PC port of **FIFA Street (2005)**, based on the **Xbox build** (x86, Direct3D 8). This repository is only the faithful port. A remaster will happen in a separate repository once the port is clean; this port is meant to be its foundation.
 **Bring your own disc:** this repository contains no game assets and no original binaries or code.
 
-> ## ⚠️ Work in progress – nothing runs yet
-> There is no executable, no build and no playable game. What exists today is the analysis the port will be built on:
-> format decoders, symbol maps and notes about how the original game works. Do not expect a download.
+> ## ⚠️ Work in progress – no download, not yet playable by hand
+> There is no release. You can build `fifastreet.exe` yourself from your own disc image (see "Build from your disc");
+> it runs the menus and matches, but has not been played through by hand and has no installer.
 
 ## Current status
 
@@ -66,6 +66,19 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 | `tests/` | Recompiler checks: link smoke test and differential tests that run the original machine code next to the generated C |
 
 Findings that are not verified against the binary are marked as such in the tools and docs.
+
+## Build from your disc
+
+Needs Windows, Python 3 with `capstone` (`pip install capstone`), Visual Studio with the C++ x86 tools, and your own image of the
+European Xbox disc (En/Fr/De; the build checks the SHA-256 of its `default.xbe`). One command extracts the disc,
+translates the game code to C, compiles it with the game image embedded in `fifastreet.exe`, and then deletes the
+XBE and the generated code. The folder keeps only `fifastreet.exe` and the disc's game files (`data\`); the ISO is
+no longer needed. Nothing of the game leaves your machine or goes into this repository:
+
+```
+scripts\setup.cmd "FIFA Street.iso" C:\Games\fifastreet
+C:\Games\fifastreet\fifastreet.exe
+```
 
 ## Using the tools
 

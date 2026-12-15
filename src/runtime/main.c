@@ -1,6 +1,7 @@
 /* Host program: maps default.xbe into guest memory like the Xbox loader, fills the kernel thunk
-   table and runs the recompiled entry point (docs/runtime.md).
-   Usage: fifastreet <default.xbe> <extracted disc dir> [data dir] */
+   table and runs the recompiled entry point (docs/runtime.md). The build embeds the user's
+   default.xbe as resource 1 (RCDATA), so the exe needs neither the disc image nor the XBE.
+   Usage: fifastreet [disc files dir, default: the exe's folder] [data dir, default: <exe folder>\save] */
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -141,18 +142,12 @@ static DWORD WINAPI profile_later(void *seconds)
 
 int main(int argc, char **argv)
 {
-    if (argc < 3) { fprintf(stderr, "usage: fifastreet <default.xbe> <extracted disc dir> [data dir]\n"); return 2; }
     SetUnhandledExceptionFilter(on_crash);
     setvbuf(stdout, NULL, _IONBF, 0);
-    FILE *f = fopen(argv[1], "rb");
-    if (!f) { perror(argv[1]); return 2; }
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    uint8_t *d = malloc(size);
-    fseek(f, 0, SEEK_SET);
-    if (!d || fread(d, 1, size, f) != (size_t)size) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
-    fclose(f);
-    if (memcmp(d, "XBEH", 4)) { fprintf(stderr, "%s is not an XBE\n", argv[1]); return 2; }
+    HRSRC res = FindResourceA(NULL, MAKEINTRESOURCEA(1), (LPCSTR)RT_RCDATA);
+    HGLOBAL hres = res ? LoadResource(NULL, res) : NULL;
+    const uint8_t *d = hres ? LockResource(hres) : NULL;
+    if (!d || SizeofResource(NULL, res) < 0x180 || memcmp(d, "XBEH", 4)) { fprintf(stderr, "no game image in the exe; build it with scripts\\setup.cmd\n"); return 2; }
 
     /* the Xbox also maps physical memory at 0x80000000 (contiguous memory, D3D resource locks return
        0x80000000 | physical): a second view of the same memory 2 GiB higher makes g_mem + a wrap onto it
@@ -177,11 +172,14 @@ int main(int argc, char **argv)
     }
     /* retail XOR keys for entry point and kernel thunk address */
     uint32_t entry = u32(d, 0x128) ^ 0xA8FC57ABu, thunk = u32(d, 0x158) ^ 0x5B6D40B6u, stack = u32(d, 0x130);
-    free(d);
 
-    char data[MAX_PATH];
-    snprintf(data, sizeof data, "%s", argc > 3 ? argv[3] : "xbox-data");
-    kernel_init(argv[2], data);
+    char here[MAX_PATH], disc[MAX_PATH], data[MAX_PATH];
+    DWORD n0 = GetModuleFileNameA(NULL, here, MAX_PATH);
+    if (!n0 || n0 >= MAX_PATH) { fprintf(stderr, "cannot find the exe's folder\n"); return 2; }
+    *strrchr(here, '\\') = 0;
+    snprintf(disc, sizeof disc, "%s", argc > 1 ? argv[1] : here);
+    snprintf(data, sizeof data, argc > 2 ? "%s" : "%s\\save", argc > 2 ? argv[2] : here);
+    kernel_init(disc, data);
     int n = 0;
     for (uint32_t a = thunk; RD32(a); a += 4, n++) WR32(a, kernel_thunk_value(RD32(a) & 0x7fffffffu));
     printf("%u functions, %d kernel imports, entry %08x\n", g_nfuncs, n, entry);

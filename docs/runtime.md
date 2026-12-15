@@ -5,8 +5,12 @@ image in memory, a kernel behind the import thunks, threads with the Xbox `fs` l
 on a disc. `src/runtime/main.c` and `src/runtime/kernel.c` provide that on Windows.
 
 ```
-fifastreet.exe <default.xbe> <extracted disc dir> [data dir, default .\xbox-data]
+fifastreet.exe [extracted disc dir, default: the exe's folder] [data dir, default: <exe folder>\save]
 ```
+
+The build embeds the user's `default.xbe` into the exe as resource 1 (`RCDATA`, `scripts/recomp-build.cmd`);
+`main.c` maps it from there. `scripts/setup.cmd <iso> [dir]` makes a standalone folder: the exe and the
+disc's game files, without the XBE, the ISO or the generated C.
 
 Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
 `XBOX_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
