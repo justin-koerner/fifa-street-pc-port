@@ -206,7 +206,7 @@ static void *texture(const struct render_tex *r)
 }
 
 /* ---- shaders: created once per distinct token stream ------------------------------------------------------ */
-struct shader { uint32_t *tokens; DWORD handle; };
+struct shader { uint32_t *tokens; DWORD handle; unsigned inputs; }; /* inputs: bit a = the vertex shader reads v[a] */
 static struct shader shaders[2][4096];
 
 static unsigned length(const uint32_t *t)
@@ -216,7 +216,7 @@ static unsigned length(const uint32_t *t)
     return n + 1;
 }
 
-static DWORD shader(const uint32_t *tokens, int pixel)
+static DWORD shader(const uint32_t *tokens, int pixel, unsigned *inputs)
 {
     unsigned n = length(tokens);
     uint32_t h = 2166136261u;
@@ -224,15 +224,22 @@ static DWORD shader(const uint32_t *tokens, int pixel)
     struct shader *s = shaders[pixel];
     unsigned i = h & 4095;
     for (; s[i].tokens; i = (i + 1) & 4095)
-        if (!memcmp(s[i].tokens, tokens, n * 4) && length(s[i].tokens) == n) return s[i].handle;
+        if (!memcmp(s[i].tokens, tokens, n * 4) && length(s[i].tokens) == n) { if (inputs) *inputs = s[i].inputs; return s[i].handle; }
     DWORD handle = 0;
+    unsigned in = 0;
     HRESULT hr;
     if (pixel) hr = D3D8CALL(dev, HRESULT, DEV_CreatePixelShader, (void *, const DWORD *, DWORD *), (const DWORD *)tokens, &handle);
     else {
+        /* the stream holds only the registers the program reads, in register order (vs.1.1 source parameters:
+           bit 31 set, type in bits 28..30, register number in the low bits) */
         static DWORD decl[18];
-        decl[0] = D3DVSD_STREAM8(0);
-        for (unsigned a = 0; a < 16; a++) decl[1 + a] = D3DVSD_REG8(a, D3DVSDT_FLOAT4);
-        decl[17] = D3DVSD_END8;
+        unsigned k = 0;
+        for (unsigned j = 1; j + 1 < n; j++)
+            if ((tokens[j] & D3DSP_PARAM) && (tokens[j] >> 28 & 7) == D3DSPR_INPUT) in |= 1u << (tokens[j] & 15);
+        if (!in) in = 1;
+        decl[k++] = D3DVSD_STREAM8(0);
+        for (unsigned a = 0; a < 16; a++) if (in >> a & 1) decl[k++] = D3DVSD_REG8(a, D3DVSDT_FLOAT4);
+        decl[k] = D3DVSD_END8;
         hr = D3D8CALL(dev, HRESULT, DEV_CreateVertexShader, (void *, const DWORD *, const DWORD *, DWORD *, DWORD), decl, (const DWORD *)tokens, &handle, 0);
     }
     if (FAILED(hr)) {
@@ -244,6 +251,8 @@ static DWORD shader(const uint32_t *tokens, int pixel)
     s[i].tokens = malloc(n * 4);
     memcpy(s[i].tokens, tokens, n * 4);
     s[i].handle = handle;
+    s[i].inputs = in;
+    if (inputs) *inputs = in;
     return handle;
 }
 
@@ -258,7 +267,8 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
     if (!cur || !nverts) return;
     scene();
     /* the runtime validates every shader and constant call: repeat calls with the same values are skipped */
-    DWORD hv = shader(vs, 0), hp = shader(ps, 1);
+    unsigned in;
+    DWORD hv = shader(vs, 0, &in), hp = shader(ps, 1, NULL);
     if (hv != last_vs) { D3D8CALL(dev, HRESULT, DEV_SetVertexShader, (void *, DWORD), hv); last_vs = hv; }
     if (hp != last_ps) { D3D8CALL(dev, HRESULT, DEV_SetPixelShader, (void *, DWORD), hp); last_ps = hp; }
     if (!consts_set || memcmp(last_vc, vs_consts, sizeof last_vc)) {
@@ -282,11 +292,23 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
     }
     for (; states[0]; states += 2) D3D8CALL(dev, HRESULT, DEV_SetRenderState, (void *, DWORD, DWORD), states[0], states[1]);
     unsigned per = d3d_primitive == D3DPT_TRIANGLELIST ? 3 : d3d_primitive == D3DPT_LINELIST ? 2 : 1;
+    /* the vertices the draw uses, with only the registers the program reads (the runtime copies the stream of a UP
+       draw from MinVertexIndex on) */
+    unsigned lo = 0, hi = nverts - 1, na = 0, attr[16];
+    if (index) { lo = 0xffff; hi = 0; for (unsigned i = 0; i < nindex; i++) { if (index[i] < lo) lo = index[i]; if (index[i] > hi) hi = index[i]; } }
+    if (lo > hi) return;
+    for (unsigned a = 0; a < 16; a++) if (in >> a & 1) attr[na++] = a;
+    static float *packed;
+    static size_t cap;
+    if (cap < (size_t)(hi + 1) * na * 4) { free(packed); cap = (size_t)(hi + 1) * na * 4; packed = malloc(cap * sizeof *packed); }
+    if (!packed) { fprintf(stderr, "d3d8: out of memory for vertices\n"); exit(9); }
+    for (unsigned v = lo; v <= hi; v++)
+        for (unsigned k = 0; k < na; k++) memcpy(packed + ((size_t)v * na + k) * 4, verts + (size_t)v * 64 + attr[k] * 4, 16);
     HRESULT hr = index
         ? D3D8CALL(dev, HRESULT, DEV_DrawIndexedPrimitiveUP, (void *, DWORD, UINT, UINT, UINT, const void *, DWORD, const void *, UINT),
-                   d3d_primitive, 0, nverts, nindex / per, index, D3DFMT_INDEX16, verts, 64 * sizeof(float))
+                   d3d_primitive, lo, hi - lo + 1, nindex / per, index, D3DFMT_INDEX16, packed, na * 16)
         : D3D8CALL(dev, HRESULT, DEV_DrawPrimitiveUP, (void *, DWORD, UINT, const void *, UINT),
-                   d3d_primitive, nverts / per, verts, 64 * sizeof(float));
+                   d3d_primitive, nverts / per, packed, na * 16);
     if (FAILED(hr)) fprintf(stderr, "d3d8: DrawPrimitiveUP failed: %08lx\n", (unsigned long)hr);
     shown = cur;
 }

@@ -321,6 +321,40 @@ static int vertex_shader(uint32_t *flags)
     return 1;
 }
 
+/* translations by program: a program is translated once per texture-mode word and set of linear stages (its only
+   other inputs); the cache keeps everything vertex_shader leaves behind */
+struct vs_done { uint32_t *words, nwords, modes, linear, flags, ntok, ncmap, rel_min, rel_span, arl_in, arl_comp, cmap[96], *tok; };
+static int vertex_shader_cached(uint32_t *flags)
+{
+    static struct vs_done c[1024];
+    uint32_t start = R(0x1ea0), end = start, modes = R(0x1e70), h = 2166136261u;
+    while (end < NV_PROG_SLOTS && !(g_nv.prog[4 * end + 3] & 1)) end++;
+    if (end < NV_PROG_SLOTS) end++; /* the slot with the end flag is translated too */
+    const uint32_t *w = g_nv.prog + 4 * start;
+    uint32_t n = 4 * (end - start);
+    for (uint32_t k = 0; k < n; k++) h = (h ^ w[k]) * 16777619u;
+    h = (h ^ modes) * 16777619u; h = (h ^ linear_stages) * 16777619u;
+    unsigned i = h & 1023, probes = 0;
+    for (; c[i].words && probes < 1024; i = (i + 1) & 1023, probes++) {
+        struct vs_done *e = &c[i];
+        if (e->nwords != n || e->modes != modes || e->linear != linear_stages || memcmp(e->words, w, n * 4)) continue;
+        memcpy(tok, e->tok, e->ntok * 4); ntok = e->ntok; *flags = e->flags;
+        memcpy(vs_cmap, e->cmap, sizeof vs_cmap); vs_ncmap = e->ncmap;
+        rel_min = e->rel_min; rel_span = e->rel_span; arl_in = e->arl_in; arl_comp = e->arl_comp;
+        return 1;
+    }
+    if (!vertex_shader(flags)) return 0;
+    if (probes == 1024) return 1; /* full: translate every time */
+    struct vs_done *e = &c[i];
+    e->words = malloc(n * 4); e->tok = malloc(ntok * 4);
+    if (!e->words || !e->tok) { fprintf(stderr, "nv2a: out of memory\n"); exit(9); }
+    memcpy(e->words, w, n * 4); memcpy(e->tok, tok, ntok * 4);
+    e->nwords = n; e->modes = modes; e->linear = linear_stages; e->flags = *flags; e->ntok = ntok;
+    memcpy(e->cmap, vs_cmap, sizeof vs_cmap); e->ncmap = vs_ncmap;
+    e->rel_min = rel_min; e->rel_span = rel_span; e->arl_in = arl_in; e->arl_comp = arl_comp;
+    return 1;
+}
+
 /* ---- register combiners -> ps.1.1 ------------------------------------------------------------------------
    ps.1.1 has r0/r1 (= spare0/spare1), t0..t3, v0/v1 and c0..c7. A combiner value is A*B, C*D (or dot
    products) and their sum or mux, each written to a register; inputs with their mappings become source
@@ -766,7 +800,7 @@ void gpu_draw(void)
     linear_stages = 0;
     for (unsigned i = 0; i < 4; i++)
         if ((R(0x1b0c + 0x40 * i) >> 30 & 1) && linear_format(fld(R(0x1b04 + 0x40 * i), 8, 8))) linear_stages |= 1u << i;
-    if (!vertex_shader(&vflags)) return;
+    if (!vertex_shader_cached(&vflags)) return;
     memcpy(vs, tok, ntok * 4);
     unsigned nvs = ntok;
     if (!pixel_shader()) return;
