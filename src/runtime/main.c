@@ -1,7 +1,7 @@
 /* Host program: maps default.xbe into guest memory like the Xbox loader, fills the kernel thunk
    table and runs the recompiled entry point (docs/runtime.md). The build embeds the user's
    default.xbe as resource 1 (RCDATA), so the exe needs neither the disc image nor the XBE.
-   Usage: fifastreet [disc files dir, default: the exe's folder] [data dir, default: <exe folder>\save] */
+   Usage: fifastreet [disc files dir, default: the exe's folder] [data dir for save\ and cache\, default: the exe's folder] */
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +47,7 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
-/* XBOX_STACKS=n: after n seconds print every other thread's stack, 8 times 250 ms apart (where the game waits) */
+/* FS_STACKS=n: after n seconds print every other thread's stack, 8 times 250 ms apart (where the game waits) */
 static DWORD WINAPI stacks_later(void *seconds)
 {
     Sleep((DWORD)(uintptr_t)seconds * 1000);
@@ -73,7 +73,7 @@ static DWORD WINAPI stacks_later(void *seconds)
     return 0;
 }
 
-/* XBOX_PROFILE=n: after n seconds sample every other thread 600 times, 5 ms apart, and print the busiest
+/* FS_PROFILE=n: after n seconds sample every other thread 600 times, 5 ms apart, and print the busiest
    host functions (top of stack with its source line, and its caller) and guest functions (first f_ on the stack, so host helpers
    count for the guest code that called them); samples of threads that wait are only counted */
 struct prof { char name[64]; unsigned n; };
@@ -178,17 +178,30 @@ int main(int argc, char **argv)
     if (!n0 || n0 >= MAX_PATH) { fprintf(stderr, "cannot find the exe's folder\n"); return 2; }
     *strrchr(here, '\\') = 0;
     snprintf(disc, sizeof disc, "%s", argc > 1 ? argv[1] : here);
-    snprintf(data, sizeof data, argc > 2 ? "%s" : "%s\\save", argc > 2 ? argv[2] : here);
+    snprintf(data, sizeof data, "%s", argc > 2 ? argv[2] : here); /* gets save\ and cache\ */
+    /* fifastreet.ini next to the exe takes the place of the console's system settings; written with the
+       defaults on the first start. Language auto = the Windows display language if the disc has it */
+    char ini[MAX_PATH], lang[16];
+    snprintf(ini, sizeof ini, "%s\\fifastreet.ini", here);
+    if (GetFileAttributesA(ini) == INVALID_FILE_ATTRIBUTES) {
+        WritePrivateProfileStringA("Display", "Widescreen", "0", ini);
+        WritePrivateProfileStringA("Game", "Language", "auto", ini);
+    }
+    g_widescreen = GetPrivateProfileIntA("Display", "Widescreen", 0, ini) != 0;
+    GetPrivateProfileStringA("Game", "Language", "auto", lang, sizeof lang, ini);
+    LANGID ui = PRIMARYLANGID(GetUserDefaultUILanguage());
+    g_language = !_stricmp(lang, "german") ? 3 : !_stricmp(lang, "french") ? 4 : !_stricmp(lang, "english") ? 1
+               : ui == LANG_GERMAN ? 3 : ui == LANG_FRENCH ? 4 : 1;
     kernel_init(disc, data);
     int n = 0;
     for (uint32_t a = thunk; RD32(a); a += 4, n++) WR32(a, kernel_thunk_value(RD32(a) & 0x7fffffffu));
     printf("%u functions, %d kernel imports, entry %08x\n", g_nfuncs, n, entry);
     fflush(stdout);
-    /* XBOX_DEBUG_TEXT: the game's debug_printf (0x228a10) prints when [0x3012d8] is set, through the hook
+    /* FS_DEBUG_TEXT: the game's debug_printf (0x228a10) prints when [0x3012d8] is set, through the hook
        at [0x2daf50]; the hook becomes the kernel's DbgPrint */
-    if (getenv("XBOX_DEBUG_TEXT")) { g_mem[0x3012d8] = 1; WR32(0x2daf50, kernel_thunk_value(8)); }
-    if (getenv("XBOX_PROFILE")) CloseHandle(CreateThread(NULL, 0, profile_later, (void *)(uintptr_t)atoi(getenv("XBOX_PROFILE")), 0, NULL));
-    if (getenv("XBOX_STACKS")) CloseHandle(CreateThread(NULL, 0, stacks_later, (void *)(uintptr_t)atoi(getenv("XBOX_STACKS")), 0, NULL));
+    if (getenv("FS_DEBUG_TEXT")) { g_mem[0x3012d8] = 1; WR32(0x2daf50, kernel_thunk_value(8)); }
+    if (getenv("FS_PROFILE")) CloseHandle(CreateThread(NULL, 0, profile_later, (void *)(uintptr_t)atoi(getenv("FS_PROFILE")), 0, NULL));
+    if (getenv("FS_STACKS")) CloseHandle(CreateThread(NULL, 0, stacks_later, (void *)(uintptr_t)atoi(getenv("FS_STACKS")), 0, NULL));
     kernel_boot(entry, stack);
     printf("entry point returned\n");
     return 0;

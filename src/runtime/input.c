@@ -45,14 +45,14 @@ static void keyboard(XINPUT_STATE *s)
     s->dwPacketNumber = packet;
 }
 
-/* XBOX_PAD=ms:buttons,... (buttons in hex, Windows XINPUT_GAMEPAD bits): a scripted pad 0 for test runs
+/* FS_PAD=ms:buttons,... (buttons in hex, Windows XINPUT_GAMEPAD bits): a scripted pad 0 for test runs
    without a controller; from ms after the first poll it holds those buttons until the next entry */
 static DWORD pad_get(DWORD i, XINPUT_STATE *s)
 {
     static const char *script = (const char *)1;
     static ULONGLONG start, checked;
     static int controller0;
-    if (script == (const char *)1) script = getenv("XBOX_PAD");
+    if (script == (const char *)1) script = getenv("FS_PAD");
     if (i) return XInputGetState(i, s);
     if (!script) {
         ULONGLONG now = GetTickCount64(); /* XInputGetState on an empty port is slow: look for a controller once a second */

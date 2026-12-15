@@ -113,7 +113,7 @@ static struct target *find(struct target *list, unsigned n, uint32_t addr, unsig
         if (!list[i].surf && !slot) slot = &list[i];
     }
     if (!slot) { fprintf(stderr, "d3d8: too many surfaces\n"); exit(9); }
-    if (getenv("XBOX_GPU_LOG")) fprintf(stderr, "new surface %08x %ux%u%s\n", addr, w, h, depth ? " depth" : "");
+    if (getenv("FS_GPU_LOG")) fprintf(stderr, "new surface %08x %ux%u%s\n", addr, w, h, depth ? " depth" : "");
     if (depth)
         check(D3D8CALL(dev, HRESULT, DEV_CreateDepthStencilSurface, (void *, UINT, UINT, DWORD, DWORD, void **),
                        w, h, D3DFMT_D24S8, 0, &slot->surf), "CreateDepthStencilSurface");
@@ -155,7 +155,7 @@ void render_clear(int color, uint32_t argb, int z, float depth, int stencil, uns
     if (!cur) return;
     DWORD flags = (color ? D3DCLEAR_TARGET : 0) | (z && cur_z ? D3DCLEAR_ZBUFFER : 0) | (stencil && cur_z ? D3DCLEAR_STENCIL : 0);
     if (!flags) return;
-    if (getenv("XBOX_GPU_LOG")) fprintf(stderr, "clear %08x flags %lx argb %08x\n", cur->addr, flags, argb);
+    if (getenv("FS_GPU_LOG")) fprintf(stderr, "clear %08x flags %lx argb %08x\n", cur->addr, flags, argb);
     scene();
     D3D8CALL(dev, HRESULT, DEV_Clear, (void *, DWORD, const void *, DWORD, DWORD, float, DWORD), 0, NULL, flags, argb, depth, stencil_value);
     if (color) shown = cur;
@@ -315,12 +315,12 @@ void render_draw(const uint32_t *vs, const uint32_t *ps, const float *vs_consts,
 }
 
 /* Present: the surface last drawn to, as a screen quad on the back buffer (fixed function) */
-/* XBOX_GRAB=n: the back buffer of every n-th frame as grab_<frame>.ppm, independent of how the desktop shows
+/* FS_GRAB=n: the back buffer of every n-th frame as grab_<frame>.ppm, independent of how the desktop shows
    the window */
 static void grab(void)
 {
     static int frame, at = -1;
-    if (at < 0) at = getenv("XBOX_GRAB") ? atoi(getenv("XBOX_GRAB")) : 0;
+    if (at < 0) at = getenv("FS_GRAB") ? atoi(getenv("FS_GRAB")) : 0;
     if (!at || ++frame % at) return;
     void *img = NULL;
     D3DSURFACE_DESC8 d;

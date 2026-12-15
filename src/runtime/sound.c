@@ -36,7 +36,7 @@ static unsigned nbufs;
 static CRITICAL_SECTION lock; /* buffer state: guest threads and the audio thread */
 static uint32_t ring;         /* guest object of the mixer ring */
 static int log_sound = -1, mute;
-static FILE *dump;            /* XBOX_SOUND_DUMP=file: the bytes sent to Windows audio */
+static FILE *dump;            /* FS_SOUND_DUMP=file: the bytes sent to Windows audio */
 
 static void put(uint32_t out, uint32_t v) { if (out) WR32(out, v); }
 /* buffer object: a zeroed guest block (a call through its null vtable faults visibly), our index at +4 */
@@ -167,7 +167,7 @@ static void set_bins(struct buf *b, uint32_t m, int clear)
 
 static uint32_t new_buffer(uint32_t desc, uint32_t caller) /* Xbox DSBUFFERDESC {size, flags, bufferBytes, wfx, mixBins, inputMixBin} */
 {
-    if (log_sound < 0) { log_sound = getenv("XBOX_SOUND_LOG") != NULL; mute = getenv("XBOX_MUTE") != NULL; InitializeCriticalSection(&lock); }
+    if (log_sound < 0) { log_sound = getenv("FS_SOUND_LOG") != NULL; mute = getenv("FS_MUTE") != NULL; InitializeCriticalSection(&lock); }
     if (nbufs == sizeof bufs / sizeof *bufs) { fprintf(stderr, "sound: too many buffers\n"); exit(3); }
     uint32_t obj = mem_alloc(32, 16), wfx = desc ? RD32(desc + 12) : 0;
     EnterCriticalSection(&lock);
@@ -191,7 +191,7 @@ static uint32_t new_buffer(uint32_t desc, uint32_t caller) /* Xbox DSBUFFERDESC 
     if (caller == RING_CALL && !ring) {
         if (b->ch > BINS) fprintf(stderr, "sound: ring has %u channels\n", b->ch);
         ring = obj;
-        if (getenv("XBOX_SOUND_DUMP")) dump = fopen(getenv("XBOX_SOUND_DUMP"), "wb");
+        if (getenv("FS_SOUND_DUMP")) dump = fopen(getenv("FS_SOUND_DUMP"), "wb");
         CloseHandle(CreateThread(NULL, 0, audio_main, NULL, 0, NULL));
     }
     return obj;

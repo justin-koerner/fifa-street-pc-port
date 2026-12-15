@@ -162,7 +162,7 @@ static const struct entry entries[] = {
 
 void lib_call(struct cpu *c, uint32_t addr)
 {
-    if (trace < 0) trace = getenv("XBOX_TRACE") != NULL;
+    if (trace < 0) trace = getenv("FS_TRACE") != NULL;
     for (unsigned i = 0; i < sizeof entries / sizeof *entries; i++) {
         const struct entry *e = &entries[i];
         if (e->addr != addr) continue;

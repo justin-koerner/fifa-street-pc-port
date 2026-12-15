@@ -791,9 +791,9 @@ static void fill_windows(const int *slot_of, unsigned used)
 
 void gpu_draw(void)
 {
-    static int log_draws = -1; /* XBOX_GPU_LOG=n: describe the first n draws */
+    static int log_draws = -1; /* FS_GPU_LOG=n: describe the first n draws */
     static unsigned ndraw;
-    if (log_draws < 0) log_draws = getenv("XBOX_GPU_LOG") ? atoi(getenv("XBOX_GPU_LOG")) : 0;
+    if (log_draws < 0) log_draws = getenv("FS_GPU_LOG") ? atoi(getenv("FS_GPU_LOG")) : 0;
     if ((R(0x1e94) & 3) != 2) { fprintf(stderr, "nv2a: fixed-function transform (mode %u) not handled\n", R(0x1e94) & 3); return; }
     static uint32_t vs[1024], ps[1024];
     uint32_t vflags;

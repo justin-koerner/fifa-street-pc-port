@@ -20,7 +20,7 @@
 struct nv2a g_nv;              /* Kelvin state as the methods left it */
 static uint32_t get;           /* next unread command */
 static unsigned hist[8][0x800], kickoffs;
-static int stats = -1;         /* XBOX_GPU_STATS=n: print the method counts after n kickoffs */
+static int stats = -1;         /* FS_GPU_STATS=n: print the method counts after n kickoffs */
 
 static float f32(uint32_t v) { float f; memcpy(&f, &v, 4); return f; }
 
@@ -98,7 +98,7 @@ static void method(unsigned sub, uint32_t m, uint32_t v)
     } else if (m >= 0xaf0 && m < 0xb00) g_nv.consts[58 * 4 + ((m - 0xaf0) >> 2)] = v; /* VIEWPORT_SCALE: c[-38] (xemu) */
     else if (m >= 0xa20 && m < 0xa30) g_nv.consts[59 * 4 + ((m - 0xa20) >> 2)] = v;  /* VIEWPORT_OFFSET: c[-37] (xemu) */
     else if (m == 0x1e9c) g_nv.prog_load = v * 4;
-    else if (m == 0x1ea4) { static int log = -1; if (log < 0) log = getenv("XBOX_GPU_CONSTS") != NULL; g_nv.const_load = v * 4; if (log) fprintf(stderr, "const load %u\n", v); }
+    else if (m == 0x1ea4) { static int log = -1; if (log < 0) log = getenv("FS_GPU_CONSTS") != NULL; g_nv.const_load = v * 4; if (log) fprintf(stderr, "const load %u\n", v); }
     else if (m >= 0x1880 && m < 0x1900) { /* VERTEX_DATA2F_M[16]: x, y */
         unsigned a = (m - 0x1880) >> 3, k = (m >> 2) & 1;
         g_nv.attr[a][k] = f32(v);
@@ -157,7 +157,7 @@ static void parse(uint32_t put)
 void gpu_kickoff(struct cpu *c, void (*orig)(struct cpu *c))
 {
     uint32_t dev = c->ecx, put = RD32(dev + 8) & 4 ? RD32(dev + 0x770) : RD32(dev);
-    if (stats < 0) stats = getenv("XBOX_GPU_STATS") ? atoi(getenv("XBOX_GPU_STATS")) : 0;
+    if (stats < 0) stats = getenv("FS_GPU_STATS") ? atoi(getenv("FS_GPU_STATS")) : 0;
     if (!get) get = RD32(dev + 0x24); /* push-buffer base: the first kickoff includes the device's init state */
     if (!(RD32(dev + 8) & 4)) { parse(put); if (++kickoffs == (unsigned)stats) dump(); }
     orig(c);

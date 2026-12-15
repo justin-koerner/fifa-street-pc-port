@@ -5,7 +5,7 @@ image in memory, a kernel behind the import thunks, threads with the Xbox `fs` l
 on a disc. `src/runtime/main.c` and `src/runtime/kernel.c` provide that on Windows.
 
 ```
-fifastreet.exe [extracted disc dir, default: the exe's folder] [data dir, default: <exe folder>\save]
+fifastreet.exe [extracted disc dir, default: the exe's folder] [data dir, default: the exe's folder]
 ```
 
 The build embeds the user's `default.xbe` into the exe as resource 1 (`RCDATA`, `scripts/recomp-build.cmd`);
@@ -19,12 +19,15 @@ Closing the window waits (at most 5 s) until no guest file is open for writing, 
 while holding the GIL, so a save is never cut off mid-file. `scripts/setup.cmd <iso> [dir]` makes a standalone folder: the exe and the
 disc's game files, without the XBE, the ISO or the generated C.
 
-Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
-`XBOX_WIDESCREEN=1` answers the dashboard's widescreen setting (XC_VIDEO_FLAGS bit 16, read by XGetVideoFlags
-0x15b60e): the game (0x138b30) then renders anamorphic 16:9 and the window and Present use 16:9.
-`XBOX_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
-`XBOX_STACKS=n` prints the host stacks of all threads eight times, 250 ms apart, after n seconds.
-`XBOX_PROFILE=n` samples all threads 600 times, 5 ms apart, after n seconds and prints the busiest host and
+Set `FS_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
+`fifastreet.ini` next to the exe stands in for the console's system settings and is written with the defaults
+on the first start: `[Display] Widescreen=1` answers XC_VIDEO_FLAGS bit 16 (read by XGetVideoFlags 0x15b60e), so the
+game (0x138b30) renders anamorphic 16:9 and the window and Present use 16:9; `[Game] Language=auto|english|german|french`
+answers XC_LANGUAGE (1, 3, 4), auto takes the Windows display language when the disc has it, else English.
+The other `FS_*` environment variables are developer switches.
+`FS_DEBUG_TEXT=1` turns on the game's own debug output (flag byte 0x3012d8, print hook 0x2daf50).
+`FS_STACKS=n` prints the host stacks of all threads eight times, 250 ms apart, after n seconds.
+`FS_PROFILE=n` samples all threads 600 times, 5 ms apart, after n seconds and prints the busiest host and
 guest functions of the threads that were running (the top frame with its source line).
 
 ## Loader (main.c)
@@ -76,11 +79,11 @@ name and caller, which is how the next missing piece shows up.
 - **Objects.** Events and mutants are host events and mutexes behind a handle table. Dispatcher
   objects the game initialises itself (a `KEVENT` passed to `KeWaitForSingleObject`) get a host
   event on first use, keyed by their address.
-- **Files.** `\Device\CdRom0` is the extracted disc directory; `\Device\Harddisk0\PartitionN` is
-  `<data dir>\partitionN`. Drive letters (`\??\D:` and so on) resolve through the symbolic links
+- **Files.** `\Device\CdRom0` is the extracted disc directory; `\Device\Harddisk0\Partition1\UDATA\<title id>`
+  (the title's saves) is `<data dir>\save`; every other `\Device\Harddisk0\PartitionN` is `<data dir>\cache\partitionN`. Drive letters (`\??\D:` and so on) resolve through the symbolic links
   the game creates with `IoCreateSymbolicLink`; XAPI `CreateFile` passes names like `t:\x` with
   the root directory handle `-3`, the `\??` directory. `Partition0` is the raw disk: the file
-  `<data dir>\disk0.bin` holds its 512 KiB config area, where XAPI keeps the cache partition table
+  `<data dir>\cache\disk.bin` holds its 512 KiB config area, where XAPI keeps the cache partition table
   (sector 4, magic 0x97315286). Volume queries report FATX geometry (16 KiB clusters), which XAPI
   checks before it mounts a partition. `NtQueryDirectoryFile` returns one FileDirectoryInformation
   entry per call (ANSI name, no `.` and `..` as on FATX), which is how XAPI's `FindFirstFile` lists
@@ -172,8 +175,8 @@ available as `o_<address>`.
 - **Render layer** (`render.h`, `render_d3d8.c`): loads `d3d8.dll` at run time (no SDK or import library
   needed) and creates a device on a window of its own thread, with hardware vertex processing when it
   offers `vs.1.1` and 96 constants, else D3D8's software vertex pipeline. `Swap` keeps the original's
-  bookkeeping and then presents the surface drawn last. `XBOX_GPU_LOG=n` prints the first n draws,
-  clears and new surfaces. `XBOX_GRAB=n` saves the back buffer of every n-th frame as `grab_<frame>.ppm`, which
+  bookkeeping and then presents the surface drawn last. `FS_GPU_LOG=n` prints the first n draws,
+  clears and new surfaces. `FS_GRAB=n` saves the back buffer of every n-th frame as `grab_<frame>.ppm`, which
   shows what the game drew whatever the desktop does with the window.
 - **Status.** The loading screen (background, font, loading bar, downsample from the anti-aliased surface
   into the front buffers) renders. After it, the game clears its surface every frame and draws nothing
@@ -201,7 +204,7 @@ points run on Windows XInput instead:
   keys d-pad, IJKL right stick, Space A, E B, Q X, R Y, C Black, Z White, Left Shift / Left Ctrl the
   left / right trigger, Enter START, Escape BACK, F / V the stick clicks. Keys count only while the game
   window has the focus; port 0 is looked for a controller once a second.
-- `XBOX_PAD=ms:buttons,...` scripts pad 0 for test runs without a controller: from `ms` after the first
+- `FS_PAD=ms:buttons,...` scripts pad 0 for test runs without a controller: from `ms` after the first
   poll it holds `buttons` (hex, Windows `XINPUT_GAMEPAD` bits, e.g. `10` START, `1000` A).
 
 ## Sound (sound.c)
@@ -231,8 +234,8 @@ from 0x178b88 with a coefficient from the table at 0x2a5830; the APU's filter re
 resampling is linear. The voices' clock used to come from
 `nAvgBytesPerSec`, which the game sets to 48000 x 36 for ADPCM: a 1.5 s voice ended after 12 ms and the
 game stopped it at once.
-`XBOX_SOUND_LOG` prints every buffer, play and stop, `XBOX_SOUND_DUMP=file` writes the 6-channel blocks,
-`XBOX_MUTE` sends silence instead (the clock keeps running).
+`FS_SOUND_LOG` prints every buffer, play and stop, `FS_SOUND_DUMP=file` writes the 6-channel blocks,
+`FS_MUTE` sends silence instead (the clock keeps running).
 
 ## Host-provided guest functions
 

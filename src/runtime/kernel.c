@@ -116,7 +116,7 @@ struct obj {
     char path[MAX_PATH]; /* file: host path; symlink: target */
     int writing;         /* file opened for writing: counted in open_writes */
 };
-int g_widescreen;
+int g_widescreen, g_language = 1;
 static int open_writes; /* guest files open for writing (saves); read and changed under the GIL */
 #define MAX_OBJ 4096
 static struct obj objs[MAX_OBJ];
@@ -259,9 +259,13 @@ static int host_path(uint32_t oa, char *out)
         }
     }
     if (!_strnicmp(name, "\\Device\\CdRom0", 14)) snprintf(out, MAX_PATH, "%s%s", disc_root, name + 14);
-    else if (!_stricmp(name, "\\Device\\Harddisk0\\Partition0")) snprintf(out, MAX_PATH, "%s\\disk0.bin", data_root);
+    /* the title's save folder (U:, UDATA\<title id>) is <data>\save, which then holds only saves; the rest of
+       the console's hard disk is <data>\cache */
+    else if (!_strnicmp(name, "\\Device\\Harddisk0\\Partition1\\UDATA\\", 35) && strlen(name) >= 43 &&
+             (name[43] == '\\' || !name[43])) snprintf(out, MAX_PATH, "%s\\save%s", data_root, name + 43);
+    else if (!_stricmp(name, "\\Device\\Harddisk0\\Partition0")) snprintf(out, MAX_PATH, "%s\\cache\\disk.bin", data_root);
     else if (!_strnicmp(name, "\\Device\\Harddisk0\\Partition", 27)) {
-        snprintf(tmp, sizeof tmp, "%s\\partition%c", data_root, name[27]);
+        snprintf(tmp, sizeof tmp, "%s\\cache\\partition%c", data_root, name[27]);
         CreateDirectoryA(tmp, NULL);
         snprintf(out, MAX_PATH, "%s%s", tmp, name + 28);
     } else return 0;
@@ -311,16 +315,16 @@ uint32_t kernel_thunk_value(uint32_t ord)
 
 void kernel_init(const char *disc_dir, const char *data_dir)
 {
-    trace = getenv("XBOX_TRACE") != NULL;
-    g_widescreen = getenv("XBOX_WIDESCREEN") != NULL; /* shortcut: an environment variable stands in for the
-                                                          dashboard setting, upgrade with a settings file */
+    trace = getenv("FS_TRACE") != NULL;
     g_kernel = kernel_call;
     strcpy(disc_root, disc_dir);
     strcpy(data_root, data_dir);
     CreateDirectoryA(data_root, NULL);
-    /* Partition0 is the raw disk; XAPI only touches its 512 KiB config area (sector 4: cache partition table) */
     char disk[MAX_PATH];
-    snprintf(disk, sizeof disk, "%s\\disk0.bin", data_root);
+    snprintf(disk, sizeof disk, "%s\\save", data_root); CreateDirectoryA(disk, NULL);
+    snprintf(disk, sizeof disk, "%s\\cache", data_root); CreateDirectoryA(disk, NULL);
+    /* Partition0 is the raw disk; XAPI only touches its 512 KiB config area (sector 4: cache partition table) */
+    snprintf(disk, sizeof disk, "%s\\cache\\disk.bin", data_root);
     HANDLE h = CreateFileA(disk, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
     if (h != INVALID_HANDLE_VALUE) {
         LARGE_INTEGER sz; sz.QuadPart = 0x80000;
@@ -382,7 +386,7 @@ static uint64_t k_ExQueryNonVolatileSetting(struct cpu *c)
 {
     uint32_t index = ARG(0), type = ARG(1), value = ARG(2), len = ARG(3), result_len = ARG(4), v;
     switch (index) {
-    case 7: v = 1; break;               /* XC_LANGUAGE: English */
+    case 7: v = g_language; break;      /* XC_LANGUAGE: 1 English, 3 German, 4 French (the disc's languages) */
     case 8: v = g_widescreen ? 0x00010000u : 0; break; /* XC_VIDEO_FLAGS: XGetVideoFlags (0x15b60e) returns
                                            (v >> 16) & 0x5f; bit 0 = the dashboard's widescreen setting */
     case 0x103: v = 0x00800300; break;  /* XC_FACTORY_AV_REGION: PAL-I, 50 Hz (the disc is the PAL release) */
