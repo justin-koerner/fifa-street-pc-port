@@ -82,9 +82,10 @@ static int sample(struct buf *b, unsigned f)
 
 /* one output block: the ring's frames (channel i on bin i, as SetMixBins at 0x174ee3 routes it), then every
    playing voice added. The one envelope the game sets (SetEG at 0x174c75: attack mode, sustain 0xff, all times
-   0) changes nothing, so it needs no code. shortcut: linear resampling, and SetFilter (a DLS2 low-pass from
-   0x178b88, coefficient from the table at 0x2a5830) is not applied: the APU's filter response is not known;
-   upgrade when it is */
+   0) changes nothing, so it needs no code. SetFilter (DLS2 low-pass, only from 0x178b88) got only cutoff 0xffff
+   in a run through boot, menus and a match; clamped to 0x1fe0 its entry in the table at 0x2a5830 (0x1000 per
+   octave) is one past the top, 0x10000 stored as 0: read as the filter fully open (the APU's meaning of 0 is
+   unverified), so no code. shortcut: linear resampling */
 static void mix(int16_t *o)
 {
     static float acc[BLOCK][BINS];
