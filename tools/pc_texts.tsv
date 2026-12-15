@@ -1,0 +1,34 @@
+# PC wording for the game's texts that name the console (ADR 0005), written for this repo.
+# file	string index	crc32 of the disc's UTF-16LE string (guard)	replacement (%N and ~N as in the disc string)
+MCENG	4	318acd86	Free more space
+MCENG	8	c418bf07	There is not enough free disk space to save games. You need to free %1 more 16 KB block(s).
+MCENG	13	ade2584f	There is not enough free disk space to save games.
+MCENG	17	50c0cd27	Saving %1. Please don't turn off your computer.
+MCENG	22	81c08d93	Deleting %1. Please don't turn off your computer.
+MCENG	26	bc5b0aed	Hard disk
+MCGER	4	5f476546	Mehr Platz freigeben
+MCGER	8	ab49ee21	Nicht genügend freier Speicherplatz, um Spiele zu speichern. Es muss/müssen %1 Block/Blöcke zu 16 KB frei gemacht werden.
+MCGER	13	6ae8ed0d	Nicht genügend freier Speicherplatz, um Spiele zu speichern.
+MCGER	17	7d069dd0	%1 wird gespeichert. Bitte den Computer nicht ausschalten.
+MCGER	22	6c7477a3	%1 wird gelöscht. Bitte den Computer nicht ausschalten.
+MCGER	26	e91bfc72	Festplatte
+MCFR	4	57a3577c	Libérer de l'espace
+MCFR	8	1a02e2a5	Espace disque insuffisant pour sauvegarder les parties. Vous devez libérer %1 bloc(s) de 16 Ko supplémentaire(s).
+MCFR	13	c471dd8e	Espace disque insuffisant pour sauvegarder les parties.
+MCFR	17	14625ae9	Sauvegarde de %1 en cours. Ne pas éteindre l'ordinateur.
+MCFR	22	9febf1dc	Suppression de %1. Ne pas éteindre l'ordinateur.
+MCFR	26	9f12ea22	Disque dur
+FEENG	71	161011ce	Please reconnect controller ~1 and press START to continue.
+FEENG	74	2f763fe1	Please reconnect controller ~1
+FEENG	295	6e9fcd1c	Please reconnect controller ~1 and press START to continue.
+FEENG	296	0525ce90	Please reconnect controller ~1
+FEGER	71	4ca488a1	Bitte Controller ~1 wieder anschließen und START drücken.
+FEGER	74	9f95fce5	Bitte Controller ~1 wieder anschließen.
+FEGER	295	16af5cd3	Bitte Controller ~1 wieder anschließen und START drücken.
+FEGER	296	090caa18	Bitte Controller ~1 wieder anschließen.
+FEFR	71	bcd2d451	Rebrancher la manette ~1 et appuyer sur START pour continuer.
+FEFR	72	cd1f0893	Rebrancher la manette ~1
+FEFR	73	a7b73034	Rebrancher la manette ~1
+FEFR	74	a7b73034	Rebrancher la manette ~1
+FEFR	295	a18674cd	Rebrancher la manette ~1 et appuyer sur START pour continuer.
+FEFR	296	a7b73034	Rebrancher la manette ~1

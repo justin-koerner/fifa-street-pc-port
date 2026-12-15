@@ -11,6 +11,8 @@ set DIR=%~f2
 if "%DIR%"=="" set DIR=%CD%\fifastreet
 python "%REPO%\tools\xiso.py" extract "%~f1" "%DIR%" || exit /b 1
 if not exist "%DIR%\default.xbe" (echo no default.xbe on the disc image & exit /b 1)
+rem PC wording for the texts that name the console (ADR 0005)
+python "%REPO%\tools\loc.py" pc "%DIR%\data" || exit /b 1
 call "%REPO%\scripts\recomp-build.cmd" "%DIR%\default.xbe" "%DIR%\build" || exit /b 1
 copy /y "%DIR%\build\fifastreet.exe" "%DIR%" >nul || exit /b 1
 copy /y "%DIR%\build\fifastreet.pdb" "%DIR%" >nul || exit /b 1
