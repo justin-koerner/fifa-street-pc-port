@@ -151,14 +151,16 @@ int render_is_target(uint32_t addr)
     return 0;
 }
 
-void render_clear(int color, uint32_t argb, int z, float depth, int stencil, unsigned stencil_value)
+void render_clear(int color, uint32_t argb, int z, float depth, int stencil, unsigned stencil_value, const unsigned *rect)
 {
     if (!cur) return;
     DWORD flags = (color ? D3DCLEAR_TARGET : 0) | (z && cur_z ? D3DCLEAR_ZBUFFER : 0) | (stencil && cur_z ? D3DCLEAR_STENCIL : 0);
     if (!flags) return;
     if (getenv("FS_GPU_LOG")) fprintf(stderr, "clear %08x flags %lx argb %08x\n", cur->addr, flags, argb);
     scene();
-    D3D8CALL(dev, HRESULT, DEV_Clear, (void *, DWORD, const void *, DWORD, DWORD, float, DWORD), 0, NULL, flags, argb, depth, stencil_value);
+    LONG r[4] = {0};
+    if (rect) { r[0] = (LONG)rect[0]; r[1] = (LONG)rect[1]; r[2] = (LONG)rect[2]; r[3] = (LONG)rect[3]; } /* D3DRECT */
+    D3D8CALL(dev, HRESULT, DEV_Clear, (void *, DWORD, const void *, DWORD, DWORD, float, DWORD), rect ? 1 : 0, rect ? r : NULL, flags, argb, depth, stencil_value);
     if (color) shown = cur;
 }
 

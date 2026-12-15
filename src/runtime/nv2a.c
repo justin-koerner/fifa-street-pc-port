@@ -707,14 +707,20 @@ static void target(void)
 }
 
 /* CLEAR_SURFACE: colour from COLOR_CLEAR_VALUE (A8R8G8B8 so far), depth and stencil from ZSTENCIL_CLEAR_VALUE
-   (Z24S8: depth in the top 24 bits). The clear rectangle (0x1d98/0x1d9c, max << 16 | min) equalled the surface
-   clip in every clear of a menu-to-replay run, and D3D clears the viewport, which is that clip.
-   shortcut: a rectangle other than the clip and a partial channel mask are ignored, upgrade when one shows up */
+   (Z24S8: depth in the top 24 bits). The clear rectangle (0x1d98/0x1d9c, max << 16 | min, max inclusive after
+   xemu) equalled the surface clip in every clear of a menu-to-replay run; another one is passed on, in samples.
+   shortcut: a partial channel mask clears all channels (never seen), upgrade when one shows up */
 void gpu_clear(uint32_t flags)
 {
-    uint32_t zs = R(0x1d8c);
+    uint32_t zs = R(0x1d8c), rx = R(0x1d98), ry = R(0x1d9c), cx = R(0x200), cy = R(0x204);
+    unsigned sx, sy;
+    aa_scale(&sx, &sy);
+    int whole = (rx & 0xffff) == (cx & 0xffff) && (rx >> 16) + 1 == (cx & 0xffff) + (cx >> 16) &&
+                (ry & 0xffff) == (cy & 0xffff) && (ry >> 16) + 1 == (cy & 0xffff) + (cy >> 16);
+    unsigned rect[4] = {(rx & 0xffff) * sx, (ry & 0xffff) * sy, ((rx >> 16) + 1) * sx, ((ry >> 16) + 1) * sy};
     target();
-    render_clear((flags >> 4) & 15, R(0x1d90), flags & 1, (float)(zs >> 8) / 0xffffff, (flags & 2) != 0, zs & 0xff);
+    render_clear((flags >> 4) & 15, R(0x1d90), flags & 1, (float)(zs >> 8) / 0xffffff, (flags & 2) != 0, zs & 0xff,
+                 whole ? NULL : rect);
 }
 
 /* the primitive as a D3D list of indices into g_nv.verts */
@@ -850,7 +856,8 @@ void gpu_draw(void)
     uint32_t mask = R(0x358);
     /* clockwise faces are culled when the front (0x404) is culled and is clockwise (0x900), or the back and CCW */
     unsigned cull = R(0x308) ? (R(0x39c) == 0x404) == (R(0x3a0) == 0x900) ? D3DCULL_CW : D3DCULL_CCW : D3DCULL_NONE;
-    if (R(0x308) && R(0x39c) == 0x408) cull = D3DCULL_NONE; /* shortcut: front-and-back culling draws, upgrade when seen */
+    int cull_all = R(0x308) && R(0x39c) == 0x408; /* front and back culled: no face is drawn, points and lines are */
+    if (cull_all) cull = D3DCULL_NONE;
     uint32_t states[] = {
         D3DRS_ALPHABLENDENABLE, R(0x304) != 0, D3DRS_SRCBLEND, blend_factor(R(0x344)), D3DRS_DESTBLEND, blend_factor(R(0x348)),
         D3DRS_BLENDOP, blend_op(R(0x350)), D3DRS_ZENABLE, R(0x30c) != 0, D3DRS_ZFUNC, (R(0x354) & 7) + 1,
@@ -864,6 +871,7 @@ void gpu_draw(void)
         D3DRS_COLORWRITEENABLE, (mask >> 16 & 1) | (mask >> 7 & 2) | (mask << 2 & 4) | (mask >> 21 & 8), 0};
     int prim = D3DPT_TRIANGLELIST;
     unsigned n = expand(&prim);
+    if (cull_all && prim == D3DPT_TRIANGLELIST) return;
     if (ndraw++ < (unsigned)log_draws)
         fprintf(stderr, "draw %u: prim %u, %u vertices, program %u, %u vs tokens, %u ps tokens, %u ps constants, target %08x, tex0 %08x %ux%u nv2a format %02x, tex1-3 %08x %08x %08x, modes %05x\n",
                 ndraw, g_nv.prim, g_nv.nverts, R(0x1ea0), nvs, ntok, nconst, R(0x210), tex[0].addr, tex[0].w, tex[0].h, fld(R(0x1b04), 8, 8),

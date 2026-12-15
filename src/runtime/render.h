@@ -10,7 +10,8 @@ void render_present(void);               /* shows the colour surface last drawn 
    x, y, w, h: the clip rectangle, which becomes the viewport; the surface covers x + w by y + h, and one already
    that large keeps its content. nv2a.c passes an anti-aliased surface at its sample size (clip times the factor). */
 void render_target(uint32_t color, uint32_t zeta, unsigned x, unsigned y, unsigned w, unsigned h);
-void render_clear(int color, uint32_t argb, int z, float depth, int stencil, unsigned stencil_value);
+/* rect: x0, y0, x1, y1 (exclusive) in surface pixels, or NULL for the viewport */
+void render_clear(int color, uint32_t argb, int z, float depth, int stencil, unsigned stencil_value, const unsigned *rect);
 int render_is_target(uint32_t addr);
 /* a texture at addr with this content hash is already uploaded: the caller may pass data NULL */
 int render_texture_known(uint32_t addr, uint32_t hash);
