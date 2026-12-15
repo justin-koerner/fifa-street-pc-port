@@ -18,6 +18,7 @@ static int in_scene;
 static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
     if (m == WM_CLOSE) { kernel_quit(); return 0; } /* the Xbox has no quit: the process ends between file writes */
+    if (m == WM_SYSCOMMAND && (w & 0xfff0) == SC_KEYMENU) return 0; /* Left Alt is the right trigger: no window menu */
     return DefWindowProcW(h, m, w, l);
 }
 

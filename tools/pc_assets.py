@@ -5,12 +5,12 @@ Usage:
   pc_assets.py DATA_DIR      (rewrites DATA_DIR/aptanims/fe.viv and ig.viv in place; a second run changes nothing)
 
 The keys are drawn here (own artwork, Windows Arial Bold) for the host keyboard mapping in src/runtime/input.c:
-A = Space, B = E, X = Q, Y = R, Back = Esc, Start = Enter, left trigger = Left Shift, right trigger = Left Ctrl,
+A = Space, B = E, X = Q, Y = R, Back = Esc, Start = Enter, left trigger = Left Shift, right trigger = Left Alt,
 left stick = W A S D, right stick = I J K L. The Xbox pad drawn into the loading banners and the
 pick-sides screen becomes a neutral pad:
 its logo is covered and the coloured face buttons are turned grey (maintainer's choice, 2026-12-15).
 The trigger and stick icons come in language frames (L/G/S/I/V = left, R/D/H = right); German shares the
-English frame, so every frame gets the same key and German shows Ctrl, not Strg.
+English frame, so every frame gets the same key (Alt, named alike on German keyboards).
 """
 import os
 import struct
@@ -24,7 +24,7 @@ import xsh
 
 FONT = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "arialbd.ttf")
 # menu icon movies: every image, the key in the top-left 22x22 of 32x32 like the originals
-MENU = {"xbox_A": "space", "xbox_B": "E", "xbox_X": "Q", "xbox_Y": "R", "xbox_L1": "shift", "xbox_R1": "Ctrl"}
+MENU = {"xbox_A": "space", "xbox_B": "E", "xbox_X": "Q", "xbox_Y": "R", "xbox_L1": "shift", "xbox_R1": "Alt"}
 # other icons: (movie, image) -> key, the original's opaque box, CRC-32 of its pixels and palette (guard)
 ICONS = {
     ("f_LOADING_i_0001", "9"): ("Q", (2, 1, 63, 63), 0x8d4c4b0c),
@@ -54,9 +54,9 @@ ICONS = {
     ("f_INGAME_i_1500", "48"): ("R", (1, 2, 28, 30), 0x4ea025a5),
     ("f_INGAME_i_1500", "49"): ("E", (2, 2, 30, 29), 0x6729adcf),
     ("f_INGAME_i_1500", "50"): ("space", (2, 2, 29, 30), 0x77b8097e),
-    ("f_INGAME_i_1500", "52"): ("Ctrl", (2, 2, 25, 24), 0x02772750),
-    ("f_INGAME_i_1500", "54"): ("Ctrl", (2, 1, 25, 23), 0x67bc6ac0),
-    ("f_INGAME_i_1500", "56"): ("Ctrl", (2, 1, 25, 23), 0x4a99afb0),
+    ("f_INGAME_i_1500", "52"): ("Alt", (2, 2, 25, 24), 0x02772750),
+    ("f_INGAME_i_1500", "54"): ("Alt", (2, 1, 25, 23), 0x67bc6ac0),
+    ("f_INGAME_i_1500", "56"): ("Alt", (2, 1, 25, 23), 0x4a99afb0),
     ("f_INGAME_i_1500", "59"): ("shift", (2, 1, 25, 23), 0x73193829),
     ("f_INGAME_i_1500", "61"): ("shift", (2, 1, 25, 23), 0xd4b25c9a),
     ("f_INGAME_i_1500", "63"): ("shift", (2, 1, 25, 23), 0xe2f4d406),
@@ -90,9 +90,9 @@ ICONS = {
     ("f_OPTIONS_i_0500", "54"): ("shift", (2, 1, 25, 23), 0xe2f4d406),
     ("f_OPTIONS_i_0500", "56"): ("shift", (2, 1, 25, 23), 0xf7a36275),
     ("f_OPTIONS_i_0500", "58"): ("shift", (2, 1, 25, 23), 0xc4c3b413),
-    ("f_OPTIONS_i_0500", "61"): ("Ctrl", (2, 2, 25, 24), 0xfbf1a362),
-    ("f_OPTIONS_i_0500", "63"): ("Ctrl", (2, 1, 25, 23), 0x67bc6ac0),
-    ("f_OPTIONS_i_0500", "65"): ("Ctrl", (2, 1, 25, 23), 0x4a99afb0),
+    ("f_OPTIONS_i_0500", "61"): ("Alt", (2, 2, 25, 24), 0xfbf1a362),
+    ("f_OPTIONS_i_0500", "63"): ("Alt", (2, 1, 25, 23), 0x67bc6ac0),
+    ("f_OPTIONS_i_0500", "65"): ("Alt", (2, 1, 25, 23), 0x4a99afb0),
 }
 
 # pictures with the Xbox pad: (movie, image) -> pad, CRC-32 guard. Logo (x, y, r), face buttons X, Y, B, A (x, y)

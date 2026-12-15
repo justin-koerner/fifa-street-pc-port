@@ -16,7 +16,7 @@
 
 /* The keyboard plays pad 0 while no controller is in port 0 (host mapping, not from the original):
    WASD left stick, arrow keys d-pad, IJKL right stick, Space A, E B, Q X, R Y, C Black, Z White,
-   Left Shift left trigger, Left Ctrl right trigger, Enter START, Escape BACK, F and V the stick clicks.
+   Left Shift left trigger, Left Alt right trigger (named alike on German keyboards, where Ctrl is Strg), Enter START, Escape BACK, F and V the stick clicks.
    Keys count only while the game window has the focus. */
 static void keyboard(XINPUT_STATE *s)
 {
@@ -39,7 +39,7 @@ static void keyboard(XINPUT_STATE *s)
         s->Gamepad.sThumbRX = AXIS('J', 'L'); s->Gamepad.sThumbRY = AXIS('K', 'I');
 #undef AXIS
         s->Gamepad.bLeftTrigger = GetAsyncKeyState(VK_LSHIFT) & 0x8000 ? 255 : 0;
-        s->Gamepad.bRightTrigger = GetAsyncKeyState(VK_LCONTROL) & 0x8000 ? 255 : 0;
+        s->Gamepad.bRightTrigger = GetAsyncKeyState(VK_LMENU) & 0x8000 ? 255 : 0;
     }
     if (memcmp(&last, &s->Gamepad, sizeof last)) { last = s->Gamepad; packet++; }
     s->dwPacketNumber = packet;
