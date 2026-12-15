@@ -14,23 +14,40 @@ An open-source, native PC port of **FIFA Street (2005)**, based on the **Xbox bu
 
 ## Current status
 
-Rough estimates by the maintainers, not measured percentages, except the function counts, which are taken from the Ghidra project. Rows describe analysis plus tooling. Port code so far is the recompiler and its runtime: the whole game code translates to C, compiles and links, and `fifastreet.exe` boots it through the Xbox system initialisation, Direct3D, sound and input set-up and the game's data loading into its frame loop, renders the loading screen through PC Direct3D 8, plays the opening movies, runs the attract-mode demos and, with pad input, goes through the save-game prompt, the main menu and team selection into a running match (pad or keyboard) at the Xbox's 50 frames per second, with sound (the game's software mixer with its menu and match music, and its hardware voices). Every main-menu mode opens, a match plays to its end through the replay and result screens, and the save game loads on the next start. `scripts\setup.cmd` builds a standalone game folder from the disc image in one step (the exe needs neither the ISO nor the XBE afterwards). Last updated 2026-12-15.
+Rough estimates by the maintainer, not measured (the function counts are from the Ghidra project). Last updated 2026-12-15.
+
+### The port
+
+What a player needs: the original game code translated to C and running on Windows. These rows reach 100% when the game runs as on the Xbox.
 
 | Area | Progress | State |
 |---|---|---|
-| Disc / archive access | `█████████░` ~90% | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
-| Binary analysis (`default.xbe`) | `███░░░░░░░` ~25% | 2,801 of 11,109 functions named (2,071 descriptive names; 509 structural `<Class>_vfN` vtable-slot names; 176 known only by source file; 45 thunks), 235 class vtables labelled, field schemas of 126 datafile classes extracted, XDK/D3D calls identified |
-| Textures and UI art | `███████░░░` ~70% | SHPX `.xsh` sheets decoded; fonts `.xfn` decoded (6 glyph bytes open) |
-| 3D models | `██████░░░░` ~60% | EAGL object container, vertex streams and triangle strips decoded (verified on 63 models: heads, hair, tops) |
-| Animations | `████████░░` ~80% | All 4 curve types decoded and exported (18 banks, 2644 animations); skinning solved (3-bone blend tables, palette = inverse bind x pose, `skinpose` poses torso/head/legs from a bank key frame); timing/blending between keys and hair not done |
-| Game data (database, strings, scripts) | `█████░░░░░` ~50% | `.adf` database, `.loc` strings and datafile commands parsed, many columns still unnamed |
-| Front-end UI (Apt movies) | `████░░░░░░` ~40% | Movie structure and action streams dump, 34 UI command handlers located |
-| Audio | `█████░░░░░` ~55% | EA-XA streams decode (mono/stereo/4-ch, split into streams), bank directory names listed (partial). In the port the game's software-mixed 5.1 ring and its hardware voices (Xbox ADPCM, PCM) play on Windows audio, the menu music included; the low-pass filter not applied, not yet checked by ear |
-| Recompiler (x86 to C) | `██████░░░░` ~55% | Whole game code translates, compiles and links (wrong function splits are translated through); 18,299 random test cases compared against the original, open differences listed in `docs/recompiler.md`. Kernel shim and host layers (Direct3D, sound, XInput) run the game into its frame loop |
-| Rendering layer (Xbox D3D8 → PC Direct3D 8) | `█████░░░░░` ~50% | Original D3D8 library runs for its bookkeeping; the host reads the push buffer and draws through PC Direct3D 8: vertex programs → vs.1.1 (skinning split to 96 constants), register combiners → ps.1.1, swizzled/linear/DXT textures, render targets, blend/depth/stencil/cull states, projected shadow maps, frame pacing at the display rate as the original flips. Menus, attract-mode demos and matches render at 50 fps, through the goal replay and the result screens; fixed-function transform and supersampling not done |
-| Game logic / gameplay | `██░░░░░░░░` ~15% | Analysis only: ball simulation (1/60 s, gravity, drag, materials), goal framework (all 13 goal classes), team AI states and ball-owner handlers, beat/skill-move interaction, per-player animation parameters with their original names, anim event timing. No port code |
-| Input, networking, save games | `████░░░░░░` ~40% | Pad input runs on Windows XInput, the keyboard stands in for pad 0 without a controller; the game creates, signs and writes its save game to the host data directory and loads it on the next start. Pad mapping, input recorder, save library and profile serializer analysed. Networking not looked at |
-| **Playable build** | `███░░░░░░░` **~30%** | A match runs from the menus with keyboard input, music and sound effects; not yet played through by hand, a real pad untested; players build it from their own disc with `scripts\setup.cmd`, no installer |
+| Build from your disc | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | `scripts\setup.cmd` turns the disc image into a standalone game folder in one step (`fifastreet.exe`, `data\`); no installer |
+| Recompiler (x86 to C) | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | All game code translates, compiles and links; the differential test against the original machine code leaves x87 edge cases (NaN against infinity, exception flags, one denormal) and two memory differences open (`docs/recompiler.md`) |
+| System layer (kernel, files, threads) | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | The game boots and runs on Windows threads, files and memory; known shortcuts (host time slice, controller handle numbers) have no visible effect |
+| Graphics | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | The game's own Direct3D 8 library runs; its GPU command stream draws through PC Direct3D 8 with translated shaders, textures, render targets, shadow maps, 2x supersampling and 16:9; not yet compared frame by frame with an Xbox |
+| Sound | ![80%](https://progress-bar.xyz/80/?width=140&style=for-the-badge) | Software-mixed 5.1 music and hardware voices play on Windows audio; resampling is linear, not yet checked by ear |
+| Input | ![85%](https://progress-bar.xyz/85/?width=140&style=for-the-badge) | XInput pads and keyboard (stands in for pad 0); a real pad not yet tested |
+| Saves and settings | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | Save game in `save\`, `fifastreet.ini` (16:9, language) |
+| PC version (no console traces) | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | PC wording in all three languages, keyboard keys instead of pad buttons, neutral pad pictures; German shows Ctrl (not Strg), own banner pictures still to come |
+| Networking (system link) | ![0%](https://progress-bar.xyz/0/?width=140&style=for-the-badge) | Not looked at |
+| **Playable build** | ![40%](https://progress-bar.xyz/40/?width=140&style=for-the-badge) | Plays from the menus through full matches with music and sound; not yet played through by hand |
+
+### Reverse engineering (for the remaster)
+
+Understanding the formats and code by name. The port does not need this (the translated game reads its own files); the later remaster does.
+
+| Area | Progress | State |
+|---|---|---|
+| Disc / archive formats | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
+| Binary analysis (`default.xbe`) | ![25%](https://progress-bar.xyz/25/?width=140&style=for-the-badge) | 2,801 of 11,109 functions named, 235 class vtables labelled, field schemas of 126 datafile classes, XDK/D3D calls identified |
+| Textures and UI art | ![70%](https://progress-bar.xyz/70/?width=140&style=for-the-badge) | SHPX `.xsh` sheets decode and re-encode; fonts `.xfn` decoded (6 glyph bytes open) |
+| 3D models | ![60%](https://progress-bar.xyz/60/?width=140&style=for-the-badge) | EAGL object container, vertex streams and triangle strips decoded (63 models checked) |
+| Animations | ![80%](https://progress-bar.xyz/80/?width=140&style=for-the-badge) | All 4 curve types decoded and exported (18 banks, 2644 animations), skinning solved; blending between keys and hair open |
+| Game data | ![50%](https://progress-bar.xyz/50/?width=140&style=for-the-badge) | `.adf` database, `.loc` strings (read and rebuilt) and datafile commands parsed; many columns unnamed |
+| Front-end UI (Apt movies) | ![40%](https://progress-bar.xyz/40/?width=140&style=for-the-badge) | Movie structure and action streams dump, 34 UI command handlers located |
+| Audio formats | ![55%](https://progress-bar.xyz/55/?width=140&style=for-the-badge) | EA-XA streams decode, bank directory names listed (partial) |
+| Game logic | ![15%](https://progress-bar.xyz/15/?width=140&style=for-the-badge) | Ball simulation, goal framework, team AI states, skill moves, animation parameters analysed |
 
 ## Roadmap
 
