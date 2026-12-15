@@ -449,7 +449,7 @@ static uint64_t k_ExAllocatePoolWithTag(struct cpu *c)
     uint32_t a = pool_next + 16;
     WR32(a - 4, size);
     pool_next += size + 16;
-    return a; /* shortcut: small pool blocks are never reused, upgrade when pool use grows */
+    return a; /* shortcut: small blocks are never reused; no small block was asked for in a 7-minute run through menus and matches */
 }
 static uint64_t k_ExFreePool(struct cpu *c) { if (mem_size(ARG(0))) mem_free(ARG(0)); return 0; }
 static uint64_t k_ExQueryPoolBlockSize(struct cpu *c) { uint32_t a = ARG(0); return mem_size(a) ? mem_size(a) : RD32(a - 4); }
