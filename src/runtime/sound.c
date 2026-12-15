@@ -272,8 +272,9 @@ void ds_get_status(struct cpu *c) /* (buf, &status): DSBSTATUS_PLAYING 1, DSBSTA
     put(ARG(1), (f & PLAYING ? 1 : 0) | ((f & (PLAYING | LOOPING)) == (PLAYING | LOOPING) ? 4 : 0));
     c->eax = 0;
 }
-/* (buf, &play, &write). shortcut: the write cursor equals the play cursor; the hardware's lead is not
-   known yet. */
+/* (buf, &play, &write). The write cursor is the first byte safe to write: the next frame mix() reads, which
+   is the play cursor, as mix() reads a whole block at once. The game asks for the write cursor only for the
+   software-mixed ring (0x174f73), the play cursor only at 0x179390 and 0x17c783. */
 void ds_get_current_position(struct cpu *c)
 {
     EnterCriticalSection(&lock);

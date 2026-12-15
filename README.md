@@ -26,11 +26,11 @@ What a player needs: the original game code translated to C and running on Windo
 | Recompiler (x86 to C) | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | All game code translates, compiles and links; the differential test against the original machine code leaves x87 edge cases (NaN against infinity, exception flags, one denormal) and two memory differences open (`docs/recompiler.md`) |
 | System layer (kernel, files, threads) | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | The game boots and runs on Windows threads, files and memory; known shortcuts (host time slice, controller handle numbers) have no visible effect |
 | Graphics | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | The game's own Direct3D 8 library runs; its GPU command stream draws through PC Direct3D 8 with translated shaders, textures, render targets, shadow maps, 2x supersampling and 16:9; not yet compared frame by frame with an Xbox |
-| Sound | ![80%](https://progress-bar.xyz/80/?width=140&style=for-the-badge) | Software-mixed 5.1 music and hardware voices play on Windows audio; resampling is linear, not yet checked by ear |
+| Sound | ![85%](https://progress-bar.xyz/85/?width=140&style=for-the-badge) | Software-mixed 5.1 music and hardware voices play on Windows audio with the game's volumes, envelope and filter settings; resampling is linear (the Xbox's method is undocumented), not yet checked by ear |
 | Input | ![85%](https://progress-bar.xyz/85/?width=140&style=for-the-badge) | XInput pads and keyboard (stands in for pad 0); a real pad not yet tested |
 | Saves and settings | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | Save game in `save\`, `fifastreet.ini` (16:9, language) |
 | PC version (no console traces) | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | PC wording in all three languages, keyboard keys instead of pad buttons, neutral pad pictures; German shows Ctrl (not Strg), own banner pictures still to come |
-| Networking (system link) | ![0%](https://progress-bar.xyz/0/?width=140&style=for-the-badge) | Not looked at |
+| Networking | ![100%](https://progress-bar.xyz/100/?width=140&style=for-the-badge) | Nothing to port: the original has no network play (no Xbox network library linked) |
 | **Playable build** | ![40%](https://progress-bar.xyz/40/?width=140&style=for-the-badge) | Plays from the menus through full matches with music and sound; not yet played through by hand |
 
 ### Reverse engineering (for the remaster)
