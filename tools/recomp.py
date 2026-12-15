@@ -50,6 +50,12 @@ class XBE:
             _, va, vs, ra, rs = struct.unpack_from("<5I", self.d, sh - base + k * 56)
             self.secs.append((va, vs, ra, rs))
 
+    def offset(self, va):
+        for sva, vs, ra, rs in self.secs:
+            if sva <= va < sva + min(vs, rs):
+                return ra + va - sva
+        return None  # zero fill behind a section's raw data
+
     def read(self, va, size):
         for sva, vs, ra, rs in self.secs:
             if sva <= va < sva + vs:
@@ -99,6 +105,7 @@ class Func:
         self.labels = set()
         self.ext = set()    # functions this one calls or tail-jumps to
         self.tables = {}    # jump address -> list of in-function targets
+        self.table_bytes = []  # (address, size) of the jump tables the generated code reads at run time
         self.traps = []
         self.decode()
 
@@ -135,6 +142,7 @@ class Func:
             try:
                 out = list(struct.unpack(f"<{n}I", self.dec.xbe.read(op.mem.disp & 0xffffffff, 4 * n)))
                 if all(0x11000 <= e < CODE_END for e in out):
+                    self.table_bytes.append((op.mem.disp & 0xffffffff, 4 * n))
                     return out
             except (ValueError, struct.error):
                 pass
@@ -155,6 +163,7 @@ class Func:
             if not self.inside(t):
                 break
             out.append(t)
+        self.table_bytes.append((start, 4 * len(out)))
         # CRT memcpy/memmove: `neg ecx; jmp [ecx*4 + table]` (and `sub ecx, 4; jb` -> `jmp [ecx*4 + table]` at
         # 0x23ae04, whose table address holds code) index entries below the table address
         p = self.dec.at(i.address - 2)
@@ -166,6 +175,7 @@ class Func:
                     break
                 out.append(t)
                 back += 1
+            self.table_bytes.append((a - 4 * (back - 1), 4 * (back - 1)))
         return out or None
 
     def decode(self):
@@ -959,6 +969,28 @@ def main(argv):
         table += ["const struct guest_func g_lib_orig[] = {"] + [f"    {{0x{va:08x}u, o_{va:08x}}}," for va in lib]
         table += ["};", f"const unsigned g_nlib_orig = {len(lib)};"]
         (out / "table.c").write_text("\n".join(table) + "\n")
+        # the image embedded in fifastreet.exe: the XBE with every translated instruction's bytes zeroed (the
+        # generated C replaces them); jump tables and other data inside the code sections stay, and so do
+        # functions with host_trap sites (mostly data decoded as code: D3D constants at 0x25f134) and, in the
+        # XDK library sections, which mix code and writable data, functions known only from a taken address
+        # (DSOUND variables at 0x26e9e0/0x26ea60 whose address is passed around)
+        img = bytearray(xbe.d)
+        keep = {a for f in funcs.values() for t, n in f.table_bytes for a in range(t, t + n)}
+        reached, work = set(), list(func_starts())  # reached from listed functions by calls and jumps
+        while work:
+            va = work.pop()
+            if va in funcs and va not in reached:
+                reached.add(va)
+                work += funcs[va].ext
+        for va, f in funcs.items():
+            if f.traps or (va >= HOST_LIBS[0][0] and va not in reached):
+                continue
+            for a, i in f.ins.items():
+                for b in range(a, a + i.size):
+                    o = xbe.offset(b)
+                    if o is not None and b not in keep:
+                        img[o] = 0
+        (out / "image.xbe").write_bytes(img)
         traps = [(va, a, why, txt) for va in vas for a, why, txt in funcs[va].traps]
         kinds = collections.Counter(why.split()[0] for _, _, why, _ in traps)
         rep = [f"functions: {len(vas)} ({len(vas) - len(func_starts())} found as jump/call targets or taken addresses)",

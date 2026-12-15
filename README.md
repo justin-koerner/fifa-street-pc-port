@@ -72,8 +72,8 @@ Findings that are not verified against the binary are marked as such in the tool
 
 Needs Windows, Python 3 with `capstone` (`pip install capstone`), Visual Studio with the C++ x86 tools, and your own image of the
 European Xbox disc (En/Fr/De; the build checks the SHA-256 of its `default.xbe`). One command extracts the disc,
-translates the game code to C, compiles it with the game image embedded in `fifastreet.exe`, and then deletes the
-XBE and the generated code. The folder keeps only `fifastreet.exe` and the disc's game files (`data\`); the ISO is
+translates the game code to C, compiles it with the game's data embedded in `fifastreet.exe` (the original x86 code bytes are zeroed
+in that copy; the translated C replaces them), and then deletes the XBE and the generated code. The folder keeps only `fifastreet.exe` and the disc's game files (`data\`); the ISO is
 no longer needed. Nothing of the game leaves your machine or goes into this repository:
 
 ```

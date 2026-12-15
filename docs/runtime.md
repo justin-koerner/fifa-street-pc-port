@@ -9,7 +9,14 @@ fifastreet.exe [extracted disc dir, default: the exe's folder] [data dir, defaul
 ```
 
 The build embeds the user's `default.xbe` into the exe as resource 1 (`RCDATA`, `scripts/recomp-build.cmd`);
-`main.c` maps it from there. `scripts/setup.cmd <iso> [dir]` makes a standalone folder: the exe and the
+`main.c` maps it from there. The embedded copy (`image.xbe`, written by `tools/recomp.py --all`) has the bytes of
+every translated instruction zeroed, since the generated C replaces them. Kept: headers, data sections, jump
+tables the generated code reads, functions with `host_trap` sites (mostly data decoded as code) and, in the
+XDK library sections (which mix code and writable data), functions known only from a taken address. Checks
+(2026-12-15): an instrumented build that logs any guest read of a zeroed byte ran menus to a match without a
+hit, and no instruction reads a zeroed byte through an absolute address.
+Closing the window waits (at most 5 s) until no guest file is open for writing, then ends the process
+while holding the GIL, so a save is never cut off mid-file. `scripts/setup.cmd <iso> [dir]` makes a standalone folder: the exe and the
 disc's game files, without the XBE, the ISO or the generated C.
 
 Set `XBOX_TRACE=1` to log every kernel call, file open and symbolic link to stderr.
