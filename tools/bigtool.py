@@ -2,7 +2,7 @@
 """List and extract entries of an EA BIG archive (BIGF/BIG4 and 0xC0FB), decoding RefPack entries.
 
 Usage:
-  bigtool.py list ARCHIVE
+  bigtool.py list ARCHIVE                     (also a .bh directory file)
   bigtool.py extract ARCHIVE OUTDIR [NAME]    (all entries, or just NAME)
 
 Only the 0x10/0x90 RefPack variants are decoded.
@@ -55,6 +55,18 @@ def rebuild(data, new):
     return bytes(out)
 
 
+def bh(data):
+    """(offset, size, unpacked size) per entry of a .bh file: the directory of the .big of the same name without names,
+    read before the archive to size its buffer (preloadz.bh at 0xb5220 via 0xa8550). 'Viv' + width char ('3' or 'F' as
+    in BIG), u32 LE file size, BE count, BE header size, per entry three fields of that width, then a u32 (equal in all
+    stadium files) and the .big's size."""
+    assert data[:3] == b"Viv", "not a .bh file"
+    n = 3 if data[3:4] == b"3" else 4
+    pos = 16
+    return [tuple(int.from_bytes(data[pos + (3 * i + k) * n:pos + (3 * i + k + 1) * n], "big") for k in range(3))
+            for i in range(struct.unpack(">I", data[8:12])[0])]
+
+
 def refpack(src):
     """Decode a RefPack stream (header 10 FB / 90 FB). Returns bytes."""
     flags = src[0]
@@ -100,6 +112,9 @@ def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ("list", "extract"):
         raise SystemExit(__doc__)
     data = open(sys.argv[2], "rb").read()
+    if data[:3] == b"Viv":
+        for row in bh(data): print("\t".join(map(str, row)))
+        return
     for name, offset, size in entries(data):
         if sys.argv[1] == "list":
             print(f"{name}\t{offset}\t{size}\t{'refpack' if data[offset + 1:offset + 2] == b'\xfb' else 'raw'}")

@@ -39,14 +39,14 @@ Understanding the formats and code by name. The port does not need this (the tra
 
 | Area | Progress | State |
 |---|---|---|
-| Disc / archive formats | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers extract |
+| Disc / archive formats | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | Xbox ISO, BIG/BIGF/BIG3 archives, RefPack, 0xC0FB containers and `.bh` directories read; archive trailer tag open |
 | Binary analysis (`default.xbe`) | ![25%](https://progress-bar.xyz/25/?width=140&style=for-the-badge) | 2,801 of 11,109 functions named, 235 class vtables labelled, field schemas of 126 datafile classes, XDK/D3D calls identified |
 | Textures and UI art | ![90%](https://progress-bar.xyz/90/?width=140&style=for-the-badge) | All 5,361 SHPX images on the disc decode (P8, A8R8G8B8, DXT1, DXT3); all 21 fonts decode with metrics and kerning |
 | 3D models | ![60%](https://progress-bar.xyz/60/?width=140&style=for-the-badge) | EAGL object container, vertex streams and triangle strips decoded (63 models checked) |
 | Animations | ![80%](https://progress-bar.xyz/80/?width=140&style=for-the-badge) | All 4 curve types decoded and exported (18 banks, 2644 animations), skinning solved; blending between keys and hair open |
 | Game data | ![50%](https://progress-bar.xyz/50/?width=140&style=for-the-badge) | `.adf` database, `.loc` strings (read and rebuilt) and datafile commands parsed; many columns unnamed |
 | Front-end UI (Apt movies) | ![40%](https://progress-bar.xyz/40/?width=140&style=for-the-badge) | Movie structure and action streams dump, 34 UI command handlers located |
-| Audio formats | ![55%](https://progress-bar.xyz/55/?width=140&style=for-the-badge) | EA-XA streams decode, bank directory names listed (partial) |
+| Audio formats | ![75%](https://progress-bar.xyz/75/?width=140&style=for-the-badge) | Streams and all 179 bank sounds decode (EA-XA, Xbox ADPCM) at the rates the engine uses; music segment table read, the music graph is open |
 | Game logic | ![15%](https://progress-bar.xyz/15/?width=140&style=for-the-badge) | Ball simulation, goal framework, team AI states, skill moves, animation parameters analysed |
 
 ## Roadmap
