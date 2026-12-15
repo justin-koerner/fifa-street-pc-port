@@ -114,7 +114,9 @@ struct obj {
     HANDLE find;         /* directory: host search of NtQueryDirectoryFile */
     uint32_t body;       /* guest address of the object body (dispatcher header, KTHREAD) */
     char path[MAX_PATH]; /* file: host path; symlink: target */
+    int writing;         /* file opened for writing: counted in open_writes */
 };
+static int open_writes; /* guest files open for writing (saves); read and changed under the GIL */
 #define MAX_OBJ 4096
 static struct obj objs[MAX_OBJ];
 
@@ -122,7 +124,7 @@ static uint32_t new_handle(int type, HANDLE h, uint32_t body)
 {
     for (int k = 1; k < MAX_OBJ; k++)
         if (objs[k].type == O_FREE) {
-            objs[k].type = type; objs[k].h = h; objs[k].body = body; objs[k].path[0] = 0; objs[k].find = NULL;
+            objs[k].type = type; objs[k].h = h; objs[k].body = body; objs[k].path[0] = 0; objs[k].find = NULL; objs[k].writing = 0;
             return (uint32_t)k * 4;
         }
     fprintf(stderr, "handle table full\n");
@@ -510,6 +512,7 @@ static uint64_t k_NtClose(struct cpu *c)
     if (!o) return STATUS_INVALID_HANDLE;
     if (o->h && o->type != O_SYMLINK) CloseHandle(o->h);
     if (o->find) FindClose(o->find);
+    if (o->writing) open_writes--;
     o->type = O_FREE;
     return STATUS_SUCCESS;
 }
@@ -629,11 +632,33 @@ static uint64_t open_file(struct cpu *c, uint32_t handle_p, uint32_t access, uin
     }
     uint32_t handle = new_handle(O_FILE, h, 0);
     strcpy(get_obj(handle)->path, path);
+    if (!is_dir && (acc & GENERIC_WRITE)) { get_obj(handle)->writing = 1; open_writes++; }
     WR32(handle_p, handle);
     if (iosb) { WR32(iosb, 0); WR32(iosb + 4, attr == INVALID_FILE_ATTRIBUTES ? 2 : 1); } /* FILE_CREATED / FILE_OPENED */
     if (trace) fprintf(stderr, "open %s -> %x\n", path, handle);
     return STATUS_SUCCESS;
 }
+/* closing the window: wait (at most 5 s) until no guest file is open for writing, then end the process
+   while holding the GIL, so no guest thread is inside a save. Runs on its own thread, not the window's. */
+static DWORD WINAPI quit_thread(void *arg)
+{
+    (void)arg;
+    for (int k = 0;; k++) {
+        gil_enter();
+        if (!open_writes || k >= 500) {
+            if (open_writes) fprintf(stderr, "quit with %d files still open for writing\n", open_writes);
+            ExitProcess(0);
+        }
+        gil_leave();
+        Sleep(10);
+    }
+}
+void kernel_quit(void)
+{
+    static LONG once;
+    if (!InterlockedExchange(&once, 1)) CloseHandle(CreateThread(NULL, 0, quit_thread, NULL, 0, NULL));
+}
+
 static uint64_t k_NtCreateFile(struct cpu *c) { return open_file(c, ARG(0), ARG(1), ARG(2), ARG(3), ARG(7), ARG(8)); }
 static uint64_t k_NtOpenFile(struct cpu *c) { return open_file(c, ARG(0), ARG(1), ARG(2), ARG(3), 1, ARG(5)); }
 

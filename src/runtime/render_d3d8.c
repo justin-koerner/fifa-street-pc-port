@@ -3,6 +3,7 @@
    that owns the global lock. Guest surfaces become render-target textures; Present draws the surface
    last drawn to onto the back buffer. */
 #include "render.h"
+#include "kernel.h"
 #include "d3d8_pc.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +17,7 @@ static int in_scene;
 
 static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
 {
-    if (m == WM_CLOSE) ExitProcess(0); /* shortcut: no orderly shutdown of the guest, upgrade when saves can be pending */
+    if (m == WM_CLOSE) { kernel_quit(); return 0; } /* the Xbox has no quit: the process ends between file writes */
     return DefWindowProcW(h, m, w, l);
 }
 
