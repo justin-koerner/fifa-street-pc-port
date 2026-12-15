@@ -11,3 +11,17 @@ workspace/
 build/
 out/
 __pycache__/
+# setup.cmd output (default target .\fifastreet) and anything built or extracted from the user's disc
+fifastreet/
+*.exe
+*.pdb
+*.obj
+*.res
+gen_*.c
+*.big
+*.bh
+*.viv
+*.xsh
+*.xfn
+*.mad
+*.ppm

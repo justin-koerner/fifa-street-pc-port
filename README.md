@@ -14,7 +14,7 @@ An open-source, native PC port of **FIFA Street (2005)**, based on the **Xbox bu
 
 ## Current status
 
-Rough estimates by the maintainers, not measured percentages, except the function counts, which are taken from the Ghidra project. Rows describe analysis plus tooling. Port code so far is the recompiler and its runtime: the whole game code translates to C, compiles and links, and `fifastreet.exe` boots it through the Xbox system initialisation, Direct3D, sound and input set-up and the game's data loading into its frame loop, renders the loading screen through PC Direct3D 8, plays the opening movies, runs the attract-mode demos and, with pad input, goes through the save-game prompt, the main menu and team selection into a running match (pad or keyboard) at the Xbox's 50 frames per second, with sound (the game's software mixer with its menu and match music, and its hardware voices). Every main-menu mode opens, a match plays to its end through the replay and result screens, and the save game loads on the next start. Last updated 2026-12-11.
+Rough estimates by the maintainers, not measured percentages, except the function counts, which are taken from the Ghidra project. Rows describe analysis plus tooling. Port code so far is the recompiler and its runtime: the whole game code translates to C, compiles and links, and `fifastreet.exe` boots it through the Xbox system initialisation, Direct3D, sound and input set-up and the game's data loading into its frame loop, renders the loading screen through PC Direct3D 8, plays the opening movies, runs the attract-mode demos and, with pad input, goes through the save-game prompt, the main menu and team selection into a running match (pad or keyboard) at the Xbox's 50 frames per second, with sound (the game's software mixer with its menu and match music, and its hardware voices). Every main-menu mode opens, a match plays to its end through the replay and result screens, and the save game loads on the next start. `scripts\setup.cmd` builds a standalone game folder from the disc image in one step (the exe needs neither the ISO nor the XBE afterwards). Last updated 2026-12-15.
 
 | Area | Progress | State |
 |---|---|---|
@@ -30,7 +30,7 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 | Rendering layer (Xbox D3D8 → PC Direct3D 8) | `█████░░░░░` ~50% | Original D3D8 library runs for its bookkeeping; the host reads the push buffer and draws through PC Direct3D 8: vertex programs → vs.1.1 (skinning split to 96 constants), register combiners → ps.1.1, swizzled/linear/DXT textures, render targets, blend/depth/stencil/cull states, projected shadow maps, frame pacing at the display rate as the original flips. Menus, attract-mode demos and matches render at 50 fps, through the goal replay and the result screens; fixed-function transform and supersampling not done |
 | Game logic / gameplay | `██░░░░░░░░` ~15% | Analysis only: ball simulation (1/60 s, gravity, drag, materials), goal framework (all 13 goal classes), team AI states and ball-owner handlers, beat/skill-move interaction, per-player animation parameters with their original names, anim event timing. No port code |
 | Input, networking, save games | `████░░░░░░` ~40% | Pad input runs on Windows XInput, the keyboard stands in for pad 0 without a controller; the game creates, signs and writes its save game to the host data directory and loads it on the next start. Pad mapping, input recorder, save library and profile serializer analysed. Networking not looked at |
-| **Playable build** | `███░░░░░░░` **~30%** | A match runs from the menus with keyboard input, music and sound effects; not yet played through by hand, a real pad untested, no build for players |
+| **Playable build** | `███░░░░░░░` **~30%** | A match runs from the menus with keyboard input, music and sound effects; not yet played through by hand, a real pad untested; players build it from their own disc with `scripts\setup.cmd`, no installer |
 
 ## Roadmap
 
@@ -50,8 +50,9 @@ Rough estimates by the maintainers, not measured percentages, except the functio
 - [ ] Render layer on PC Direct3D 8: draws, textures, shaders and the game's own push-buffer writes; kernel shim grows with each import the game reaches
   - [x] Milestone 5: the loading screen renders through PC Direct3D 8 (`docs/runtime.md`)
   - [x] Milestone 6: the boot goes on past the loading screen, plays the EA SPORTS BIG and intro movies (picture only) and shows the title screen ("Press Start")
-- [ ] Boot to the main menu
-- [ ] Load a pitch and render a match scene
+- [x] Boot to the main menu
+- [x] Load a pitch and render a match scene (a match plays through to the result screens)
+- [x] One-step build from the user's disc image into a standalone exe (`scripts/setup.cmd`)
 - [ ] Full gameplay, identical to the original
 
 ## What is in this repository

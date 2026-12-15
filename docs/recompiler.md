@@ -25,7 +25,7 @@ Goal: translate the x86 code of the user's own `default.xbe` into C at build tim
 `src/runtime/runtime.c`: guest memory pointer, `call_guest` dispatch, `host_trap`, `rdtsc`, x87 rounding and conversion helpers, MMX helpers. `call_guest` hands kernel import thunks (`0x80000000 | ordinal`) to the kernel shim; the loader and the shim are described in [runtime.md](runtime.md).
 
 ## Building
-- `scripts\recomp-build.cmd <default.xbe>`: translates every function (`tools/recomp.py --all`), compiles the C with MSVC x86 and links it twice: with `tests/recomp_link.c`, which maps the XBE sections and calls `hash_djb2` through the dispatch table, and with the loader and kernel shim into `fifastreet.exe`.
+- `scripts\recomp-build.cmd <default.xbe>`: translates every function (`tools/recomp.py --all`), compiles the C with MSVC x86 and links it twice: with `tests/recomp_link.c`, which maps the XBE sections and calls `hash_djb2` through the dispatch table, and with the loader and kernel shim into `fifastreet.exe`, which carries the XBE as an embedded resource (`runtime.md`). `scripts\setup.cmd <iso> [dir]` runs all of it from the disc image and keeps only the exe and the game files.
 - `scripts\recomp-test.cmd <default.xbe>`: milestone-1 check of a single function.
 
 ## Verification
