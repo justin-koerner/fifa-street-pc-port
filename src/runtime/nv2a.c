@@ -689,13 +689,21 @@ static void texture(unsigned i, struct render_tex *t, float scale[2])
 }
 
 /* ---- draws ----------------------------------------------------------------------------------------------- */
-/* shortcut: an anti-aliased surface (anti-aliasing field of SURFACE_FORMAT, bits 12..15 after xemu; the
-   loading screen's is twice the clip width, pitch 0x1400) is rendered at its clip size without supersampling, which the downsample reads through normalised
-   coordinates; upgrade to a supersampled target when the image quality is compared with the Xbox */
+/* an anti-aliased surface (anti-aliasing field of SURFACE_FORMAT, bits 12..15 after xemu: 1 two samples side by
+   side, 2 four in a square) is larger than its clip by that factor: the game's 640x576 back buffer has format
+   0x1128 and pitch 0x1400 and is read back as a 1280x576 texture by the downsample to the 640-wide front buffer */
+static void aa_scale(unsigned *sx, unsigned *sy)
+{
+    unsigned aa = (R(0x208) >> 12) & 15;
+    *sx = aa ? 2 : 1; *sy = aa == 2 ? 2 : 1;
+}
+
 static void target(void)
 {
-    unsigned w = R(0x200) >> 16, h = R(0x204) >> 16;
-    render_target(PHYS(R(0x210)), (R(0x208) >> 4) & 15 ? PHYS(R(0x214)) : 0, R(0x200) & 0xffff, R(0x204) & 0xffff, w ? w : 640, h ? h : 480);
+    unsigned w = R(0x200) >> 16, h = R(0x204) >> 16, sx, sy;
+    aa_scale(&sx, &sy);
+    render_target(PHYS(R(0x210)), (R(0x208) >> 4) & 15 ? PHYS(R(0x214)) : 0, (R(0x200) & 0xffff) * sx, (R(0x204) & 0xffff) * sy,
+                  (w ? w : 640) * sx, (h ? h : 480) * sy);
 }
 
 /* CLEAR_SURFACE: colour from COLOR_CLEAR_VALUE (A8R8G8B8 so far), depth and stencil from ZSTENCIL_CLEAR_VALUE
