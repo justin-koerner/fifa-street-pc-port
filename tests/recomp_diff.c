@@ -46,24 +46,35 @@ static uint32_t value(void) /* a plausible argument: pointer into scratch, small
 static uint32_t in_r[8], out_r[8], target, saved_esp, out_esp;
 static uint8_t fpu_out[108];
 static uint16_t initial_fcw, host_fcw;
-static int two_operands;
+static int operands;
+static uint32_t entry_sp, return_pc;
 static double operand0, operand1;
 
 static __declspec(naked) void native_call(void)
 {
     __asm {
+        cmp target, 0
+        jne execute
+        mov eax, offset returned
+        mov return_pc, eax
+        ret
+    execute:
         pushad
         mov saved_esp, esp
         fnstcw host_fcw
         fninit
         fldcw initial_fcw
         pushfd
-        cmp two_operands, 0
-        je ready
+        cmp operands, 2
+        jb one_or_none
         fld operand1
+    one_or_none:
+        cmp operands, 0
+        je ready
         fld operand0
     ready:
         popfd
+        xorps xmm0, xmm0
         mov esp, in_r[16]
         mov eax, in_r[0]
         mov ecx, in_r[4]
@@ -72,7 +83,8 @@ static __declspec(naked) void native_call(void)
         mov esi, in_r[24]
         mov edi, in_r[28]
         mov ebp, in_r[20]
-        call dword ptr [target]
+        call enter_guest
+    returned:
         mov out_r[0], eax
         mov out_r[4], ecx
         mov out_r[8], edx
@@ -86,6 +98,9 @@ static __declspec(naked) void native_call(void)
         mov esp, saved_esp
         popad
         ret
+    enter_guest:
+        mov esp, entry_sp
+        jmp dword ptr [target]
     }
 }
 
@@ -159,6 +174,19 @@ static int load_xbe(const char *path)
     return 1;
 }
 
+/* Number of pointer arguments before any scalar arguments in the matrix wrappers. */
+static int matrix_args(uint32_t va)
+{
+    switch (va) {
+    case 0x18d970: case 0x18da20: case 0x18dd90: case 0x18de40:
+    case 0x18e1e0: case 0x18e230: return 0;
+    case 0x18b920: case 0x18dca0: case 0x18dfd0: return 1;
+    case 0x18dad0: case 0x18dbb0: case 0x18dcf0: case 0x18dd40:
+    case 0x18def0: case 0x18e020: return 2;
+    default: return -1;
+    }
+}
+
 static int run(int argc, char **argv)
 {
     if (argc < 2) { fprintf(stderr, "usage: recomp_diff <default.xbe> [cases per function] [first index]\n"); return 2; }
@@ -178,10 +206,19 @@ static int run(int argc, char **argv)
     int nf = (int)(sizeof funcs / sizeof *funcs), bad_funcs = 0, compared = 0, skipped = 0;
     setvbuf(stdout, NULL, _IONBF, 0);
     int from = argc > 3 ? atoi(argv[3]) : 0; /* resume after a function that ended the run */
-    uint32_t only = getenv("DIFF_ONLY") ? strtoul(getenv("DIFF_ONLY"), NULL, 16) : 0;
+    const char *filter = getenv("DIFF_ONLY");
+    uint32_t only = 0;
+    if (filter) {
+        char *end;
+        only = strtoul(filter, &end, 16);
+        int i = 0;
+        while (i < nf && funcs[i] != only) i++;
+        if (*end || i == nf) { fprintf(stderr, "Invalid or untestable DIFF_ONLY: %s\n", filter); return 2; }
+    }
     int bounded_xyz = getenv("DIFF_BOUNDED_XYZ") != NULL;
     /* Match double's 53-bit significand. Keep FNINIT precision available as a stress test. */
     initial_fcw = getenv("DIFF_EXTENDED") ? 0x37f : 0x27f;
+    native_call(); /* Resolve the exact return PC for routines which read it as data. */
     for (int fi = from; fi < nf; fi++) {
         int bad = 0;
         target = funcs[fi];
@@ -190,8 +227,16 @@ static int run(int argc, char **argv)
         fflush(stderr);
         /* Prepend a cancellation case without changing the random sequence. */
         int matrix = target == 0x11fae0;
-        two_operands = target == 0x23d011 || target == 0x23d013 || target == 0x23d03b;
-        int bounded = matrix || two_operands || target == 0x17e70 || target == 0x1a6a10;
+        int pointers = matrix_args(target);
+        int clamp = target == 0x2c110 || target == 0x2c160;
+        int nan_pair = target == 0x23d011 || target == 0x23d013 || target == 0x23d03b;
+        operands = nan_pair || target == 0x23c8f4 ? 2 : target == 0x23be61 ? 1 : 0;
+        /* These two entries restore an existing frame before returning. */
+        unsigned frame = target == 0x1a49ea ? 36 : target == 0x21e500 ? 4 : 0;
+        int bounded = matrix || operands || pointers >= 0 || frame || clamp || target == 0x17e70 ||
+                      target == 0x18e0c0 || target == 0x18d540 ||
+                      target == 0x1a6a10 || target == 0x1c03dd || target == 0x21ae70 ||
+                      target == 0x23a220 || target == 0x23da7c || target == 0x243440 || target == 0x26411c;
         for (int k = matrix ? -1 : 0; k < cases && !bad; k++) {
             restore(snap_data, snap_scr, snap_stk);
             uint32_t sp = stack_top - 32;
@@ -225,7 +270,64 @@ static int run(int argc, char **argv)
                 /* Keep both the indexed list head and the inserted node inside the snapshot. */
                 WR32(sp, RD32(sp) & 15);
                 WR32(sp + 4, base + 64);
-            } else if (two_operands) {
+            } else if (pointers >= 0 || target == 0x18e0c0 || target == 0x18d540) {
+                /* The shared matrix multiply uses aligned 16-byte rows. */
+                in_r[1] = base;
+                for (int i = 0; i < 48; i++) WRF32(base + 4*i, (int16_t)RD16(base + 4*i) / 256.0);
+                for (int i = 0; i < 4; i++) WRF32(sp + 4*i, (int16_t)RD16(sp + 4*i) / 256.0);
+                for (int i = 0; i < pointers; i++) WR32(sp + 4*i, base + 64*(i + 1));
+                if (target == 0x18dd40) {
+                    WR32(sp + 8, 4 * (k % 3));
+                    WR32(sp + 12, 4 * ((k + 1) % 3));
+                } else if (target == 0x18e0c0) {
+                    WR32(sp, base);
+                    WR32(sp + 4, k % 4);
+                    WR32(sp + 8, (k / 4) % 4);
+                    WR32(sp + 12, 4);
+                } else if (target == 0x18d540) {
+                    WR32(sp, base);
+                    WR32(sp + 4, 2 + k % 3);
+                }
+            } else if (clamp) {
+                in_r[1] = base; /* ECX + 0x11fe8 must survive the restore. */
+            } else if (target == 0x1a49ea) {
+                in_r[7] = base;
+                WR32(sp + 16, k & 1);
+            } else if (target == 0x21e500) {
+                in_r[2] = base;
+            } else if (target == 0x1c03dd) {
+                in_r[1] = base;
+                WR32(0x2f1fa8, 1 + RD32(base + 32) % 1000000); /* initialized timer frequency */
+            } else if (target == 0x21ae70) {
+                /* One range of two points, separate coordinate arrays and nonzero scale divisors. */
+                WR32(sp, base);
+                WR32(sp + 4, 1 + RD16(base));
+                WR32(sp + 8, 1 + RD16(base + 2));
+                WR32(sp + 12, k & 1);
+                WR16(base + 0x36, 1);
+                for (int i = 0; i < 4; i++) WR32(base + 0x3c + 4*i, base + 80 + 4*i);
+                WR16(base + 80, 0);
+                WR16(base + 84, 1);
+                WR16(base + 90, RD16(base + 88) + (k & 1));
+            } else if (target == 0x23a220) {
+                in_r[0] = 16 * (1 + k % 768); /* probe up to three pages inside the test stack */
+            } else if (target == 0x23da7c) {
+                WR32(sp, k & 63); /* exercise every combination of exception requests */
+            } else if (target == 0x243440) {
+                /* Unsigned 64-bit division requires a nonzero divisor. */
+                if (!RD64(sp + 8)) WR64(sp + 8, 1);
+            } else if (target == 0x26411c) {
+                /* Aligned source and destination for 32-bit texture rows, 8 to 64 texels per axis. */
+                WR32(sp, base);
+                WR32(sp + 4, base + SCRATCH/2);
+                WR32(sp + 8, 8u << (k & 3));
+                WR32(sp + 12, 8u << ((k >> 2) & 3));
+            } else if (target == 0x23be61) {
+                operand0 = (int32_t)RD32(base) / (k & 1 ? 1.0 : 256.0);
+            } else if (target == 0x23c8f4) {
+                operand0 = 1.0 + RD16(base);
+                operand1 = ldexp((double)(int32_t)RD32(base + 4), k % 100);
+            } else if (nan_pair) {
                 /* CRT helpers use the caller's frame and consume two live x87 registers.
                    Exercise both quiet NaNs with payloads and ordinary finite values. */
                 in_r[5] = base + 256;
@@ -241,10 +343,12 @@ static int run(int argc, char **argv)
 
             memset(&cc, 0, sizeof cc);
             cc.eax = in_r[0]; cc.ecx = in_r[1]; cc.edx = in_r[2]; cc.ebx = in_r[3];
-            cc.esp = sp - 4; *(uint32_t *)(uintptr_t)cc.esp = 0; /* return address slot like the native call */
+            entry_sp = cc.esp = sp - 4 - frame;
+            WR32(sp - 4, return_pc);
             cc.ebp = in_r[5]; cc.esi = in_r[6]; cc.edi = in_r[7];
             cc.fcw = initial_fcw;
-            if (two_operands) { fpush(&cc, operand1); fpush(&cc, operand0); }
+            if (operands == 2) fpush(&cc, operand1);
+            if (operands) fpush(&cc, operand0);
             phase = "recompiled";
             case_start = start_tick();
             int rec_ok = run_recomp();

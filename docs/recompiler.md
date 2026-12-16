@@ -40,7 +40,13 @@ Set `DIFF_ONLY=11fae0` and run `scripts\recomp-diff.cmd <default.xbe> 0` for the
 
 ### x87 status checks
 
-With the 2026-12-16 translation, all 29 former low-bit failures matched at their original isolated case indices. The fixed-seed runs compared 832 cases and skipped 1,920 invalid random inputs. The broad run still had 14 findings, including a different low-bit mismatch at 0x2c110. Counts vary as the harness restarts after faults. The comparison still checks the entire EAX register.
+With the 2026-12-16 translation, all 29 former low-bit failures matched at their original isolated case indices. The fixed-seed runs compared 832 cases and skipped 1,920 invalid random inputs. The next broad run had 14 findings, including a low-bit mismatch at 0x2c110. Counts vary as the harness restarts after faults. The comparison still checks the entire EAX register.
+
+The translator recognizes an extended load immediately followed by a double store and pop when the store has no branch label. A single x87 conversion keeps the source exponent until the store, including the overflow and inexact bits read by the CRT. The remaining x87 stack still uses doubles.
+
+The comparison harness gives matrix routines aligned buffers and valid row indices. It supplies a nonzero timer frequency and divisors where required. For two epilogue entries it reserves the saved registers and local space before dispatch. Both sides see the same return PC, including during stack probing. An invalid or untestable DIFF_ONLY address fails explicitly. These fixtures test valid calls. They do not establish parity for illegal addresses, alignment faults or divide errors.
+
+After the call-frame and conversion fixes, the 40 original targets matched in 3,648 comparisons, with 1,920 random cases skipped. A separate three-case run across 4,236 functions compared 5,482 cases, skipped 7,200 faulting cases and nine looping functions, and reported zero findings. These results cover the cases actually compared. The extreme-vector difference at 0x17e70 remains reproducible with a longer isolated run.
 
 ### Targeted comparisons (Codex, 2026-12-16)
 
@@ -67,7 +73,7 @@ This investigation and the regression test used AI assistance and were checked l
 - The test found and fixed three translation errors: `fxch` swapped the wrong register, `fsin`/`fcos`/`fptan`/`fsincos` must leave |x| >= 2^63 unchanged and set C2, and `fscale` overflowed its exponent.
 
 ## Known limits
-- x87 status bits 0-5 accumulate across operations. Scalar arithmetic, square root and float stores isolate MXCSR and use the guest rounding direction. Float loads detect denormals before widening. The translation still has binary64 range and precision limits. Transcendental flags, unmasked exceptions and full C1 rounding behavior are incomplete. 0x23be61 and 0x23c8f4 differ in stack-fault results when random input calls them with an empty x87 stack. 0x23da7c raises exceptions on purpose. The precision flag checks at 0x23d1b2 and 0x240de5 are behind a check that the precision exception is unmasked. Both test settings and the runtime's initial guest control word (`0x037f`) mask it.
+- x87 status bits 0-5 accumulate across operations. Scalar arithmetic, square root and float stores isolate MXCSR and use the guest rounding direction. Float loads detect denormals before widening. The translation still has binary64 range and precision limits. Transcendental flags, unmasked exceptions and full C1 rounding behavior are incomplete. The tests supply the live x87 operands needed at 0x23be61 and 0x23c8f4. The exception helper at 0x23da7c exercises all 64 request masks. The precision flag checks at 0x23d1b2 and 0x240de5 are behind a check that the precision exception is unmasked. Both test settings and the runtime's initial guest control word (`0x037f`) mask it.
 - x87 values are doubles, not 80-bit; precision control in the FCW is ignored.
 - `call_guest` only finds function starts; a computed jump into the middle of a function is logged (and stops `fifastreet.exe`, where it would corrupt the stack).
 - SEH via `FS:[0]` is translated as plain memory accesses; exception dispatch itself is a later runtime task.

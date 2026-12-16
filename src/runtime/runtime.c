@@ -122,6 +122,25 @@ double x87_rem(struct cpu *c, double a, double b)
     return a;
 }
 
+void x87_narrow(struct cpu *c, uint32_t src, uint32_t dst)
+{
+    uint8_t env[28];
+    uint16_t sw, cw = 0x37f | (c->fcw & 0xc00);
+    uint8_t *from = g_mem + src, *to = g_mem + dst;
+    __asm {
+        mov eax, from
+        mov edx, to
+        fnstenv env
+        fnclex
+        fldcw cw
+        fld tbyte ptr [eax]
+        fstp qword ptr [edx]
+        fnstsw sw
+        fldenv env
+    }
+    c->fsw = (c->fsw & ~0x200) | (sw & 0x23f);
+}
+
 double rd_f80(uint32_t a)
 {
     uint64_t mant = RD64(a);

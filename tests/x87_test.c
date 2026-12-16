@@ -9,7 +9,7 @@ const unsigned g_nfuncs = 0;
 
 int main(void)
 {
-    uint8_t memory[16] = {0};
+    uint8_t memory[32] = {0};
     struct cpu c = {0};
     g_mem = memory;
     c.fcw = 0x27f;
@@ -43,6 +43,15 @@ int main(void)
     assert(x87_round(&c, 1.5) == 2 && c.fsw == FP_INEXACT);
     c.fsw = 0;
     assert(x87_rem(&c, 17, 3) == 2 && c.fsw == 0x300); /* quotient 5 sets C0 and C1 */
+    c.fsw = 0;
+    WR64(0, 0x8000000000000000ull);
+    WR16(8, 16383 + 1024); /* finite extended value just beyond binary64 */
+    x87_narrow(&c, 0, 16);
+    assert(isinf(RDF64(16)) && c.fsw == (0x200 | FP_OVERFLOW | FP_INEXACT));
+    c.fsw = 0;
+    WR16(8, 16383 - 1075);
+    x87_narrow(&c, 0, 16);
+    assert(RD64(16) == 0 && c.fsw == (FP_UNDERFLOW | FP_INEXACT));
     puts("x87: exception bits, rounding, remainder and host isolation ok");
     return 0;
 }

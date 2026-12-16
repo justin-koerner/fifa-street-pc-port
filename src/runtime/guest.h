@@ -53,6 +53,7 @@ double x87_div(struct cpu *c, double a, double b);
 double x87_sqrt(struct cpu *c, double a);
 double x87_round(struct cpu *c, double v);
 double x87_rem(struct cpu *c, double a, double b);
+void x87_narrow(struct cpu *c, uint32_t src, uint32_t dst);
 static inline void fcom(struct cpu *c, double a, double b, int unordered)
 {
     c->fsw &= ~0x4700;

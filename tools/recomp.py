@@ -799,6 +799,20 @@ class Func:
             if not ends and (k + 1 == len(addrs) or addrs[k + 1] != fall):
                 code += self.goto(fall)
             body.append((a, code, f"{a:08x} {i.mnemonic} {i.op_str}".strip()))
+        # A direct extended-to-double conversion must round at the store. Converting
+        # at FLD loses both the extended exponent and the store's exception flags.
+        for k, (a, code, _) in enumerate(body):
+            store = self.ins[a]
+            if not k or store.mnemonic != "fstp" or a in self.labels:
+                continue
+            prev, load_code, _ = body[k - 1]
+            load = self.ins[prev]
+            if load.mnemonic != "fld" or prev + load.size != a:
+                continue
+            src, dst = load.operands[0], store.operands[0]
+            if (src.type == dst.type == x86.X86_OP_MEM and src.size == 10 and dst.size == 8):
+                load_code.clear()
+                code[:2] = [f"x87_narrow(c, {self.addr(load, src)}, {self.addr(store, dst)});"]
         out = []
         for a, code, comment in body:
             if a in self.labels:
