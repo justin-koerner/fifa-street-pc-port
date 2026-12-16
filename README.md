@@ -29,7 +29,7 @@ What a player needs: the original game code translated to C and running on Windo
 | Sound | ![85%](https://progress-bar.xyz/85/?width=140&style=for-the-badge) | Software-mixed 5.1 music and hardware voices play on Windows audio with the game's volumes, envelope and filter settings; resampling is linear (the Xbox's method is undocumented), not yet checked by ear |
 | Input | ![85%](https://progress-bar.xyz/85/?width=140&style=for-the-badge) | XInput pads and keyboard (stands in for pad 0); a real pad not yet tested |
 | Saves and settings | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | Save game in `save\`, `fifastreet.ini` (16:9, language) |
-| PC version (no console traces) | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | PC wording in all three languages, keyboard keys instead of pad buttons, neutral pad pictures; own banner pictures still to come |
+| PC presentation | ![95%](https://progress-bar.xyz/95/?width=140&style=for-the-badge) | PC wording in all three languages, keyboard icons and loading diagrams, neutral pad for side selection. Save filenames stay compatible. |
 | Networking | ![100%](https://progress-bar.xyz/100/?width=140&style=for-the-badge) | Nothing to port: the original has no network play (no Xbox network library linked) |
 | **Playable build** | ![40%](https://progress-bar.xyz/40/?width=140&style=for-the-badge) | Plays from the menus through full matches with music and sound; not yet played through by hand |
 

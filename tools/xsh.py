@@ -112,6 +112,28 @@ def encode(d, off, im):
     return bytes(out)
 
 
+def paste_opaque(d, off, left, top, patch):
+    """Insert a rectangular RGB drawing into an opaque swizzled sheet without changing its palette."""
+    w, h = struct.unpack_from("<HH", d, off + 4)
+    pal = off + int.from_bytes(d[off + 1:off + 4], "little")
+    colours = d[pal + 16:pal + 1040]
+    if (d[off] != 0x7b or d[pal] != 0x2a or not d[off + 13] & 0x20 or h & (h - 1)
+            or w < h or w % h or colours[3::4] != b"\xff" * 256 or patch.mode != "RGB"
+            or left < 0 or top < 0 or left + patch.width > w or top + patch.height > h):
+        raise SystemExit(f"entry at {off}: cannot insert opaque drawing")
+    palette = Image.new("P", (1, 1))
+    palette.putpalette(bytes(colours[i + c] for i in range(0, 1024, 4) for c in (2, 1, 0)))
+    pixels = patch.quantize(palette=palette, dither=Image.Dither.NONE).load()
+    bits = h.bit_length() - 1
+    columns = [morton(x % h, 0, bits) + (x // h) * h * h for x in range(left, left + patch.width)]
+    out = bytearray(d)
+    for y in range(patch.height):
+        row = off + 16 + morton(0, top + y, bits)
+        for x, column in enumerate(columns):
+            out[row + column] = pixels[x, y]
+    return bytes(out)
+
+
 def repaint(d, off, im):
     """d with the pixels where im differs from the entry's current picture set to the nearest palette colour;
     the palette and every other pixel stay as they are."""

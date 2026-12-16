@@ -3,18 +3,21 @@
 # file	string index	crc32 of the disc's UTF-16LE string (guard)	replacement (%N and ~N as in the disc string)
 MCENG	4	318acd86	Free more space
 MCENG	8	c418bf07	There is not enough free disk space to save games. You need to free %1 more 16 KB block(s).
+MCENG	9	f1cb6bf4	Loading %1. Please wait.
 MCENG	13	ade2584f	There is not enough free disk space to save games.
 MCENG	17	50c0cd27	Saving %1. Please don't turn off your computer.
 MCENG	22	81c08d93	Deleting %1. Please don't turn off your computer.
 MCENG	26	bc5b0aed	Hard disk
 MCGER	4	5f476546	Mehr Platz freigeben
 MCGER	8	ab49ee21	Nicht genügend freier Speicherplatz, um Spiele zu speichern. Es muss/müssen %1 Block/Blöcke zu 16 KB frei gemacht werden.
+MCGER	9	e815ec91	%1 wird geladen. Bitte warten.
 MCGER	13	6ae8ed0d	Nicht genügend freier Speicherplatz, um Spiele zu speichern.
 MCGER	17	7d069dd0	%1 wird gespeichert. Bitte den Computer nicht ausschalten.
 MCGER	22	6c7477a3	%1 wird gelöscht. Bitte den Computer nicht ausschalten.
 MCGER	26	e91bfc72	Festplatte
 MCFR	4	57a3577c	Libérer de l'espace
 MCFR	8	1a02e2a5	Espace disque insuffisant pour sauvegarder les parties. Vous devez libérer %1 bloc(s) de 16 Ko supplémentaire(s).
+MCFR	9	8f2dca0d	Chargement de %1. Veuillez patienter.
 MCFR	13	c471dd8e	Espace disque insuffisant pour sauvegarder les parties.
 MCFR	17	14625ae9	Sauvegarde de %1 en cours. Ne pas éteindre l'ordinateur.
 MCFR	22	9febf1dc	Suppression de %1. Ne pas éteindre l'ordinateur.

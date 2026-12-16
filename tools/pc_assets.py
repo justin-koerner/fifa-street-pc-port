@@ -6,9 +6,8 @@ Usage:
 
 The keys are drawn here (own artwork, Windows Arial Bold) for the host keyboard mapping in src/runtime/input.c:
 A = Space, B = E, X = Q, Y = R, Back = Esc, Start = Enter, left trigger = Left Shift, right trigger = Left Alt,
-left stick = W A S D, right stick = I J K L. The Xbox pad drawn into the loading banners and the
-pick-sides screen becomes a neutral pad:
-its logo is covered and the coloured face buttons are turned grey (maintainer's choice, 2026-12-15).
+left stick = W A S D, right stick = I J K L. Loading tips show the relevant key or group of keys.
+The pick-sides screen keeps a neutral pad to represent each player.
 The trigger and stick icons come in language frames (L/G/S/I/V = left, R/D/H = right); German shares the
 English frame, so every frame gets the same key (Alt, named alike on German keyboards).
 """
@@ -95,22 +94,20 @@ ICONS = {
     ("f_OPTIONS_i_0500", "65"): ("Alt", (2, 1, 25, 23), 0x4a99afb0),
 }
 
-# pictures with the Xbox pad: (movie, image) -> pad, CRC-32 guard. Logo (x, y, r), face buttons X, Y, B, A (x, y)
-# and their radius, measured in the pictures; the small pad sits at the same place in all seven tip banners
-PADS = {"small": ((199.5, 135, 17), ((240.75, 138.25), (255.75, 124.25), (269.5, 138.75), (255.75, 153)), 8),
-        "large": ((317.5, 177.5, 20), ((367.5, 178), (388.75, 165), (405, 182), (383.75, 195)), 10),
-        "pick sides": ((38.3, 15.8, 6.5), ((53.3, 17), (58.8, 11.3), (64.5, 17), (58.8, 22.5)), 3.5)}
-BANNERS = {("f_LOADING_i_0001", "1"): ("small", 0x0f45c57b), ("f_LOADING_i_0002", "1"): ("small", 0xf7f053d2),
-           ("f_LOADING_i_0003", "1"): ("small", 0x57e8fc91), ("f_LOADING_i_0004", "1"): ("small", 0x367c4b7d),
-           ("f_LOADING_i_0005", "1"): ("small", 0x3c7630e2), ("f_LOADING_i_0006", "1"): ("large", 0xc5e00200),
-           ("f_LOADING_i_0007", "1"): ("large", 0xc5e00200), ("f_LOADING_i_0008", "1"): ("small", 0xfdb84741),
-           ("f_LOADING_i_0009", "1"): ("small", 0x89b5ef44), ("f_GAME_i_0100", "19"): ("pick sides", 0xe1d90564),
-           ("f_INGAME_i_1600", "19"): ("pick sides", 0xe1d90564)}
+# The second guard permits upgrading the previous neutral-pad banners in place.
+# Each pair identifies the pixels and palette of image 1 in a loading movie.
+LOADING = {f"f_LOADING_i_{i:04d}": guards for i, guards in enumerate((
+    (0x0f45c57b, 0x5b864e0f), (0xf7f053d2, 0x08d220ee), (0x57e8fc91, 0x128b2e6f),
+    (0x367c4b7d, 0xd4e1cdfc), (0x3c7630e2, 0xad1a9d70), (0xc5e00200, 0x25ef92ac),
+    (0xc5e00200, 0x25ef92ac), (0xfdb84741, 0xa2917a24), (0x89b5ef44, 0xfe12310f),
+), 1)}
+PICK_SIDES = {("f_GAME_i_0100", "19"), ("f_INGAME_i_1600", "19")}
 
 
-def neutral_pad(im, pad, s=4):
-    """im with the pad's logo covered by a dark disc and its face buttons in grey."""
-    (lx, ly, lr), buttons, br = PADS[pad]
+def neutral_pad(im, s=4):
+    """Cover the pick-sides logo and turn its face buttons grey."""
+    lx, ly, lr = 38.3, 15.8, 6.5
+    buttons, br = ((53.3, 17), (58.8, 11.3), (64.5, 17), (58.8, 22.5)), 3.5
     im = im.convert("RGBA")
     mask = Image.new("L", (im.width * s, im.height * s), 0)
     ImageDraw.Draw(mask).ellipse(((lx - lr) * s, (ly - lr) * s, (lx + lr) * s, (ly + lr) * s), fill=255)
@@ -157,38 +154,94 @@ def icon(label, size, box, s=4):
     return im.resize(size, Image.LANCZOS)
 
 
+def loading_banner(img, off, stem):
+    """Draw over the baked-in pad. The movie still draws its own captions and callout lines."""
+    tip = ICONS.get((stem, "9"))
+    left, top, width, height = (94, 88, 208, 162) if tip else (190, 126, 258, 208)
+    panel = Image.new("RGB", (width, height), "#142435")
+    g = ImageDraw.Draw(panel)
+    # Pitch markings behind the keys, clear of the white labels drawn by the game.
+    ink = "#405363"
+    x, y = width // 2, height // 2
+    for i in range(-height, width, 6):
+        g.line((i, 0, i + height, height), fill="#213444")
+    g.rectangle((6, 6, width - 7, height - 7), outline=ink, width=2)
+    g.line((6, y, width - 7, y), fill=ink)
+    g.ellipse((x - 30, y - 30, x + 30, y + 30), outline=ink)
+    for edge, sign in ((6, 1), (height - 7, -1)):
+        for half, depth in ((54, 29), (24, 11)):
+            end = edge + sign * depth
+            g.line([(x - half, edge), (x - half, end), (x + half, end), (x + half, edge)], fill=ink, width=2)
+
+    def place(label, cx, cy, size):
+        half = size // 2
+        cap = icon(label, (size, size), (0, 0, size, size))
+        panel.paste(cap, (cx - left - half, cy - top - half), cap)
+
+    if tip:
+        place(tip[0], 198, 167, 174 if tip[0] in ("WASD", "IJKL") else 120)
+    else:
+        # Coordinates in the 640x480 movie before the PAL vertical stretch.
+        place("shift", 295, 148, 25)
+        place("Alt", 360, 148, 25)
+        place("WASD", 260, 165, 54)
+        place("IJKL", 338, 199, 54)
+        place("Esc", 239, 206, 21)
+        place("Enter", 252, 241, 28)
+        for label, x, y in (("Q", 366, 179), ("R", 389, 166), ("E", 406, 184), ("space", 383, 197)):
+            place(label, x, y, 20)
+        for label, x, y in (("↑", 275, 195), ("←", 261, 208), ("→", 289, 208), ("↓", 275, 221)):
+            place(label, x, y, 15)
+    return xsh.paste_opaque(img, off, left, top, panel)
+
+
 def convert(path):
     d = open(path, "rb").read()
     if bigtool.rebuild(d, {}) != d:
         raise SystemExit(f"{path}: layout not understood, nothing changed")
-    movies = set(MENU) | {m for m, _ in ICONS} | {m for m, _ in BANNERS}
+    movies = set(MENU) | {m for m, _ in ICONS} | set(LOADING) | {m for m, _ in PICK_SIDES}
     new = {}
     for name, offset, size in bigtool.entries(d):
         stem = name[:-4]
-        if stem not in movies or d[offset + 1] != 0xFB:  # not an icon movie, or stored raw = converted already
+        packed = d[offset + 1] == 0xFB
+        if stem not in movies or (not packed and stem not in LOADING):
             continue
-        inner = bigtool.refpack(d[offset:offset + size])
+        inner = d[offset:offset + size]
+        if packed:
+            inner = bigtool.refpack(inner)
         if bigtool.rebuild(inner, {}) != inner:
             raise SystemExit(f"{path} {name}: layout not understood, nothing changed")
         sheet, at, length = next(e for e in bigtool.entries(inner) if e[0].endswith(".xsh"))
         img = inner[at:at + length]
         for entry, off in xsh.entries(img):
             w, h = struct.unpack("<HH", img[off + 4:off + 8])
+            slot = stem, entry.strip()
             if stem in MENU:
                 img = xsh.encode(img, off, icon(MENU[stem], (w, h), (1, 1, 23, 23)))
-            elif (stem, entry.strip()) in BANNERS:
-                pad, crc = BANNERS[stem, entry.strip()]
-                pal = off + int.from_bytes(img[off + 1:off + 4], "little")
-                if zlib.crc32(img[off + 16:off + 16 + w * h] + img[pal + 16:pal + 16 + 1024]) != crc:
-                    raise SystemExit(f"{path} {name} image {entry}: not the expected image, nothing changed")
-                img = xsh.repaint(img, off, neutral_pad(xsh.decode(img, off)[2], pad))
-            elif (stem, entry.strip()) in ICONS:
-                label, box, crc = ICONS[stem, entry.strip()]
-                pal = off + int.from_bytes(img[off + 1:off + 4], "little")
-                if zlib.crc32(img[off + 16:off + 16 + w * h] + img[pal + 16:pal + 16 + 1024]) != crc:
-                    raise SystemExit(f"{path} {name} image {entry}: not the expected image, nothing changed")
+                continue
+            banner = stem in LOADING and slot[1] == "1"
+            if not banner and (not packed or (slot not in PICK_SIDES and slot not in ICONS)):
+                continue
+            pal = off + int.from_bytes(img[off + 1:off + 4], "little")
+            actual = zlib.crc32(img[off + 16:off + 16 + w * h] + img[pal + 16:pal + 1040])
+            if banner:
+                expected = LOADING[stem][0 if packed else 1]
+                if not packed and actual != expected:  # already converted or unknown raw banner
+                    continue
+            elif slot in PICK_SIDES:
+                expected = 0xe1d90564
+            else:
+                label, box, expected = ICONS[slot]
+            if actual != expected:
+                raise SystemExit(f"{path} {name} image {entry}: not the expected image, nothing changed")
+            if banner:
+                img = loading_banner(img, off, stem)
+            elif slot in PICK_SIDES:
+                img = xsh.repaint(img, off, neutral_pad(xsh.decode(img, off)[2]))
+            else:
                 img = xsh.encode(img, off, icon(label, (w, h), box))
-        new[name] = bigtool.rebuild(inner, {sheet: img})
+        if img != inner[at:at + length]:
+            new[name] = bigtool.rebuild(inner, {sheet: img})
     if new:
         tmp = path + ".new"
         open(tmp, "wb").write(bigtool.rebuild(d, new))
