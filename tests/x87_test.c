@@ -7,12 +7,41 @@
 const struct guest_func g_funcs[] = {{0}};
 const unsigned g_nfuncs = 0;
 
+/* Compare the complete result, including the sign and payload, with native x87. */
+static void check_nan_pairs(void)
+{
+    const uint64_t values[] = {0xfff8000000000000ull, 0x7ff8000000000000ull,
+                                0x7ff8000000000001ull, 0xfff8abcdef000000ull};
+    struct cpu c = {0};
+    c.fcw = 0x27f;
+    for (unsigned i = 0; i < 4; i++) {
+        for (unsigned j = 0; j < 4; j++) {
+            double a, b, expected, actual;
+            memcpy(&a, &values[i], sizeof a);
+            memcpy(&b, &values[j], sizeof b);
+#define CHECK_PAIR(fn, op) \
+            __asm { fld a } \
+            __asm { op b } \
+            __asm { fstp expected } \
+            actual = fn(&c, a, b); \
+            assert(memcmp(&actual, &expected, sizeof actual) == 0)
+            CHECK_PAIR(x87_add, fadd);
+            CHECK_PAIR(x87_sub, fsub);
+            CHECK_PAIR(x87_mul, fmul);
+            CHECK_PAIR(x87_div, fdiv);
+#undef CHECK_PAIR
+            assert(!c.fsw);
+        }
+    }
+}
+
 int main(void)
 {
     uint8_t memory[32] = {0};
     struct cpu c = {0};
     g_mem = memory;
     c.fcw = 0x27f;
+    check_nan_pairs();
     unsigned saved = _mm_getcsr();
     _mm_setcsr(0x9fff); /* Dirty host flags and flush-to-zero must not affect the guest. */
     assert(x87_add(&c, 1, 2) == 3 && !c.fsw);

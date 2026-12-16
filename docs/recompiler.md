@@ -46,13 +46,13 @@ The translator recognizes an extended load immediately followed by a double stor
 
 The comparison harness gives matrix routines aligned buffers and valid row indices. It supplies a nonzero timer frequency and divisors where required. For two epilogue entries it reserves the saved registers and local space before dispatch. Both sides see the same return PC, including during stack probing. An invalid or untestable DIFF_ONLY address fails explicitly. These fixtures test valid calls. They do not establish parity for illegal addresses, alignment faults or divide errors.
 
-After the call-frame and conversion fixes, the 40 original targets matched in 3,648 comparisons, with 1,920 random cases skipped. A separate three-case run across 4,236 functions compared 5,482 cases, skipped 7,200 faulting cases and nine looping functions, and reported zero findings. These results cover the cases actually compared. The extreme-vector difference at 0x17e70 remains reproducible with a longer isolated run.
+After the call-frame and conversion fixes, the 40 original targets matched in 3,648 comparisons, with 1,920 random cases skipped. A separate three-case run across 4,236 functions compared 5,482 cases, skipped 7,200 faulting cases and nine looping functions, and reported zero findings. These results cover the cases actually compared.
 
 ### Targeted comparisons (Codex, 2026-12-16)
 
 Use the same command with a positive case count and one of these hexadecimal values for `DIFF_ONLY`.
 
-- 17e70 gets three xyz vectors and a separate 72-byte destination. The default stress inputs can overflow intermediate floats and still expose a NaN sign difference. Set DIFF_BOUNDED_XYZ=1 for coordinates from -128 to just below 128 in steps of 1/256. This is a test range, not a claim about the world bounds.
+- 17e70 gets three xyz vectors and a separate 72-byte destination. The default run starts with a fixed overflow case. Set DIFF_ONLY=17e70 and pass zero random cases to run it alone. Two perpendicular vectors of length 2^64 produce a cross product outside the float range. Normalization then combines quiet NaNs with opposite signs. The runtime keeps the larger significand and breaks ties in favor of the positive sign, as checked against native x87 arithmetic in tests/x87_test.c. Set DIFF_BOUNDED_XYZ=1 for coordinates from -128 to just below 128 in steps of 1/256. This is a test range, not a claim about the world bounds.
 - 1a6a10 uses a list head in the restored data snapshot and a writable node. The first 16 indices are test inputs, not an inferred table size.
 - 23d011, 23d013 and 23d03b need a writable caller frame and two live x87 operands. The harness tests finite values and quiet NaNs with payloads. The runtime keeps the NaN sign and fraction bits representable in binary64 across extended-format loads and stores. The link test checks bitwise round trips, including signed zeros and infinities.
 

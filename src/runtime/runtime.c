@@ -54,6 +54,19 @@ double fld64(struct cpu *c, uint32_t addr)
     return RDF64(addr);
 }
 
+/* SSE2 keeps the first quiet NaN. x87 takes the larger significand,
+   preferring the positive sign when the significands are equal. */
+static inline int prefer_second_nan(double a, double b)
+{
+    uint64_t x, y;
+    const uint64_t quiet = 0x7ff8000000000000ull;
+    memcpy(&x, &a, sizeof x);
+    if ((x & quiet) != quiet) return 0;
+    memcpy(&y, &b, sizeof y);
+    if ((y & quiet) != quiet) return 0;
+    return (y << 1) > (x << 1) || ((y << 1) == (x << 1) && y < x);
+}
+
 /* The six exception bits have the same positions in MXCSR and the x87 status word.
    Isolate one scalar operation so host rendering, mixing and guest SSE cannot contribute
    flags. Keep the existing binary64 precision and translate the guest rounding control. */
@@ -68,6 +81,7 @@ double fld64(struct cpu *c, uint32_t addr)
     c->fsw |= status & 0x3f
 #define X87_BINARY(name, op) \
     double name(struct cpu *c, double a, double b) { \
+        if (prefer_second_nan(a, b)) return b; \
         X87_BEGIN \
         __asm { op xmm0, b } \
         __asm { movsd a, xmm0 } \

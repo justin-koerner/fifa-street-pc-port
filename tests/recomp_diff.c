@@ -225,8 +225,9 @@ static int run(int argc, char **argv)
         if (only && target != only) continue;
         fprintf(stderr, "%d %08x %d %d\n", fi, target, compared, skipped); /* the last line names the function if the run ends */
         fflush(stderr);
-        /* Prepend a cancellation case without changing the random sequence. */
+        /* Prepend fixed cases without changing the random sequence. */
         int matrix = target == 0x11fae0;
+        int extreme = target == 0x17e70 && !bounded_xyz;
         int pointers = matrix_args(target);
         int clamp = target == 0x2c110 || target == 0x2c160;
         int nan_pair = target == 0x23d011 || target == 0x23d013 || target == 0x23d03b;
@@ -237,14 +238,23 @@ static int run(int argc, char **argv)
                       target == 0x18e0c0 || target == 0x18d540 ||
                       target == 0x1a6a10 || target == 0x1c03dd || target == 0x21ae70 ||
                       target == 0x23a220 || target == 0x23da7c || target == 0x243440 || target == 0x26411c;
-        for (int k = matrix ? -1 : 0; k < cases && !bad; k++) {
+        for (int k = (matrix || extreme) ? -1 : 0; k < cases && !bad; k++) {
             restore(snap_data, snap_scr, snap_stk);
             uint32_t sp = stack_top - 32;
             if (k < 0) {
-                /* (1 - 2^-60) - 1 rounds to zero at 53 bits, -2^-60 at 64 bits. */
                 memset(in_r, 0, sizeof in_r);
-                WRF32((uint32_t)(uintptr_t)scratch + 4, 1.0);
-                WRF32(sp + 4, ldexp(1.0, -60));
+                if (matrix) {
+                    /* (1 - 2^-60) - 1 rounds to zero at 53 bits, -2^-60 at 64 bits. */
+                    WRF32((uint32_t)(uintptr_t)scratch + 4, 1.0);
+                    WRF32(sp + 4, ldexp(1.0, -60));
+                } else {
+                    /* Two perpendicular edges of length 2^64 overflow the float cross product. */
+                    memset(scratch, 0, 48);
+                    WRF32((uint32_t)(uintptr_t)scratch + 4, ldexp(1.0, 64));
+                    WRF32((uint32_t)(uintptr_t)scratch + 16, ldexp(1.0, 64));
+                    WR32(sp + 12, 0);
+                    WR32(sp + 16, 0);
+                }
             } else {
                 for (uint32_t *p = (uint32_t *)scratch; p < (uint32_t *)(scratch + SCRATCH); p++) *p = value();
                 for (int a = 7; a >= 0; a--) WR32(sp + 4 * a, value());
