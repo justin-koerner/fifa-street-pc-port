@@ -6,6 +6,7 @@
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <setjmp.h>
 #include <windows.h>
 
@@ -31,28 +32,67 @@ static int trace;
 static char disc_root[MAX_PATH], data_root[MAX_PATH];
 
 /* ---- global lock: one guest thread runs at a time ----
-   A FIFO ticket lock: a thread that leaves and enters again queues behind the waiting ones. The running
+   The highest-priority waiter runs next, in arrival order for ties. The running
    thread hands over while others wait (kernel_preempt) at kernel calls and at the backward jumps of the
    generated code (PREEMPT in guest.h). The Xbox scheduler preempts; without the hand-over a guest thread
    that never blocks starves timers, DPCs and every other thread (the frontend's message loop 0x1bfe3a
    waits for ticks that the timer thread delivers). */
 #pragma comment(lib, "synchronization.lib")
-static volatile LONG gil_next, gil_serving;
+struct waiter {
+    struct waiter *next;
+    uint32_t thread;
+    CONDITION_VARIABLE turn;
+    int ready;
+};
+static SRWLOCK queue_lock = SRWLOCK_INIT;
+static struct waiter *waiting;
+static int gil_busy;
+static volatile LONG gil_recheck;
+static uint32_t current_kthread(void);
 volatile long g_gil_waiting;
 static LONGLONG gil_since; /* when the running thread got the lock (performance counter) */
 static LONGLONG now_qpc(void) { LARGE_INTEGER t; QueryPerformanceCounter(&t); return t.QuadPart; }
 static void gil_enter(void)
 {
-    LONG my = InterlockedIncrement(&gil_next) - 1, cur;
-    if (gil_serving != my) {
+    AcquireSRWLockExclusive(&queue_lock);
+    if (gil_busy) {
+        struct waiter w = {waiting, current_kthread(), CONDITION_VARIABLE_INIT, 0};
+        waiting = &w;
         InterlockedIncrement(&g_gil_waiting);
-        while ((cur = gil_serving) != my) WaitOnAddress(&gil_serving, &cur, sizeof cur, INFINITE);
-        InterlockedDecrement(&g_gil_waiting);
+        gil_recheck = 1;
+        while (!w.ready) SleepConditionVariableSRW(&w.turn, &queue_lock, INFINITE, 0);
     }
+    gil_busy = 1;
+    ReleaseSRWLockExclusive(&queue_lock);
     gil_since = now_qpc();
 }
-/* a waiter counts itself in g_gil_waiting before it reads gil_serving, both interlocked: no wake is missed */
-static void gil_leave(void) { InterlockedIncrement(&gil_serving); if (g_gil_waiting) WakeByAddressAll((void *)&gil_serving); }
+
+/* Only the current owner reads guest priorities. Timer, DPC and quit callbacks have no
+   guest thread and take precedence over ordinary threads. */
+static int priority(uint32_t thread) { return thread ? (int32_t)RD32(thread + 0x100) : INT_MAX; }
+
+static int gil_release(int higher_only)
+{
+    AcquireSRWLockExclusive(&queue_lock);
+    gil_recheck = 0;
+    struct waiter **best = &waiting;
+    for (struct waiter **p = &waiting; *p; p = &(*p)->next)
+        if (priority((*p)->thread) >= priority((*best)->thread)) best = p; /* oldest tie */
+    struct waiter *w = *best;
+    if (higher_only && (!w || priority(w->thread) <= priority(current_kthread()))) {
+        ReleaseSRWLockExclusive(&queue_lock);
+        return 0;
+    }
+    if (w) {
+        *best = w->next;
+        InterlockedDecrement(&g_gil_waiting);
+        w->ready = 1;
+        WakeConditionVariable(&w->turn);
+    } else gil_busy = 0;
+    ReleaseSRWLockExclusive(&queue_lock);
+    return 1;
+}
+static void gil_leave(void) { gil_release(0); }
 
 /* ---- guest memory: kernel area bump allocator, page allocator for the heap ---- */
 static uint32_t kernel_next = KERNEL_AREA;
@@ -155,6 +195,7 @@ struct gthread {
     jmp_buf exit_jmp;
 };
 static __declspec(thread) struct gthread *self;
+static uint32_t current_kthread(void) { return self ? self->kthread : 0; }
 static struct gthread *dpc_thread; /* context DPC routines run in, under the global lock */
 static volatile LONG live_threads; /* the host exits when the last guest thread ends */
 static HANDLE all_ended;
@@ -440,19 +481,61 @@ static uint64_t k_MmQueryAddressProtect(struct cpu *c) { (void)c; return 4; /* P
 static uint64_t k_MmGetPhysicalAddress(struct cpu *c) { return ARG(0) & 0x0fffffffu; /* low guest addresses double as physical; 0x80000000+ is the physical view */ }
 static uint64_t k_MmClaimGpuInstanceMemory(struct cpu *c) { if (ARG(1)) WR32(ARG(1), 0); return GUEST_MEM_SIZE; }
 
-static uint32_t pool_next, pool_end;
+/* One block size per small-pool page. The 16-byte header holds the next page, size,
+   free list and live count. Only whole-page allocations return page-aligned pointers. */
+static uint32_t pool_pages;
 static uint64_t k_ExAllocatePoolWithTag(struct cpu *c)
 {
-    uint32_t size = (ARG(0) + 15) & ~15u;
+    uint32_t size = ARG(0);
+    if (size > GUEST_MEM_SIZE - HEAP_BASE) return 0;
+    size = size ? (size + 15) & ~15u : 16;
     if (size >= 4096) return mem_alloc(size, 4096);
-    if (pool_next + size + 16 > pool_end) { pool_next = mem_alloc(0x10000, 4096); pool_end = pool_next + 0x10000; }
-    uint32_t a = pool_next + 16;
-    WR32(a - 4, size);
-    pool_next += size + 16;
-    return a; /* shortcut: small blocks are never reused; no small block was asked for in a 7-minute run through menus and matches */
+    uint32_t page = pool_pages;
+    while (page && (RD32(page + 4) != size || !RD32(page + 8))) page = RD32(page);
+    if (!page) {
+        page = mem_alloc(4096, 4096);
+        if (!page) return 0;
+        WR32(page, pool_pages);
+        pool_pages = page;
+        WR32(page + 4, size);
+        WR32(page + 8, page + 16);
+        for (uint32_t a = page + 16; a + 2 * size <= page + 4096; a += size)
+            WR32(a, a + size);
+    }
+    uint32_t block = RD32(page + 8);
+    WR32(page + 8, RD32(block));
+    WR32(page + 12, RD32(page + 12) + 1);
+    memset(g_mem + block, 0, size);
+    return block;
 }
-static uint64_t k_ExFreePool(struct cpu *c) { if (mem_size(ARG(0))) mem_free(ARG(0)); return 0; }
-static uint64_t k_ExQueryPoolBlockSize(struct cpu *c) { uint32_t a = ARG(0); return mem_size(a) ? mem_size(a) : RD32(a - 4); }
+static uint64_t k_ExFreePool(struct cpu *c)
+{
+    uint32_t a = ARG(0), page = a & ~4095u;
+    if (a == page) { mem_free(a); return 0; }
+    uint32_t prev = 0, p = pool_pages;
+    while (p && p != page) { prev = p; p = RD32(p); }
+    if (!p) return STATUS_INVALID_PARAMETER;
+    uint32_t size = RD32(page + 4), offset = a - page;
+    if (offset < 16 || offset + size > 4096 || (offset - 16) % size) return STATUS_INVALID_PARAMETER;
+    for (uint32_t free_block = RD32(page + 8); free_block; free_block = RD32(free_block))
+        if (free_block == a) return STATUS_INVALID_PARAMETER;
+    uint32_t live = RD32(page + 12) - 1;
+    WR32(page + 12, live);
+    if (live) {
+        WR32(a, RD32(page + 8));
+        WR32(page + 8, a);
+    } else {
+        if (prev) WR32(prev, RD32(page));
+        else pool_pages = RD32(page);
+        mem_free(page);
+    }
+    return 0;
+}
+static uint64_t k_ExQueryPoolBlockSize(struct cpu *c)
+{
+    uint32_t a = ARG(0);
+    return (a & 4095) ? RD32((a & ~4095u) + 4) : mem_size(a);
+}
 
 static uint64_t k_RtlInitializeCriticalSection(struct cpu *c)
 {
@@ -565,7 +648,13 @@ static uint64_t k_ObReferenceObjectByHandle(struct cpu *c)
     return STATUS_SUCCESS;
 }
 static uint64_t k_ObfDereferenceObject(struct cpu *c) { (void)c; return 0; }
-static uint64_t k_KeSetBasePriorityThread(struct cpu *c) { uint32_t old = RD32(ARG(0) + 0x100); WR32(ARG(0) + 0x100, ARG(1)); return old; }
+static uint64_t k_KeSetBasePriorityThread(struct cpu *c)
+{
+    uint32_t old = RD32(ARG(0) + 0x100);
+    WR32(ARG(0) + 0x100, ARG(1));
+    gil_recheck = 1;
+    return old;
+}
 static uint64_t k_KeQueryBasePriorityThread(struct cpu *c) { return RD32(ARG(0) + 0x100); }
 
 static uint64_t k_IoCreateSymbolicLink(struct cpu *c)
@@ -1101,14 +1190,16 @@ void kernel_wait_change(volatile long *v, long seen)
 /* hand over to waiting threads once the running one has had its time slice (handing over at every backward
    jump let a waiting thread's busy loop cost the main thread a thread switch per loop iteration: the match
    ran at 14 fps); not inside a DPC or at raised IRQL, which the game uses as a lock */
-#define TIME_SLICE_US 1000 /* shortcut: a host choice, not the Xbox scheduler's quantum and priorities */
+#define TIME_SLICE_US 1000 /* shortcut: retain the host fairness interval until the console quantum is measured */
 void kernel_preempt(void)
 {
     static LONGLONG slice;
     static unsigned checks; /* the clock is read every 64th check: reading it each time cost 8% in a match */
     if (++checks & 63) return;
     if (!slice) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); slice = f.QuadPart * TIME_SLICE_US / 1000000; }
-    if (self && self != dpc_thread && !RD8(self->kpcr + 0x24) && now_qpc() - gil_since >= slice) { gil_leave(); gil_enter(); }
+    if (!self || self == dpc_thread || RD8(self->kpcr + 0x24)) return;
+    int expired = now_qpc() - gil_since >= slice;
+    if ((expired || gil_recheck) && gil_release(!expired)) gil_enter();
 }
 
 void kernel_call(struct cpu *c, uint32_t ord)

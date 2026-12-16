@@ -74,42 +74,89 @@ static DWORD pad_get(DWORD i, XINPUT_STATE *s)
     return ERROR_SUCCESS;
 }
 
+static uint32_t cached_pads;
 static uint32_t connected_pads(void)
 {
     static ULONGLONG last;
-    static uint32_t mask;
     ULONGLONG now = GetTickCount64();
-    if (last && now - last < 1000) return mask; /* XInputGetState on an empty slot is slow; poll once a second */
+    if (last && now - last < 1000) return cached_pads; /* XInputGetState on an empty slot is slow */
     last = now;
-    mask = 0;
+    cached_pads = 0;
     for (DWORD i = 0; i < 4; i++) {
         XINPUT_STATE s;
-        if (pad_get(i, &s) == ERROR_SUCCESS) mask |= 1u << i;
+        if (pad_get(i, &s) == ERROR_SUCCESS) cached_pads |= 1u << i;
     }
-    return mask;
+    return cached_pads;
 }
 
-/* the original XGetDevices/XGetDeviceChanges (0x270579, 0x27059b) only read the type's bitmasks, which the
-   USB stack keeps current on hot-plug; the host keeps the gamepad's current mask instead */
-void xpp_refresh_devices(void) { WR32(GAMEPAD_TYPE, connected_pads()); }
+/* XPP latches changes at +4 until XGetDevices or XGetDeviceChanges consumes them.
+   A removal followed by insertion before the next query must still be visible. */
+static uint32_t pad_handles[4], open_pads, removed_pads;
+static void update_pads(uint32_t mask)
+{
+    uint32_t changed = RD32(GAMEPAD_TYPE) ^ mask;
+    removed_pads |= open_pads & changed & ~mask;
+    WR32(GAMEPAD_TYPE + 4, RD32(GAMEPAD_TYPE + 4) | changed);
+    WR32(GAMEPAD_TYPE, mask);
+}
+void xpp_refresh_devices(void) { update_pads(connected_pads()); }
 
 /* XInitDevices(count, types): starts the USB stack. Host: nothing to start */
 void xpp_init_devices(struct cpu *c) { (void)c; xpp_refresh_devices(); WR32(GAMEPAD_TYPE + 8, 0); }
 
-/* XInputOpen(type, port, slot, polling) -> handle. shortcut: the handle is port + 1, not an XID device
-   object; fine while the game only hands it back to these functions */
+/* One open per device (0x271671). Keep the XID packet and report in guest memory.
+   Windows supplies reports directly, so the USB transfer machinery stays on the host. */
+static unsigned pad_port(uint32_t handle)
+{
+    for (unsigned i = 0; i < 4; i++)
+        if ((open_pads & (1u << i)) && pad_handles[i] == handle) return i;
+    return 4;
+}
+
 void xpp_input_open(struct cpu *c)
 {
     uint32_t port = ARG(1);
-    c->eax = ARG(0) == GAMEPAD_TYPE && port < 4 && (connected_pads() >> port & 1) ? port + 1 : 0;
+    xpp_refresh_devices();
+    DWORD error = 0;
+    if (ARG(0) != GAMEPAD_TYPE) error = ERROR_INVALID_PARAMETER;
+    else if (port >= 4 || ARG(2) == 1 || !(RD32(GAMEPAD_TYPE) & (1u << port))) error = ERROR_DEVICE_NOT_CONNECTED;
+    else if (open_pads & (1u << port)) error = ERROR_SHARING_VIOLATION;
+    if (error) {
+        c->esp -= 8;
+        WR32(c->esp, 0); WR32(c->esp + 4, error);
+        call_guest(c, 0x15b3c7); /* SetLastError in the guest TLS */
+        c->eax = 0;
+        return;
+    }
+    if (!pad_handles[port]) pad_handles[port] = kalloc(0xab);
+    else memset(g_mem + pad_handles[port], 0, 0xab);
+    open_pads |= 1u << port;
+    removed_pads &= ~(1u << port);
+    c->eax = pad_handles[port];
 }
 
-void xpp_input_close(struct cpu *c) { (void)c; }
+void xpp_input_close(struct cpu *c)
+{
+    unsigned port = pad_port(ARG(0));
+    if (port < 4) open_pads &= ~(1u << port);
+}
+
+static int live_pad(unsigned port) { return port < 4 && !(removed_pads & (1u << port)); }
+static int read_pad(unsigned port, XINPUT_STATE *s)
+{
+    if (!live_pad(port)) return 0;
+    if (pad_get(port, s) == ERROR_SUCCESS) return 1;
+    /* Polling an open device can notice removal before the next device scan. */
+    cached_pads &= ~(1u << port);
+    update_pads(cached_pads);
+    return 0;
+}
 
 /* XInputGetCapabilities(h, caps): XDK XINPUT_CAPABILITIES is packed: SubType 0, Reserved 1, In.Gamepad 3
    (0x12 bytes), Out.Rumble 0x15 (left, right motor); pad_ctor reads +0x15/+0x17 for rumble support */
 void xpp_input_get_capabilities(struct cpu *c)
 {
+    if (!live_pad(pad_port(ARG(0)))) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
     uint32_t caps = ARG(1);
     for (uint32_t i = 0; i < 0x19; i++) WR8(caps + i, 0);
     WR8(caps, 1);                                           /* XINPUT_DEVSUBTYPE_GC_GAMEPAD */
@@ -127,20 +174,24 @@ void xpp_input_get_capabilities(struct cpu *c)
 void xpp_input_get_state(struct cpu *c)
 {
     uint32_t h = ARG(0), st = ARG(1);
+    unsigned port = pad_port(h);
     XINPUT_STATE s;
-    if (h < 1 || h > 4 || pad_get(h - 1, &s) != ERROR_SUCCESS) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
+    if (!read_pad(port, &s)) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
     WORD b = s.Gamepad.wButtons;
-    WR32(st, s.dwPacketNumber);
-    WR16(st + 4, b & 0xff);
+    WR32(h + 8, s.dwPacketNumber);
+    uint32_t report = h + 0x14;
+    WR16(report, b & 0xff);
     WORD bits[6] = {XINPUT_GAMEPAD_A, XINPUT_GAMEPAD_B, XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y,
                     XINPUT_GAMEPAD_RIGHT_SHOULDER, XINPUT_GAMEPAD_LEFT_SHOULDER};
-    for (int i = 0; i < 6; i++) WR8(st + 6 + i, b & bits[i] ? 0xff : 0);
-    WR8(st + 0xc, s.Gamepad.bLeftTrigger);
-    WR8(st + 0xd, s.Gamepad.bRightTrigger);
-    WR16(st + 0xe, (uint16_t)s.Gamepad.sThumbLX);
-    WR16(st + 0x10, (uint16_t)s.Gamepad.sThumbLY);
-    WR16(st + 0x12, (uint16_t)s.Gamepad.sThumbRX);
-    WR16(st + 0x14, (uint16_t)s.Gamepad.sThumbRY);
+    for (int i = 0; i < 6; i++) WR8(report + 2 + i, b & bits[i] ? 0xff : 0);
+    WR8(report + 8, s.Gamepad.bLeftTrigger);
+    WR8(report + 9, s.Gamepad.bRightTrigger);
+    WR16(report + 10, (uint16_t)s.Gamepad.sThumbLX);
+    WR16(report + 12, (uint16_t)s.Gamepad.sThumbLY);
+    WR16(report + 14, (uint16_t)s.Gamepad.sThumbRX);
+    WR16(report + 16, (uint16_t)s.Gamepad.sThumbRY);
+    WR32(st, RD32(h + 8));
+    memcpy(g_mem + st + 4, g_mem + report, 18);
     c->eax = ERROR_SUCCESS;
 }
 
@@ -149,11 +200,12 @@ void xpp_input_get_state(struct cpu *c)
    a new send while dwStatus is 997). Windows sets the motors at once, so the request is done on return. */
 void xpp_input_set_state(struct cpu *c)
 {
-    uint32_t h = ARG(0), fb = ARG(1);
-    XINPUT_VIBRATION v = {RD16(fb + 0x42), RD16(fb + 0x44)};
+    unsigned port = pad_port(ARG(0));
+    uint32_t fb = ARG(1);
     XINPUT_STATE s;
-    if (h < 1 || h > 4 || pad_get(h - 1, &s) != ERROR_SUCCESS) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
-    XInputSetState(h - 1, &v); /* the scripted pad has no motors */
+    if (!read_pad(port, &s)) { c->eax = ERROR_DEVICE_NOT_CONNECTED; return; }
+    XINPUT_VIBRATION v = {RD16(fb + 0x42), RD16(fb + 0x44)};
+    if (port || !getenv("FS_PAD")) XInputSetState(port, &v);
     WR32(fb, ERROR_SUCCESS);
     c->eax = ERROR_IO_PENDING_;
 }

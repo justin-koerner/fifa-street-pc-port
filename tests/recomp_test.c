@@ -9,6 +9,10 @@
 void f_00229010(struct cpu *c);
 uint8_t *g_mem;
 
+/* This test runs one guest thread, so a lock handoff would be a bug. */
+volatile long g_gil_waiting;
+void kernel_preempt(void) { abort(); }
+
 typedef uint32_t (__cdecl *djb2_fn)(const char *s, int len);
 
 int main(int argc, char **argv)

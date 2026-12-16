@@ -62,11 +62,13 @@ name and caller, which is how the next missing piece shows up.
 
 - **Threads.** Every guest thread is a host thread with its own `struct cpu`. One global lock lets
   one guest thread run at a time (the Xbox has one CPU); a thread drops it while it waits, sleeps
-  or reads a file. The lock is first come, first served, and the running thread hands it over while
-  others wait, once it has held it for a 1 ms time slice: checked at every kernel call and at every
-  backward jump of the generated code (`PREEMPT()`, the clock is read every 64th time), but not inside a DPC or at raised IRQL. (Handing
-  over at every check let a waiting thread's busy loop cost the main thread a switch per iteration.) This stands in for the Xbox scheduler's preemption; without
-  it the frontend's busy message loop (0x1bfe3a) starved the timer thread whose ticks it waits for.
+  or reads a file. Each handoff selects the waiter with the highest signed base priority increment.
+  Ties go to the oldest waiter. Timer, DPC and quit callbacks take precedence. Higher priority
+  waiters can preempt early. After 1 ms the owner yields even to a lower priority waiter, so a busy
+  guest loop can still make progress on a dependency. This interval is a host policy. The console
+  quantum and dynamic priority adjustments remain unverified. Checks run every 64th preemption
+  point (kernel calls and generated backward jumps with contention), outside DPCs and raised IRQL.
+  Without handoffs the frontend's busy message loop (0x1bfe3a) starved the timer thread it waits for.
   The program ends when the last guest thread ends.
 - **`fs` layout**, as the game reads it: `fs:[0]` exception list, `fs:[4]` stack base,
   `fs:[0x20]` PRCB (= KPCR + 0x28, whose first field is the current thread), `fs:[0x24]` IRQL,
@@ -75,7 +77,8 @@ name and caller, which is how the next missing piece shows up.
   `fs:[4]`.
 - **Memory.** `NtAllocateVirtualMemory`, `MmAllocateContiguousMemory(Ex)` and
   `ExAllocatePoolWithTag` take pages from the allocator; guest addresses double as physical
-  addresses.
+  addresses. Small pool requests share pages by 16-byte size class. Each page keeps its own
+  free list and returns to the page allocator when the last live block is freed.
 - **Objects.** Events and mutants are host events and mutexes behind a handle table. Dispatcher
   objects the game initialises itself (a `KEVENT` passed to `KeWaitForSingleObject`) get a host
   event on first use, keyed by their address.
@@ -195,10 +198,13 @@ hub, controller and memory-unit drivers). The PC has none of that hardware, so t
 points run on Windows XInput instead:
 
 - `XInitDevices` starts nothing. `XGetDevices` and `XGetDeviceChanges` run as shipped; they only read
-  the device type's port bitmasks, and the host keeps the gamepad's "connected" mask current (Windows
-  XInput is polled at most once a second). No memory unit is ever reported.
+  the device type's port bitmasks. The host scans devices once a second and latches changes
+  until the guest consumes them. Polling an open pad can report removal sooner. No memory unit
+  is ever reported.
 - `XInputOpen/Close/GetCapabilities/GetState/SetState` use the XDK structure layouts, checked against
-  the game's callers. The analog face buttons read 0 or 255; Black and White sit on the right and left
+  the game's callers. Each port has one reusable guest handle with a packet number and report.
+  Opening the same device twice fails. A removed device needs a close and reopen before use.
+  The analog face buttons read 0 or 255, and Black and White sit on the right and left
   shoulder buttons (a host mapping, the PC pad has no such buttons). Rumble requests complete at once.
 - While no controller is in port 0, the keyboard plays pad 0 (host mapping): WASD left stick, arrow
   keys d-pad, IJKL right stick, Space A, E B, Q X, R Y, C Black, Z White, Left Shift / Left Alt the
@@ -206,6 +212,10 @@ points run on Windows XInput instead:
   window has the focus; port 0 is looked for a controller once a second.
 - `FS_PAD=ms:buttons,...` scripts pad 0 for test runs without a controller: from `ms` after the first
   poll it holds `buttons` (hex, Windows `XINPUT_GAMEPAD` bits, e.g. `10` START, `1000` A).
+  Scripted pad 0 never sends vibration to a physical controller.
+
+The priority, pool and input changes were developed with AI assistance. The offline kernel
+tests in `scripts\recomp-test.cmd` cover contention, allocation lifetimes and simulated hot-plug.
 
 ## Sound (sound.c)
 
