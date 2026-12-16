@@ -45,13 +45,25 @@ static uint32_t value(void) /* a plausible argument: pointer into scratch, small
 /* shared with the inline assembly: globals only, never ebp-relative */
 static uint32_t in_r[8], out_r[8], target, saved_esp, out_esp;
 static uint8_t fpu_out[108];
+static uint16_t initial_fcw, host_fcw;
+static int two_operands;
+static double operand0, operand1;
 
 static __declspec(naked) void native_call(void)
 {
     __asm {
         pushad
         mov saved_esp, esp
+        fnstcw host_fcw
         fninit
+        fldcw initial_fcw
+        pushfd
+        cmp two_operands, 0
+        je ready
+        fld operand1
+        fld operand0
+    ready:
+        popfd
         mov esp, in_r[16]
         mov eax, in_r[0]
         mov ecx, in_r[4]
@@ -70,6 +82,7 @@ static __declspec(naked) void native_call(void)
         mov out_r[28], edi
         mov out_esp, esp
         fnsave fpu_out
+        fldcw host_fcw
         mov esp, saved_esp
         popad
         ret
@@ -86,13 +99,19 @@ static int run_recomp(void)
 /* a case that runs longer than 3 s ends the run and names the function */
 static volatile DWORD case_start;
 static const char *volatile phase = "";
+static DWORD start_tick(void)
+{
+    /* Zero means idle. Rounding an even tick up makes unsigned elapsed time wrap. */
+    DWORD now = GetTickCount();
+    return now ? now : MAXDWORD;
+}
 static DWORD WINAPI watchdog(void *arg)
 {
     (void)arg;
     for (;;) {
         Sleep(500);
         DWORD t0 = case_start;
-        if (t0 && GetTickCount() - t0 > 3000) {
+        if (t0 && GetTickCount() - t0 > 3000 && case_start == t0) {
             printf("HANG %08x in the %s code\n", target, phase);
             fflush(stdout);
             TerminateProcess(GetCurrentProcess(), 3);
@@ -114,7 +133,8 @@ static double st0_native(void)
     uint64_t mant; uint16_t se;
     memcpy(&mant, fpu_out + 28, 8); memcpy(&se, fpu_out + 36, 2);
     uint32_t e = se & 0x7fff;
-    double v = e == 0x7fff ? NAN : (e == 0 && mant == 0) ? 0.0 : ldexp((double)mant, (int)e - 16383 - 63);
+    double v = e == 0x7fff ? ((mant << 1) ? NAN : INFINITY)
+                            : (e == 0 && mant == 0) ? 0.0 : ldexp((double)mant, (int)e - 16383 - 63);
     return (se & 0x8000) ? -v : v;
 }
 
@@ -159,18 +179,62 @@ static int run(int argc, char **argv)
     setvbuf(stdout, NULL, _IONBF, 0);
     int from = argc > 3 ? atoi(argv[3]) : 0; /* resume after a function that ended the run */
     uint32_t only = getenv("DIFF_ONLY") ? strtoul(getenv("DIFF_ONLY"), NULL, 16) : 0;
+    int bounded_xyz = getenv("DIFF_BOUNDED_XYZ") != NULL;
+    /* Match double's 53-bit significand. Keep FNINIT precision available as a stress test. */
+    initial_fcw = getenv("DIFF_EXTENDED") ? 0x37f : 0x27f;
     for (int fi = from; fi < nf; fi++) {
         int bad = 0;
         target = funcs[fi];
         if (only && target != only) continue;
         fprintf(stderr, "%d %08x %d %d\n", fi, target, compared, skipped); /* the last line names the function if the run ends */
         fflush(stderr);
-        for (int k = 0; k < cases && !bad; k++) {
+        /* Prepend a cancellation case without changing the random sequence. */
+        int matrix = target == 0x11fae0;
+        two_operands = target == 0x23d011 || target == 0x23d013 || target == 0x23d03b;
+        int bounded = matrix || two_operands || target == 0x17e70 || target == 0x1a6a10;
+        for (int k = matrix ? -1 : 0; k < cases && !bad; k++) {
             restore(snap_data, snap_scr, snap_stk);
-            for (uint32_t *p = (uint32_t *)scratch; p < (uint32_t *)(scratch + SCRATCH); p++) *p = value();
-            uint32_t sp = stack_top;
-            for (int a = 0; a < 8; a++) { sp -= 4; *(uint32_t *)(uintptr_t)sp = value(); }
-            for (int r = 0; r < 8; r++) in_r[r] = value();
+            uint32_t sp = stack_top - 32;
+            if (k < 0) {
+                /* (1 - 2^-60) - 1 rounds to zero at 53 bits, -2^-60 at 64 bits. */
+                memset(in_r, 0, sizeof in_r);
+                WRF32((uint32_t)(uintptr_t)scratch + 4, 1.0);
+                WRF32(sp + 4, ldexp(1.0, -60));
+            } else {
+                for (uint32_t *p = (uint32_t *)scratch; p < (uint32_t *)(scratch + SCRATCH); p++) *p = value();
+                for (int a = 7; a >= 0; a--) WR32(sp + 4 * a, value());
+                for (int r = 0; r < 8; r++) in_r[r] = value();
+            }
+            uint32_t base = (uint32_t)(uintptr_t)scratch;
+            if (matrix) {
+                /* Keep the input vector and output matrix inside the restored memory. */
+                WR32(sp, (uint32_t)(uintptr_t)scratch);
+                WR32(sp + 8, (uint32_t)(uintptr_t)scratch + 64);
+            } else if (target == 0x17e70) {
+                /* Three xyz inputs, two scalar words and a 72-byte destination in ECX. */
+                for (int i = 0; i < 3; i++) WR32(sp + 4 * i, base + 16 * i);
+                if (bounded_xyz) {
+                    for (int i = 0; i < 3; i++)
+                        for (int j = 0; j < 3; j++) {
+                            uint32_t addr = base + 16 * i + 4 * j;
+                            WRF32(addr, (int16_t)RD16(addr) / 256.0);
+                        }
+                }
+                in_r[1] = base + 64;
+            } else if (target == 0x1a6a10) {
+                /* Keep both the indexed list head and the inserted node inside the snapshot. */
+                WR32(sp, RD32(sp) & 15);
+                WR32(sp + 4, base + 64);
+            } else if (two_operands) {
+                /* CRT helpers use the caller's frame and consume two live x87 registers.
+                   Exercise both quiet NaNs with payloads and ordinary finite values. */
+                in_r[5] = base + 256;
+                uint64_t bits = 0x7ff8000000000000ull | (RD64(base) & 0x0007ffffffffffffull);
+                memcpy(&operand0, &bits, sizeof bits);
+                operand1 = (double)(int32_t)RD32(base + 4);
+                if (k % 3 == 1) operand1 = -operand0;
+                if (k % 3 == 2) operand0 = (double)(int32_t)RD32(base);
+            }
             in_r[4] = sp; /* esp: points at the arguments; the call pushes the return address */
             static uint8_t dd0[sizeof snap_data], s0[SCRATCH], k0[STACK]; /* this case's start state */
             save(dd0, s0, k0);
@@ -179,16 +243,21 @@ static int run(int argc, char **argv)
             cc.eax = in_r[0]; cc.ecx = in_r[1]; cc.edx = in_r[2]; cc.ebx = in_r[3];
             cc.esp = sp - 4; *(uint32_t *)(uintptr_t)cc.esp = 0; /* return address slot like the native call */
             cc.ebp = in_r[5]; cc.esi = in_r[6]; cc.edi = in_r[7];
-            cc.fcw = 0x37f;
+            cc.fcw = initial_fcw;
+            if (two_operands) { fpush(&cc, operand1); fpush(&cc, operand0); }
             phase = "recompiled";
-            case_start = GetTickCount() | 1;
+            case_start = start_tick();
             int rec_ok = run_recomp();
             case_start = 0;
-            if (!rec_ok) { skipped++; continue; }
+            if (!rec_ok) {
+                if (bounded) { printf("MISMATCH %08x case %d: recompiled code faulted\n", target, k); bad = 1; }
+                else skipped++;
+                continue;
+            }
             save(rec_data, rec_scr, rec_stk);
             restore(dd0, s0, k0);
             phase = "original";
-            case_start = GetTickCount() | 1;
+            case_start = start_tick();
             native_call(); /* a fault here ends the process: the recompiled code did not fault */
             case_start = 0;
             compared++;
@@ -200,22 +269,36 @@ static int run(int argc, char **argv)
             else if (memcmp(rec_data, (void *)(uintptr_t)DATA_LO, sizeof rec_data)) sprintf(why, ".data differs");
             else if (memcmp(rec_scr, scratch, SCRATCH)) {
                 int o = 0; while (rec_scr[o] == scratch[o]) o++;
-                sprintf(why, "scratch differs at +%x", o);
+                sprintf(why, "scratch differs at +%x (%02x vs %02x)", o, scratch[o], rec_scr[o]);
             } else {
                 uint16_t sw; memcpy(&sw, fpu_out + 4, 2);
                 unsigned ntop = (sw >> 11) & 7;
                 if (ntop != cc.top) sprintf(why, "x87 top %u vs %u", ntop, cc.top);
                 else if (ntop == 7) {
                     double a = st0_native(), b = cc.st[7];
-                    if (!(a == b || (a != a && b != b) || fabs(a - b) <= 1e-6 * fabs(a))) sprintf(why, "st0 %g vs %g", a, b);
+                    if (!(a == b || (a != a && b != b) || (isfinite(a) && fabs(a - b) <= 1e-6 * fabs(a))))
+                        sprintf(why, "st0 %g vs %g", a, b);
                 }
             }
             if (*why) {
                 printf("MISMATCH %08x case %d: %s\n", target, k, why);
                 bad = 1;
                 if (only) { /* DIFF_ONLY: show the inputs */
+                    if (target == 0x17e70) {
+                        for (int i = 0; i < 3; i++)
+                            printf("  xyz %08x %08x %08x\n", RD32(base + 16*i), RD32(base + 16*i + 4), RD32(base + 16*i + 8));
+                        uint32_t output;
+                        memcpy(&output, rec_scr + 64, sizeof output);
+                        printf("  output %08x vs %08x\n", RD32(base + 64), output);
+                    }
                     printf("  in  eax %08x ecx %08x edx %08x ebx %08x ebp %08x esi %08x edi %08x\n  args", in_r[0], in_r[1], in_r[2], in_r[3], in_r[5], in_r[6], in_r[7]);
-                    for (int a = 0; a < 8; a++) { uint32_t v = *(uint32_t *)(uintptr_t)(sp + 4 * a); float f; memcpy(&f, &v, 4); printf(" %08x(%g)", v, f); }
+                    /* The native code may reuse its argument slots. */
+                    const uint8_t *args = k0 + (sp - (uint32_t)(uintptr_t)stack_lo);
+                    for (int a = 0; a < 8; a++) {
+                        uint32_t v; float f;
+                        memcpy(&v, args + 4 * a, 4); memcpy(&f, &v, 4);
+                        printf(" %08x(%g)", v, f);
+                    }
                     printf("\n");
                 }
             }

@@ -4,6 +4,45 @@
 #include <stdlib.h>
 #include "guest.h"
 
+double sound_step(struct cpu *c, uint32_t hz);
+
+static int test_f80(void)
+{
+    const uint64_t cases[] = {0, 0x8000000000000000ull, 1, 0x3ff0000000000000ull,
+        0x7ff0000000000000ull, 0xfff0000000000000ull, 0x7ff8123456789abcull, 0xffffffffffffffffull};
+    for (unsigned i = 0; i < sizeof cases / sizeof *cases; i++) {
+        WR64(0x3f00000, cases[i]);
+        wr_f80(0x3f00010, RDF64(0x3f00000));
+        WRF64(0x3f00020, rd_f80(0x3f00010));
+        if (RD64(0x3f00020) != cases[i]) {
+            printf("x87 round trip mismatch at case %u\n", i);
+            return 1;
+        }
+    }
+    puts("x87 round trips: ok");
+    return 0;
+}
+
+/* Compare against the disc's translated XAudioCalculatePitch, before hardware clamping. */
+static int test_pitch(void)
+{
+    struct cpu c = {0};
+    for (unsigned hz = 1000; hz <= 96000; hz++) {
+        c.esp = 0x3ff0000;
+        WR32(c.esp, 0);
+        WR32(c.esp + 4, hz);
+        call_guest(&c, 0x266177);
+        int pitch = (int32_t)c.eax;
+        double step = sound_step(&c, hz);
+        if (fabs(4096.0 * log2(step) - pitch) > 1e-8) {
+            printf("pitch mismatch at %u Hz: guest %d, mixer step %.12g\n", hz, pitch, step);
+            return 1;
+        }
+    }
+    puts("voice pitch: 1000-96000 Hz match");
+    return 0;
+}
+
 static int load_xbe(const char *path)
 {
     FILE *f = fopen(path, "rb");
@@ -44,5 +83,5 @@ int main(int argc, char **argv)
     c.esp -= 4; WR32(c.esp, 0);
     call_guest(&c, 0x229010);
     printf("hash_djb2 via call_guest: %08x, expected %08x: %s\n", c.eax, want, c.eax == want ? "ok" : "MISMATCH");
-    return c.eax != want;
+    return c.eax != want || test_f80() || test_pitch();
 }

@@ -42,7 +42,12 @@ double rd_f80(uint32_t a)
     uint64_t mant = RD64(a);
     uint32_t se = RD16(a + 8), e = se & 0x7fff;
     double v;
-    if (e == 0x7fff) v = (mant << 1) ? NAN : INFINITY;
+    if (e == 0x7fff && (mant << 1)) {
+        /* x87 has an explicit integer bit and 11 more fraction bits than binary64. */
+        uint64_t bits = 0x7ff8000000000000ull | ((mant << 1) >> 12);
+        memcpy(&v, &bits, sizeof v);
+    }
+    else if (e == 0x7fff) v = INFINITY;
     else if (e == 0 && mant == 0) v = 0.0;
     else v = ldexp((double)mant, (int)e - 16383 - 63);
     return (se & 0x8000) ? -v : v;
@@ -53,7 +58,12 @@ void wr_f80(uint32_t a, double v)
     uint64_t mant = 0;
     uint32_t se = signbit(v) ? 0x8000 : 0;
     double m = fabs(v);
-    if (isnan(v)) { mant = 0xc000000000000000ull; se |= 0x7fff; }
+    if (isnan(v)) {
+        uint64_t bits;
+        memcpy(&bits, &v, sizeof bits);
+        mant = 0xc000000000000000ull | (bits << 11);
+        se |= 0x7fff;
+    }
     else if (isinf(v)) { mant = 0x8000000000000000ull; se |= 0x7fff; }
     else if (m != 0.0) {
         int e;
