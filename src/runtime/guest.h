@@ -11,7 +11,7 @@ struct cpu {
     uint32_t fs_base;          /* guest address of the thread block FS points to */
     double st[8];              /* x87 stack (double precision; the original keeps 80-bit temporaries) */
     unsigned top;              /* x87 TOP */
-    uint16_t fsw, fcw;         /* x87 status (C0 C2 C3 used) and control word */
+    uint16_t fsw, fcw;         /* x87 status and control word */
     xmm_t x[8];                /* SSE */
     uint64_t mm[8];            /* MMX */
 };
@@ -42,10 +42,21 @@ void wr_f80(uint32_t a, double v);
 #define ST(i) (c->st[(c->top + (i)) & 7])
 static inline void fpush(struct cpu *c, double v) { c->top = (c->top - 1) & 7; c->st[c->top] = v; }
 static inline void fpop(struct cpu *c) { c->top = (c->top + 1) & 7; }
-static inline void fcom(struct cpu *c, double a, double b) /* sets C0 C2 C3 like FCOM */
+enum { FP_INVALID = 1, FP_DENORMAL = 2, FP_DIVZERO = 4, FP_OVERFLOW = 8, FP_UNDERFLOW = 16, FP_INEXACT = 32 };
+double fld32(struct cpu *c, uint32_t addr);
+double fld64(struct cpu *c, uint32_t addr);
+void fst32(struct cpu *c, uint32_t addr, double v);
+double x87_add(struct cpu *c, double a, double b);
+double x87_sub(struct cpu *c, double a, double b);
+double x87_mul(struct cpu *c, double a, double b);
+double x87_div(struct cpu *c, double a, double b);
+double x87_sqrt(struct cpu *c, double a);
+double x87_round(struct cpu *c, double v);
+double x87_rem(struct cpu *c, double a, double b);
+static inline void fcom(struct cpu *c, double a, double b, int unordered)
 {
-    c->fsw &= ~0x4500;
-    if (a != a || b != b) c->fsw |= 0x4500;
+    c->fsw &= ~0x4700;
+    if (a != a || b != b) c->fsw |= 0x4500 | (unordered ? 0 : FP_INVALID);
     else if (a < b) c->fsw |= 0x0100;
     else if (a == b) c->fsw |= 0x4000;
 }

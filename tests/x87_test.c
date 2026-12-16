@@ -1,0 +1,48 @@
+/* Exercise the translated x87 status helpers without an XBE or game assets. */
+#include <assert.h>
+#include <stdio.h>
+#include <xmmintrin.h>
+#include "guest.h"
+
+const struct guest_func g_funcs[] = {{0}};
+const unsigned g_nfuncs = 0;
+
+int main(void)
+{
+    uint8_t memory[16] = {0};
+    struct cpu c = {0};
+    g_mem = memory;
+    c.fcw = 0x27f;
+    unsigned saved = _mm_getcsr();
+    _mm_setcsr(0x9fff); /* Dirty host flags and flush-to-zero must not affect the guest. */
+    assert(x87_add(&c, 1, 2) == 3 && !c.fsw);
+    assert(x87_div(&c, 1, 3) > 0 && c.fsw == FP_INEXACT);
+    assert(_mm_getcsr() == 0x9fff);
+    _mm_setcsr(saved);
+    WR32(0, 1);
+    assert(fld32(&c, 0) > 0 && c.fsw == (FP_INEXACT | FP_DENORMAL));
+    fcom(&c, 1, 2, 0);
+    assert(c.fsw == (0x100 | FP_INEXACT | FP_DENORMAL));
+    c.fsw = 0;
+    WR64(0, 1);
+    assert(fld64(&c, 0) > 0 && c.fsw == FP_DENORMAL);
+    c.fsw = 0;
+    fst32(&c, 0, ldexp(1.0, -149));
+    assert(RD32(0) == 1 && !c.fsw);
+    fst32(&c, 0, ldexp(1.0, -150));
+    assert(!RD32(0) && c.fsw == (FP_UNDERFLOW | FP_INEXACT));
+    c.fsw = 0;
+    fst32(&c, 0, ldexp(1.0, 128));
+    assert(c.fsw == (FP_OVERFLOW | FP_INEXACT));
+    c.fsw = 0;
+    assert(isinf(x87_div(&c, 1, 0)) && c.fsw == FP_DIVZERO);
+    assert(isnan(x87_sqrt(&c, -1)) && c.fsw == (FP_DIVZERO | FP_INVALID));
+    c.fsw = 0;
+    assert(fist(&c, INFINITY, 32) == INT32_MIN && c.fsw == FP_INVALID);
+    c.fsw = 0;
+    assert(x87_round(&c, 1.5) == 2 && c.fsw == FP_INEXACT);
+    c.fsw = 0;
+    assert(x87_rem(&c, 17, 3) == 2 && c.fsw == 0x300); /* quotient 5 sets C0 and C1 */
+    puts("x87: exception bits, rounding, remainder and host isolation ok");
+    return 0;
+}

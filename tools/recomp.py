@@ -343,13 +343,13 @@ class Func:
         if op.type == x86.X86_OP_REG:
             return f"ST({int(i.reg_name(op.reg)[3])})"
         a = self.addr(i, op)
-        return {4: f"RDF32({a})", 8: f"RDF64({a})", 10: f"rd_f80({a})"}[op.size]
+        return {4: f"fld32(c, {a})", 8: f"fld64(c, {a})", 10: f"rd_f80({a})"}[op.size]
 
     def fdst(self, i, op, val):
         if op.type == x86.X86_OP_REG:
             return f"ST({int(i.reg_name(op.reg)[3])}) = {val};"
         a = self.addr(i, op)
-        return {4: f"WRF32({a}, {val});", 8: f"WRF64({a}, {val});", 10: f"wr_f80({a}, {val});"}[op.size]
+        return {4: f"fst32(c, {a}, {val});", 8: f"WRF64({a}, {val});", 10: f"wr_f80({a}, {val});"}[op.size]
 
     def xmm(self, i, op):
         return f"c->x[{int(i.reg_name(op.reg)[3:])}]"
@@ -661,12 +661,14 @@ class Func:
                 dst, src = (k, "ST(0)") if pop else ("ST(0)", k)
             else:
                 dst, src = self.fsrc(i, ops[0]), self.fsrc(i, ops[1])
-            e = f"{src} {op[1]} {dst}" if op.startswith("r") else f"{dst} {op} {src}"
+            fn = {"+": "x87_add", "-": "x87_sub", "*": "x87_mul", "/": "x87_div"}[op[-1]]
+            lhs, rhs = (src, dst) if op.startswith("r") else (dst, src)
+            e = f"{fn}(c, {lhs}, {rhs})"
             return [f"d = {e}; {dst} = d;"] + (["fpop(c);"] if pop else [])
         if m in ("fcom", "fcomp", "fcompp", "fucom", "fucomp", "fucompp", "ftst"):
             src = "0.0" if m == "ftst" else (self.fsrc(i, ops[0]) if ops else "ST(1)")
             npop = 2 if m.endswith("pp") else (1 if m.endswith("p") else 0)
-            return [f"fcom(c, ST(0), {src});"] + ["fpop(c);"] * npop
+            return [f"fcom(c, ST(0), {src}, {int(m.startswith('fu'))});"] + ["fpop(c);"] * npop
         if m in ("fcomi", "fcompi", "fucomi", "fucompi"):
             out = [f"d = ST(0); d2 = {self.fsrc(i, ops[0])};",
                    "zf = d == d2 || d != d || d2 != d2; pf = d != d || d2 != d2; cf = d < d2 || pf; sf = of = 0;"]
@@ -684,10 +686,10 @@ class Func:
             return ["c->fsw &= 0x7f00;"]
         if m == "fninit":
             return ["c->top = 0; c->fsw = 0; c->fcw = 0x37f;"]
-        unary = {"fchs": "-ST(0)", "fabs": "fabs(ST(0))", "fsqrt": "sqrt(ST(0))", "f2xm1": "exp2(ST(0)) - 1.0",
-                 "frndint": "fround(c, ST(0))", "fscale": "fscale(ST(0), ST(1))", "fprem": "fmod(ST(0), ST(1))"}
+        unary = {"fchs": "-ST(0)", "fabs": "fabs(ST(0))", "fsqrt": "x87_sqrt(c, ST(0))", "f2xm1": "exp2(ST(0)) - 1.0",
+                 "frndint": "x87_round(c, ST(0))", "fscale": "fscale(ST(0), ST(1))", "fprem": "x87_rem(c, ST(0), ST(1))"}
         if m in unary:
-            return [f"ST(0) = {unary[m]};"] + (["c->fsw &= ~0x400;"] if m == "fprem" else [])
+            return [f"ST(0) = {unary[m]};"]
         # the trigonometric instructions leave |x| >= 2^63 unchanged and set C2 instead
         trig = {"fsin": "ST(0) = sin(d);", "fcos": "ST(0) = cos(d);", "fptan": "ST(0) = tan(d); fpush(c, 1.0);",
                 "fsincos": "ST(0) = sin(d); fpush(c, cos(d));"}

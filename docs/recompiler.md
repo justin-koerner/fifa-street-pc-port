@@ -16,7 +16,7 @@ Goal: translate the x86 code of the user's own `default.xbe` into C at build tim
 - **Host-provided functions**: the few functions that program Xbox hardware directly are left out (`HOST_FUNCS` in `tools/recomp.py`) and implemented by the runtime, see [runtime.md](runtime.md).
 - **Flags**: ZF, SF, CF, OF and PF are C locals. A liveness pass over each function emits only the flags a later instruction can read (conditional jumps, `setcc`, `cmovcc`, `adc`/`sbb`, `lahf`, `pushfd`); calls and returns end liveness.
 - **Sub-registers and sizes**: 8-, 16- and 32-bit operands with the x86 flag rules per size; partial register writes keep the other bits.
-- **x87**: the stack is `double st[8]` with a TOP index; `fnstsw` builds the status word from C0/C2/C3 and TOP, so the compiler's `fnstsw ax; test ah, ...` and `sahf` compare idioms work unchanged. Integer stores round per the FCW rounding field. 80-bit loads and stores convert to and from double (`rd_f80`, `wr_f80`).
+- **x87**: the stack is `double st[8]` with a TOP index; `fnstsw` builds the status word from sticky exception flags, condition codes and TOP, so the compiler's `fnstsw ax; test ah, ...` and `sahf` compare idioms work unchanged. Integer stores round per the FCW rounding field. 80-bit loads and stores convert to and from double (`rd_f80`, `wr_f80`).
 - **SSE/MMX**: the Xbox CPU is a Pentium III, so SSE is single precision only; MMX operations are helpers in `src/runtime/runtime.c`.
 - **Privileged or unknown instructions** (`in`, `cli`, `int3` padding reached through fall-through, ...) become `host_trap(c, addr, text)`, which stops the game: the translation ends the function there, and carrying on would leave the caller's registers and stack wrong. `report.txt` in the build directory lists every site. `wbinvd` (cache flush) and `out` (port writes in the XDK's hardware set-up) have nothing to do on a PC and translate to nothing; `in` reads through `host_port_in`, which answers 0 (the only port read reached is the field-parity bit in the D3D vblank handler).
 - **The Direct3D, sound and input sections** (D3D 0x2500c0-0x263ae0, DSOUND 0x265ec0-0x26f2d4, XPP 0x26f2e0-0x277164): every function there becomes `f_X(c) { lib_call(c, X); }`, and its translation is kept as `o_X`; `table.c` lists the `o_` functions for the host layer (see [runtime.md](runtime.md)).
@@ -26,7 +26,7 @@ Goal: translate the x86 code of the user's own `default.xbe` into C at build tim
 
 ## Building
 - `scripts\recomp-build.cmd <default.xbe>`: translates every function (`tools/recomp.py --all`), compiles the C with MSVC x86 and links it twice: with `tests/recomp_link.c`, which maps the XBE sections and calls `hash_djb2` through the dispatch table, and with the loader and kernel shim into `fifastreet.exe`, which carries the XBE as an embedded resource (`runtime.md`). `scripts\setup.cmd <iso> [dir]` runs all of it from the disc image and keeps only the exe and the game files.
-- `scripts\recomp-test.cmd <default.xbe>` runs the single-function comparison, offline mixer and kernel tests.
+- `scripts\recomp-test.cmd <default.xbe>` runs the single-function comparison and offline x87, mixer and kernel tests.
 
 ## Verification
 - `tests/recomp_test.c` runs the original bytes of `hash_djb2` next to the generated C (28 inputs).
@@ -37,6 +37,10 @@ Goal: translate the x86 code of the user's own `default.xbe` into C at build tim
 The default test sets the native and guest control words to `0x027f` so native arithmetic rounds to the same 53 significand bits as the translator's doubles. The native exponent range is still wider. Set `DIFF_EXTENDED=1` to stress the translation against the old `fninit` setting (`0x037f`, 64 significand bits). The test setting does not establish the control word on console hardware.
 
 Set `DIFF_ONLY=11fae0` and run `scripts\recomp-diff.cmd <default.xbe> 0` for the fixed cancellation case alone. It runs before random inputs as case -1. With 53 bits, subtracting 2^-60 from 1 rounds back to 1. With 64 bits, the difference survives the next subtraction and the output at +0x14 differs. The extended mode should report this mismatch. Both modes use separate scratch buffers for the input vector and output matrix. The test stops at the first mismatch per function, so the count of failing functions cannot measure a per-case failure rate.
+
+### x87 status checks
+
+With the 2026-12-16 translation, all 29 former low-bit failures matched at their original isolated case indices. The fixed-seed runs compared 832 cases and skipped 1,920 invalid random inputs. The broad run still had 14 findings, including a different low-bit mismatch at 0x2c110. Counts vary as the harness restarts after faults. The comparison still checks the entire EAX register.
 
 ### Targeted comparisons (Codex, 2026-12-16)
 
@@ -63,7 +67,7 @@ This investigation and the regression test used AI assistance and were checked l
 - The test found and fixed three translation errors: `fxch` swapped the wrong register, `fsin`/`fcos`/`fptan`/`fsincos` must leave |x| >= 2^63 unchanged and set C2, and `fscale` overflowed its exponent.
 
 ## Known limits
-- x87 exception flags (status word bits 0-5) are not modelled. 0x23be61 and 0x23c8f4 differ in stack-fault results when random input calls them with an empty x87 stack. 0x23da7c raises exceptions on purpose. The precision flag checks at 0x23d1b2 and 0x240de5 are behind a check that the precision exception is unmasked. Both test settings and the runtime's initial guest control word (`0x037f`) mask it.
+- x87 status bits 0-5 accumulate across operations. Scalar arithmetic, square root and float stores isolate MXCSR and use the guest rounding direction. Float loads detect denormals before widening. The translation still has binary64 range and precision limits. Transcendental flags, unmasked exceptions and full C1 rounding behavior are incomplete. 0x23be61 and 0x23c8f4 differ in stack-fault results when random input calls them with an empty x87 stack. 0x23da7c raises exceptions on purpose. The precision flag checks at 0x23d1b2 and 0x240de5 are behind a check that the precision exception is unmasked. Both test settings and the runtime's initial guest control word (`0x037f`) mask it.
 - x87 values are doubles, not 80-bit; precision control in the FCW is ignored.
 - `call_guest` only finds function starts; a computed jump into the middle of a function is logged (and stops `fifastreet.exe`, where it would corrupt the stack).
 - SEH via `FS:[0]` is translated as plain memory accesses; exception dispatch itself is a later runtime task.

@@ -37,6 +37,91 @@ uint64_t host_rdtsc(void) { return __rdtsc(); }
    (0x2594ad), whose bit 5 tells the interlaced field; the PC has no such port and reads 0 (unverified) */
 uint32_t host_port_in(uint32_t port) { (void)port; return 0; }
 
+/* Inspect the source format before widening. A subnormal float becomes a normal double. */
+double fld32(struct cpu *c, uint32_t addr)
+{
+    uint32_t bits = RD32(addr) & 0x7fffffffu;
+    if (bits && bits < 0x00800000u) c->fsw |= FP_DENORMAL;
+    if (bits > 0x7f800000u && bits < 0x7fc00000u) c->fsw |= FP_INVALID;
+    return RDF32(addr);
+}
+
+double fld64(struct cpu *c, uint32_t addr)
+{
+    uint64_t bits = RD64(addr) & 0x7fffffffffffffffull;
+    if (bits && bits < 0x0010000000000000ull) c->fsw |= FP_DENORMAL;
+    if (bits > 0x7ff0000000000000ull && bits < 0x7ff8000000000000ull) c->fsw |= FP_INVALID;
+    return RDF64(addr);
+}
+
+/* The six exception bits have the same positions in MXCSR and the x87 status word.
+   Isolate one scalar operation so host rendering, mixing and guest SSE cannot contribute
+   flags. Keep the existing binary64 precision and translate the guest rounding control. */
+#define X87_BEGIN \
+    unsigned saved, status, mode = 0x1f80u | ((c->fcw & 0xc00u) << 3); \
+    __asm { stmxcsr saved } \
+    __asm { ldmxcsr mode } \
+    __asm { movsd xmm0, a }
+#define X87_END \
+    __asm { stmxcsr status } \
+    __asm { ldmxcsr saved } \
+    c->fsw |= status & 0x3f
+#define X87_BINARY(name, op) \
+    double name(struct cpu *c, double a, double b) { \
+        X87_BEGIN \
+        __asm { op xmm0, b } \
+        __asm { movsd a, xmm0 } \
+        X87_END; \
+        return a; \
+    }
+
+X87_BINARY(x87_add, addsd)
+X87_BINARY(x87_sub, subsd)
+X87_BINARY(x87_mul, mulsd)
+X87_BINARY(x87_div, divsd)
+
+double x87_sqrt(struct cpu *c, double a)
+{
+    X87_BEGIN
+    __asm { sqrtsd xmm0, xmm0 }
+    __asm { movsd a, xmm0 }
+    X87_END;
+    return a;
+}
+
+void fst32(struct cpu *c, uint32_t addr, double a)
+{
+    uint32_t bits;
+    X87_BEGIN
+    __asm { cvtsd2ss xmm0, xmm0 }
+    __asm { movd bits, xmm0 }
+    X87_END;
+    WR32(addr, bits);
+}
+#undef X87_BINARY
+#undef X87_END
+#undef X87_BEGIN
+
+double x87_rem(struct cpu *c, double a, double b)
+{
+    /* FPREM can return a partial remainder. The guest tests C2 and repeats. */
+    uint8_t env[28];
+    uint16_t sw;
+    __asm {
+        fnstenv env
+        fnclex
+        fld b
+        fld a
+        fprem
+        fnstsw sw
+        fstp a
+        fstp st(0)
+        fldenv env
+    }
+    c->fsw = (c->fsw & ~0x4700) | (sw & 0x473f);
+    return a;
+}
+
 double rd_f80(uint32_t a)
 {
     uint64_t mant = RD64(a);
@@ -92,15 +177,26 @@ double fscale(double a, double b)
     return ldexp(a, e > 100000 ? 100000 : e < -100000 ? -100000 : (int)e); /* beyond double range either way */
 }
 
-static int64_t to_int(double r, int bits)
+double x87_round(struct cpu *c, double v)
+{
+    double r = fround(c, v);
+    if (!isnan(v) && r != v) c->fsw |= FP_INEXACT;
+    return r;
+}
+
+static int64_t store_int(struct cpu *c, double v, double r, int bits)
 {
     double lim = ldexp(1.0, bits - 1);
-    if (r != r || r >= lim || r < -lim) return bits == 64 ? INT64_MIN : -(int64_t)lim;
+    if (!(r >= -lim && r < lim)) {
+        c->fsw |= FP_INVALID;
+        return bits == 64 ? INT64_MIN : -(int64_t)lim;
+    }
+    if (r != v) c->fsw |= FP_INEXACT;
     return (int64_t)r;
 }
 
-int64_t fist(struct cpu *c, double v, int bits) { return to_int(fround(c, v), bits); }
-int64_t ftrunc_int(struct cpu *c, double v, int bits) { (void)c; return to_int(trunc(v), bits); }
+int64_t fist(struct cpu *c, double v, int bits) { return store_int(c, v, fround(c, v), bits); }
+int64_t ftrunc_int(struct cpu *c, double v, int bits) { return store_int(c, v, trunc(v), bits); }
 
 void fxam(struct cpu *c)
 {
