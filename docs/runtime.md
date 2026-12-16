@@ -222,7 +222,16 @@ What is heard comes from one audio thread that stands in for the APU. Every 10 m
 block of the ring (6 channels, 48 kHz, 16-bit PCM; channel i on mix bin i, as the game routes it with
 `SetMixBins` at 0x174ee3) and adds every playing hardware voice. The game creates 176 of those at 0x174bbd:
 mono Xbox ADPCM (36-byte blocks, 64 samples per block from the format's `wSamplesPerBlock`) or 16-bit PCM.
-A voice plays at its `SetFrequency` rate (24 kHz for the menu sounds) and goes to the speaker bins with
+`SetFrequency` selects a [voice pitch](https://xboxdevwiki.net/APU) in steps of 1/4096 octave.
+The host rounds the normalized rate to float, applies the guest rounding mode to the logarithmic
+pitch, clamps it to the voice range and computes the resulting source frames per output frame.
+A zero frequency restores the buffer format rate. The six-channel output ring stays at 48 kHz.
+`SetLoopRegion` specifies byte offsets and lengths. The mixer converts both endpoints to frames,
+wraps fractional positions within the region and interpolates across the seam. One-shot playback
+uses the full buffer. The pitch calculation and loop boundaries were checked against the disc
+with AI assistance. The MCPX interpolation filter itself remains unverified.
+
+Each voice goes to the speaker bins with
 the volumes from `SetMixBins` and `SetMixBinVolumes` (1/100 dB, -10000 silent); the game pans itself,
 e.g. the two halves of a stereo sound go to bins 0 and 1. Bins above 5 are effect sends and are dropped,
 the bin numbers are the XDK's speaker ids. The block goes to Windows audio (`waveOut`, 5.1, mixed down by

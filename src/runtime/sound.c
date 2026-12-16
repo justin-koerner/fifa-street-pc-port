@@ -9,6 +9,7 @@
    the sound card. Without an audio device the thread keeps the same clock with Sleep. */
 #include <windows.h>
 #include <mmreg.h>
+#include <dsound.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,7 +26,9 @@
 enum { PLAYING = 1, LOOPING = 2, PAUSED = 4 };
 struct buf {
     unsigned adpcm, ch, spb;  /* Xbox ADPCM (tag 0x69, 36-byte blocks of spb samples) or 16-bit PCM */
-    uint32_t data, bytes, freq, flags;
+    uint32_t data, bytes, freq, format_rate, flags;
+    unsigned loop_start, loop_end; /* frames, exclusive end, zero means full buffer */
+    double step;              /* source frames per output frame, after pitch quantization */
     double pos;               /* in frames */
     float gain[BINS];         /* per speaker bin, from SetMixBins / SetMixBinVolumes */
     int cached;               /* ADPCM block decoded into dec, -1 none */
@@ -41,8 +44,22 @@ static FILE *dump;            /* FS_SOUND_DUMP=file: the bytes sent to Windows a
 static void put(uint32_t out, uint32_t v) { if (out) WR32(out, v); }
 /* buffer object: a zeroed guest block (a call through its null vtable faults visibly), our index at +4 */
 static struct buf *B(uint32_t obj) { return &bufs[RD32(obj + 4)]; }
-static unsigned frames(const struct buf *b) { return b->adpcm ? b->bytes / 36 * b->spb : b->bytes / (2 * b->ch); }
+static unsigned byte_frame(const struct buf *b, uint32_t bytes) { return b->adpcm ? bytes / 36 * b->spb : bytes / (2 * b->ch); }
+static unsigned frames(const struct buf *b) { return byte_frame(b, b->bytes); }
 static uint32_t frame_bytes(const struct buf *b, uint32_t f) { return b->adpcm ? f / b->spb * 36 : f * 2 * b->ch; }
+
+/* MCPX pitch has 4096 units per octave. XAudioCalculatePitch rounds the normalized
+   rate to float before taking the logarithm, then rounds using the guest x87 mode. */
+double sound_step(struct cpu *c, uint32_t hz)
+{
+    if (hz == RATE) return 1.0;
+    float ratio = (float)((double)hz * (1.0f / RATE));
+    double pitch = fround(c, 4096.0 * log2(ratio));
+    /* Voice pitch limits applied before the hardware write (0x26a08f). */
+    if (pitch < -32767) pitch = -32767;
+    if (pitch > 8191) pitch = 8191;
+    return exp2(pitch / 4096.0);
+}
 
 /* Xbox ADPCM block (mono): sample 0 (int16), step index, reserved, then 4-bit IMA codes, low nibble first.
    The header sample is the block's first sample and the codes give the next spb - 1 (64 per block from the
@@ -80,12 +97,17 @@ static int sample(struct buf *b, unsigned f)
     return b->dec[f % b->spb];
 }
 
+static void wrap_voice(struct buf *b, unsigned end)
+{
+    b->pos = b->loop_start + fmod(b->pos - end, end - b->loop_start);
+}
+
 /* one output block: the ring's frames (channel i on bin i, as SetMixBins at 0x174ee3 routes it), then every
    playing voice added. The one envelope the game sets (SetEG at 0x174c75: attack mode, sustain 0xff, all times
    0) changes nothing, so it needs no code. SetFilter (DLS2 low-pass, only from 0x178b88) got only cutoff 0xffff
    in a run through boot, menus and a match; clamped to 0x1fe0 its entry in the table at 0x2a5830 (0x1000 per
    octave) is one past the top, 0x10000 stored as 0: read as the filter fully open (the APU's meaning of 0 is
-   unverified), so no code. shortcut: linear resampling */
+   unverified), so no code. shortcut: keep linear interpolation until an MCPX impulse response is available. */
 static void mix(int16_t *o)
 {
     static float acc[BLOCK][BINS];
@@ -101,19 +123,24 @@ static void mix(int16_t *o)
     for (unsigned v = 0; v < nbufs; v++) {
         struct buf *b = &bufs[v];
         if (b == r || !(b->flags & PLAYING) || !b->data || b->ch != 1) continue;
-        unsigned n = frames(b);
-        double step = (double)b->freq / RATE;
+        int loop = b->flags & LOOPING;
+        unsigned n = loop && b->loop_end ? b->loop_end : frames(b);
         for (unsigned i = 0; i < BLOCK; i++) {
             unsigned f = (unsigned)b->pos;
             if (f >= n) {
-                if ((b->flags & LOOPING) && n) { b->pos -= n; f = (unsigned)b->pos; }
-                else { b->flags = 0; b->pos = 0; break; }
+                if (!loop || !n) { b->flags = 0; b->pos = 0; break; }
+                wrap_voice(b, n);
+                f = (unsigned)b->pos;
             }
             double t = b->pos - f;
-            float s = (float)(sample(b, f) * (1 - t) + (f + 1 < n ? sample(b, f + 1) : 0) * t);
+            int first = sample(b, f);
+            int next = f + 1 < n ? sample(b, f + 1) : loop ? sample(b, b->loop_start) : 0;
+            float s = (float)(first * (1 - t) + next * t);
             for (unsigned k = 0; k < BINS; k++) acc[i][k] += s * b->gain[k];
-            b->pos += step;
+            b->pos += b->step;
         }
+        /* A cursor query between blocks must see the wrapped position too. */
+        if (loop && n && b->pos >= n) wrap_voice(b, n);
     }
     LeaveCriticalSection(&lock);
     for (unsigned i = 0; i < BLOCK; i++)
@@ -166,7 +193,7 @@ static void set_bins(struct buf *b, uint32_t m, int clear)
     }
 }
 
-static uint32_t new_buffer(uint32_t desc, uint32_t caller) /* Xbox DSBUFFERDESC {size, flags, bufferBytes, wfx, mixBins, inputMixBin} */
+static uint32_t new_buffer(struct cpu *c, uint32_t desc, uint32_t caller) /* Xbox DSBUFFERDESC {size, flags, bufferBytes, wfx, mixBins, inputMixBin} */
 {
     if (log_sound < 0) { log_sound = getenv("FS_SOUND_LOG") != NULL; mute = getenv("FS_MUTE") != NULL; InitializeCriticalSection(&lock); }
     if (nbufs == sizeof bufs / sizeof *bufs) { fprintf(stderr, "sound: too many buffers\n"); exit(3); }
@@ -177,7 +204,8 @@ static uint32_t new_buffer(uint32_t desc, uint32_t caller) /* Xbox DSBUFFERDESC 
     b->ch = wfx ? RD16(wfx + 2) : 1;
     b->adpcm = wfx && RD16(wfx) == 0x69;
     b->spb = b->adpcm ? RD16(wfx + 18) : 1;
-    b->freq = wfx ? RD32(wfx + 4) : RATE;
+    b->format_rate = b->freq = wfx ? RD32(wfx + 4) : RATE;
+    b->step = sound_step(c, b->freq);
     b->bytes = desc ? RD32(desc + 8) : 0;
     b->cached = -1;
     if (desc) set_bins(b, RD32(desc + 16), 1);
@@ -199,8 +227,8 @@ static uint32_t new_buffer(uint32_t desc, uint32_t caller) /* Xbox DSBUFFERDESC 
 }
 
 void ds_create(struct cpu *c) { put(ARG(1), mem_alloc(32, 16)); c->eax = 0; }                 /* DirectSoundCreate(guid, &ds, unk) */
-void ds_create_buffer(struct cpu *c) { put(ARG(1), new_buffer(ARG(0), RD32(c->esp))); c->eax = 0; }      /* DirectSoundCreateBuffer(desc, &buf) */
-void ds_create_sound_buffer(struct cpu *c) { put(ARG(2), new_buffer(ARG(1), RD32(c->esp))); c->eax = 0; } /* IDirectSound_CreateSoundBuffer(ds, desc, &buf, unk) */
+void ds_create_buffer(struct cpu *c) { put(ARG(1), new_buffer(c, ARG(0), RD32(c->esp))); c->eax = 0; }      /* DirectSoundCreateBuffer(desc, &buf) */
+void ds_create_sound_buffer(struct cpu *c) { put(ARG(2), new_buffer(c, ARG(1), RD32(c->esp))); c->eax = 0; } /* IDirectSound_CreateSoundBuffer(ds, desc, &buf, unk) */
 void ds_download_effects_image(struct cpu *c) { put(ARG(4), 0); c->eax = 0; }             /* (ds, image, size, loc, &desc) */
 void ds_ok(struct cpu *c) { c->eax = 0; }
 
@@ -209,8 +237,25 @@ void ds_set_buffer_data(struct cpu *c) /* (buf, data, bytes) */
     EnterCriticalSection(&lock);
     struct buf *b = B(ARG(0));
     b->flags = 0; b->data = ARG(1); b->bytes = ARG(2); b->pos = 0; b->cached = -1;
+    b->loop_start = b->loop_end = 0;
     LeaveCriticalSection(&lock);
     c->eax = 0;
+}
+void ds_set_loop_region(struct cpu *c) /* (buf, byte offset, byte length), zero length runs to the end */
+{
+    EnterCriticalSection(&lock);
+    struct buf *b = B(ARG(0));
+    uint32_t start = ARG(1), len = ARG(2);
+    c->eax = DSERR_INVALIDCALL;
+    if (start < b->bytes && len <= b->bytes - start) {
+        unsigned first = byte_frame(b, start), end = byte_frame(b, len ? start + len : b->bytes);
+        if (first < end) {
+            b->loop_start = first;
+            b->loop_end = end;
+            c->eax = 0;
+        }
+    }
+    LeaveCriticalSection(&lock);
 }
 void ds_play(struct cpu *c) /* (buf, reserved, reserved, flags): DSBPLAY_LOOPING = 1 */
 {
@@ -245,13 +290,17 @@ void ds_set_current_position(struct cpu *c) /* (buf, byte offset) */
 {
     EnterCriticalSection(&lock);
     struct buf *b = B(ARG(0));
-    b->pos = b->adpcm ? ARG(1) / 36 * b->spb : ARG(1) / (2 * b->ch);
+    b->pos = byte_frame(b, ARG(1));
     LeaveCriticalSection(&lock);
     c->eax = 0;
 }
 void ds_set_frequency(struct cpu *c) /* (buf, Hz) */
 {
-    EnterCriticalSection(&lock); B(ARG(0))->freq = ARG(1); LeaveCriticalSection(&lock);
+    EnterCriticalSection(&lock);
+    struct buf *b = B(ARG(0));
+    b->freq = ARG(1) ? ARG(1) : b->format_rate;
+    b->step = sound_step(c, b->freq);
+    LeaveCriticalSection(&lock);
     c->eax = 0;
 }
 void ds_set_mix_bins(struct cpu *c) /* (buf, DSMIXBINS): the bins it lists, the others silent */

@@ -106,6 +106,7 @@ void ds_get_status(struct cpu *c);
 void ds_get_current_position(struct cpu *c);
 void ds_ok(struct cpu *c);
 void ds_set_buffer_data(struct cpu *c);
+void ds_set_loop_region(struct cpu *c);
 void ds_play(struct cpu *c);
 void ds_stop(struct cpu *c);
 void ds_pause(struct cpu *c);
@@ -138,7 +139,7 @@ static const struct entry entries[] = {
     {0x00266e58, "IDirectSoundBuffer_Stop", 4, ds_stop},
     {0x00266e70, "IDirectSoundBuffer_StopEx", 16, ds_stop},
     {0x00266e94, "IDirectSoundBuffer_Pause", 8, ds_pause},
-    {0x00266eb0, "IDirectSoundBuffer_SetLoopRegion", 12, ds_ok},
+    {0x00266eb0, "IDirectSoundBuffer_SetLoopRegion", 12, ds_set_loop_region},
     {0x00266ed0, "IDirectSoundBuffer_GetStatus", 8, ds_get_status},
     {0x00266eec, "IDirectSoundBuffer_GetCurrentPosition", 12, ds_get_current_position},
     {0x00266f0c, "IDirectSoundBuffer_SetCurrentPosition", 8, ds_set_current_position},
