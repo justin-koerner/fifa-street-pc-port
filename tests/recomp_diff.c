@@ -26,6 +26,7 @@ static const uint32_t funcs[] = {
 #define SCRATCH_BASE 0x30000000u
 #define STACK 0x10000u
 #define MAX_REDRAWS 10     /* per requested case: random inputs drawn again after a fault in the recompiled code */
+#define DATA_END 0x30925cu /* end of .data with its zero-filled tail */
 
 static uint8_t *scratch, *stack_lo;
 static uint8_t snap_data[DATA_HI - DATA_LO], snap_scr[SCRATCH], snap_stk[STACK];
@@ -36,6 +37,7 @@ static uint32_t rng = 12345;
 static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
 
 static int ptr_heavy; /* extra draws when no case got through: a pointer chain needs every link to be a pointer */
+static int fill_globals; /* last round: zero words of .data, globals the game sets at run time, get random values too */
 
 static uint32_t value(void) /* a plausible argument: pointer into scratch, small int, float or noise */
 {
@@ -236,6 +238,18 @@ static int matrix_args(uint32_t va)
     }
 }
 
+/* .text and .rdata read-only, as the XBE flags them (whole pages inside the sections): the per-case restore
+   does not cover them, so a random write there changed the code the original ran next (0x139e00) */
+static void code_writable(int w)
+{
+    DWORD old;
+    if (!VirtualProtect((void *)0x11000, 0x250000 - 0x11000, w ? PAGE_EXECUTE_READWRITE : PAGE_EXECUTE_READ, &old) ||
+        !VirtualProtect((void *)0x278000, 0x2bd000 - 0x278000, w ? PAGE_EXECUTE_READWRITE : PAGE_READONLY, &old)) {
+        fprintf(stderr, "cannot protect the code (error %lu)\n", GetLastError());
+        TerminateProcess(GetCurrentProcess(), 2);
+    }
+}
+
 static int run(int argc, char **argv)
 {
     if (argc < 2) { fprintf(stderr, "usage: recomp_diff <default.xbe> [cases per function] [first index]\n"); return 2; }
@@ -279,8 +293,10 @@ static int run(int argc, char **argv)
         /* Same inputs and memory as a DIFF_ONLY run, whatever ran or restarted before: earlier
            functions may have written below .data, which the per-case restore does not cover. */
         rng = 12345;
-        ptr_heavy = 0;
+        ptr_heavy = fill_globals = 0;
+        code_writable(1);
         memcpy((void *)(uintptr_t)IMG_LO, snap_img, sizeof snap_img);
+        code_writable(0);
         fprintf(stderr, "%d %08x %d %d\n", fi, target, compared, skipped); /* the last line names the function if the run ends */
         fflush(stderr);
         /* Prepend fixed cases without changing the random sequence. */
@@ -317,6 +333,9 @@ static int run(int argc, char **argv)
                 for (uint32_t *p = (uint32_t *)scratch; p < (uint32_t *)(scratch + SCRATCH); p++) *p = value();
                 for (int a = 7; a >= 0; a--) WR32(sp + 4 * a, value());
                 for (int r = 0; r < 8; r++) in_r[r] = value();
+                if (fill_globals)
+                    for (uint32_t *p = (uint32_t *)(uintptr_t)DATA_LO; p < (uint32_t *)(uintptr_t)DATA_END; p++)
+                        if (!*p) *p = value();
             }
             uint32_t base = (uint32_t)(uintptr_t)scratch;
             if (matrix) {
@@ -440,9 +459,11 @@ static int run(int argc, char **argv)
                         bad = 1;
                         continue;
                     }
-                    /* draw new random inputs for this case; twice as often, pointer-heavy, while none got through */
-                    if (k >= 0 && ++redraws < MAX_REDRAWS * cases * (compared == compared_before ? 2 : 1)) k--;
+                    /* draw new random inputs for this case; while none got through, a second round pointer-heavy
+                       and a third one with random globals as well */
+                    if (k >= 0 && ++redraws < MAX_REDRAWS * cases * (compared == compared_before ? 3 : 1)) k--;
                     ptr_heavy = redraws >= MAX_REDRAWS * cases;
+                    fill_globals = redraws >= 2 * MAX_REDRAWS * cases;
                 }
                 continue;
             }

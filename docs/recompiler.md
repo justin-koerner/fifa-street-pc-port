@@ -104,6 +104,12 @@ Cases where the recompiled code faults used to be skipped unchecked. Now the ori
 
 Final run: 10,425 cases compared, 61,929 skipped and checked, 272 never compared, 26 loops; findings 0x196f60 and 0x15320d, both explained above. `recomp-test.cmd` still passes.
 
+### Random globals and read-only code (2026-12-17)
+
+- A function that still has no case through after the pointer-heavy round gets a third round. There, every zero word of `.data` (0x2bdfc0-0x30925c), mostly globals the game sets at run time, also gets a random value. Never compared 272 → 124.
+- That round found an artefact: the original of 0x139e00 executed garbage at 0x2bdfc0. Its callee 0x139870 zeroes `[ecx+0x28]` times 16 bytes at `[ecx+4]`, with both random. The recompiled run overwrote code, and the per-case restore does not cover `.text`, so the original ran the damaged code. `.text` and `.rdata` are now read-only during runs, as the XBE flags them (whole pages inside the sections). A write there faults in both, and 0x139e00 compares.
+- Final run: 10,645 cases compared, 66,598 skipped and checked, 128 never compared (89 near address 0, 39 elsewhere), 27 loops; findings 0x196f60 and 0x15320d.
+
 This work used AI assistance (Claude) and was checked locally against the original binary.
 
 ## Milestones
