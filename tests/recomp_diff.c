@@ -20,14 +20,17 @@ static const uint32_t funcs[] = {
 
 #define IMG_LO 0x10000u
 #define IMG_HI 0x320000u
-#define DATA_LO 0x2bdfc0u /* .data, the image's writable part */
-#define DATA_HI 0x30925cu
+#define DATA_LO 0x2bdfc0u /* .data up to the end of the image: an out-of-range index into a .data table */
+#define DATA_HI IMG_HI    /* writes into DOLBY behind it (0x1a6760), which must be restored and compared too */
 #define SCRATCH 0x20000u   /* bytes of random data the pointers point into */
+#define SCRATCH_BASE 0x30000000u
 #define STACK 0x10000u
+#define MAX_REDRAWS 10     /* per requested case: random inputs drawn again after a fault in the recompiled code */
 
 static uint8_t *scratch, *stack_lo;
 static uint8_t snap_data[DATA_HI - DATA_LO], snap_scr[SCRATCH], snap_stk[STACK];
 static uint8_t rec_data[DATA_HI - DATA_LO], rec_scr[SCRATCH], rec_stk[STACK];
+static uint8_t snap_img[IMG_HI - IMG_LO]; /* the image as loaded: every function starts from it */
 
 static uint32_t rng = 12345;
 static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
@@ -105,10 +108,22 @@ static __declspec(naked) void native_call(void)
 }
 
 static struct cpu cc;
+static DWORD fault_code;
+static uint32_t fault_addr; /* data address of an access violation, else 0 */
+static int fault_filter(EXCEPTION_POINTERS *e)
+{
+    fault_code = e->ExceptionRecord->ExceptionCode;
+    fault_addr = fault_code == EXCEPTION_ACCESS_VIOLATION ? (uint32_t)e->ExceptionRecord->ExceptionInformation[1] : 0;
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+#define TRAP_CODE 0xe0000007u /* host_trap: the original faults there too (divide error, int3, privileged) */
 static int run_recomp(void)
 {
-    __try { call_guest(&cc, target); return 1; }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    g_host_traps = 0;
+    __try { call_guest(&cc, target); }
+    __except (fault_filter(GetExceptionInformation())) { return 0; }
+    if (g_host_traps) { fault_code = TRAP_CODE; fault_addr = 0; return 0; }
+    return 1;
 }
 
 /* a case that runs longer than 3 s ends the run and names the function */
@@ -198,7 +213,10 @@ static int run(int argc, char **argv)
     }
     g_mem = 0; /* guest address == host address */
     if (!load_xbe(argv[1])) return 2;
-    scratch = VirtualAlloc(NULL, SCRATCH, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    memcpy(snap_img, (void *)(uintptr_t)IMG_LO, sizeof snap_img);
+    /* fixed address: the random pointers must be the same in every run, or results differ between runs */
+    scratch = VirtualAlloc((void *)(uintptr_t)SCRATCH_BASE, SCRATCH, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!scratch) { fprintf(stderr, "cannot map scratch at %#x (error %lu)\n", SCRATCH_BASE, GetLastError()); return 2; }
     uint32_t stack_top = (uint32_t)(uintptr_t)stack_lo + STACK - 0x100;
     save(snap_data, snap_scr, snap_stk);
     CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
@@ -220,9 +238,13 @@ static int run(int argc, char **argv)
     initial_fcw = getenv("DIFF_EXTENDED") ? 0x37f : 0x27f;
     native_call(); /* Resolve the exact return PC for routines which read it as data. */
     for (int fi = from; fi < nf; fi++) {
-        int bad = 0;
+        int bad = 0, compared_before = compared, redraws = 0;
         target = funcs[fi];
         if (only && target != only) continue;
+        /* Same inputs and memory as a DIFF_ONLY run, whatever ran or restarted before: earlier
+           functions may have written below .data, which the per-case restore does not cover. */
+        rng = 12345;
+        memcpy((void *)(uintptr_t)IMG_LO, snap_img, sizeof snap_img);
         fprintf(stderr, "%d %08x %d %d\n", fi, target, compared, skipped); /* the last line names the function if the run ends */
         fflush(stderr);
         /* Prepend fixed cases without changing the random sequence. */
@@ -365,7 +387,10 @@ static int run(int argc, char **argv)
             case_start = 0;
             if (!rec_ok) {
                 if (bounded) { printf("MISMATCH %08x case %d: recompiled code faulted\n", target, k); bad = 1; }
-                else skipped++;
+                else {
+                    skipped++;
+                    if (k >= 0 && ++redraws < MAX_REDRAWS * cases) k--; /* draw new random inputs for this case */
+                }
                 continue;
             }
             save(rec_data, rec_scr, rec_stk);
@@ -383,7 +408,9 @@ static int run(int argc, char **argv)
             else if (memcmp(rec_data, (void *)(uintptr_t)DATA_LO, sizeof rec_data)) sprintf(why, ".data differs");
             else if (memcmp(rec_scr, scratch, SCRATCH)) {
                 int o = 0; while (rec_scr[o] == scratch[o]) o++;
-                sprintf(why, "scratch differs at +%x (%02x vs %02x)", o, scratch[o], rec_scr[o]);
+                uint32_t wn, wr, a = o & ~3; /* the aligned word too: a float result shows its value */
+                memcpy(&wn, scratch + a, 4); memcpy(&wr, rec_scr + a, 4);
+                sprintf(why, "scratch differs at +%x (%02x vs %02x, word %08x vs %08x)", o, scratch[o], rec_scr[o], wn, wr);
             } else {
                 uint16_t sw; memcpy(&sw, fpu_out + 4, 2);
                 unsigned ntop = (sw >> 11) & 7;
@@ -418,6 +445,9 @@ static int run(int argc, char **argv)
             }
         }
         bad_funcs += bad;
+        /* every case faulted in the recompiled code: name the last fault so coverage gaps can be grouped */
+        if (!bad && compared == compared_before)
+            printf("UNCOMPARED %08x code %08lx addr %08x\n", target, fault_code, fault_addr);
     }
     printf("%d functions, %d cases compared, %d skipped (recompiled code faulted), %d functions mismatched\n", nf, compared, skipped, bad_funcs);
     return bad_funcs != 0;
@@ -435,6 +465,7 @@ __declspec(dllexport) void diff_main(void)
         WideCharToMultiByte(CP_ACP, 0, wargv[k], -1, argv[k], n, NULL, NULL);
     }
     uint8_t guest_stack[STACK]; /* on the thread stack: SEH refuses to unwind from a foreign stack */
+    memset(guest_stack, 0, sizeof guest_stack); /* functions read past their 8 random arguments: no leftover host data */
     stack_lo = guest_stack;
     rc = run(argc, argv);
     fflush(stdout); fflush(stderr);

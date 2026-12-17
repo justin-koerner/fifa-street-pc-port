@@ -24,9 +24,11 @@ void call_guest(struct cpu *c, uint32_t target)
     c->esp += 4; /* behave like an immediate ret */
 }
 
+int g_host_traps;
 void host_trap(struct cpu *c, uint32_t addr, const char *what)
 {
     (void)c;
+    g_host_traps++;
     fprintf(stderr, "host_trap at %08x: %s\n", addr, what);
     if (g_kernel) exit(7); /* the translation ends the function here: continuing would corrupt the caller */
 }

@@ -67,6 +67,7 @@ double fround(struct cpu *c, double v); /* round per FCW rounding control */
 void call_guest(struct cpu *c, uint32_t target);           /* indirect call/jump to guest code */
 extern void (*g_kernel)(struct cpu *c, uint32_t ordinal);  /* kernel import handler (kernel.c) */
 void host_trap(struct cpu *c, uint32_t addr, const char *what); /* privileged or unsupported instruction */
+extern int g_host_traps; /* host_trap calls so far: without a kernel (tests) host_trap returns, so callers can check */
 void lib_call(struct cpu *c, uint32_t addr);               /* function of the XDK D3D8 or input library: host layer (d3d.c) */
 uint64_t host_rdtsc(void);
 uint32_t host_port_in(uint32_t port);

@@ -6,10 +6,11 @@ import re, subprocess, sys
 
 exe, xbe = sys.argv[1], sys.argv[2]
 cases = sys.argv[3] if len(sys.argv) > 3 else "10"
-start, findings, compared, skipped, endless, total = 0, [], 0, 0, 0, None
+start, findings, uncompared, compared, skipped, endless, total = 0, [], [], 0, 0, 0, None
 while True:
     p = subprocess.run([exe, xbe, cases, str(start)], capture_output=True, text=True)
     out = p.stdout.splitlines()
+    uncompared += [l for l in out if l.startswith("UNCOMPARED")]
     findings += [l for l in out if l.startswith("MISMATCH") or (l.startswith("HANG") and "original" in l)]
     endless += sum(1 for l in out if l.startswith("HANG") and "recompiled" in l)
     m = re.search(r"(\d+) functions, (\d+) cases compared, (\d+) skipped", p.stdout)
@@ -24,7 +25,9 @@ while True:
     if not any(va in l for l in out):
         findings.append(f"FAULT {va}: original code faulted where the recompiled code did not (exit {p.returncode:#x})")
     start = int(idx) + 1
+print("\n".join(uncompared), file=sys.stderr)  # functions where every case faulted: the coverage gaps
 print("\n".join(findings))
 print(f"{total} functions, {compared} cases compared, {skipped} skipped (recompiled code faulted), "
-      f"{endless} functions skipped (recompiled code loops on random input), {len(findings)} functions with findings")
+      f"{endless} functions skipped (recompiled code loops on random input), {len(findings)} functions with findings, "
+      f"{len(uncompared)} functions never compared")
 sys.exit(1 if findings else 0)

@@ -59,6 +59,29 @@ Use the same command with a positive case count and one of these hexadecimal val
 
 This investigation and the regression test used AI assistance and were checked locally against the original binary.
 
+### Coverage and reproducibility (2026-12-16)
+
+Earlier broad runs were not reproducible: two runs of the same build gave different counts and different findings. Three causes, all in the harness:
+- the scratch block came from `VirtualAlloc(NULL, ...)`, so the random pointers changed with the process layout; it is now mapped at 0x30000000;
+- the guest stack was an uninitialized local array, and functions read past their eight random arguments into leftover host data (0x171220 compared or faulted depending on the size of the environment); it is now zeroed;
+- the random sequence and the image carried over from function to function, so a hang or a restart changed every later function's inputs. Each function now starts from the loaded image and the same seed, which also makes a `DIFF_ONLY` run see the same cases as the broad run.
+
+Two final runs, one with a 20,000-character environment variable, gave the same seven findings; 690 and 693 functions never compared. The three that differ (0x175d90, 0x175f30, 0x1791e0) index a table at `[0x2f2d44]` (null in the loaded image) with a random argument times 144, so whether the address hits host memory depends on the process layout. The skipped count also varies, because the watchdog that stops long loops goes by wall-clock time.
+
+Two artefacts are fixed: `host_trap` returns without a kernel, so a divide error caught by the translation (0x1b8760) looked like a clean run while the original faulted; the harness now counts a trap as a fault (`g_host_traps`). And the restored and compared range now runs from `.data` to the end of the image: 0x1a6760 indexes a `.data` table with a 16-bit argument, and an out-of-range index wrote into DOLBY behind `.data`, which leaked into the original's run.
+
+A case whose recompiled run faults now draws new random inputs, up to ten times the requested count per function. `recomp_diff_run.py` lists the functions where every case faulted (`UNCOMPARED`, with the last fault) on stderr and counts them.
+
+Three cases per function, same build, before and after the redraws: functions never compared 1,457 → 693, cases compared 6,087 → 9,738. More cases also reach long loops: functions stopped by the 3 s watchdog rose from 1 to 20, and they are not in the never-compared count, so the gap is 693 + 20 functions. The 693: 393 fault near address 0 (unverified: probably globals still null in a freshly loaded image), 300 at random addresses (pointer chains through random data).
+
+The seven findings of that run, all explained:
+- 0x161514, 0x18cce0 (calls 0x161514), 0x188fe0, 0x263d30, 0x263e2e, 0x26400a fault only in the original: they use aligned SSE memory operations (`movaps`, `movntps`) and the random pointers are only 4-byte aligned. The translation does not check alignment. Input artefact.
+- 0x196f60 (camera set-up with `fpatan`, `fptan`, `fsin`): with an argument of 3.4e31, `atan` yields pi/2 and `tan` of it is -2^65 (0xe0000000) natively against 1.633e16 (0x5a6814b4), which is tan(pi/2) in binary64. The x87 computes transcendentals with a 64-bit significand whatever the precision control; the translation uses doubles. Known precision limit at an ill-conditioned input, not a translation error. This reading is derived from the two values; it was not re-computed with a native `fptan`.
+
+Cases skipped because the recompiled code faulted are not checked at all: a translation error that makes the recompiled code fault where the original would not stays invisible to this test.
+
+This work used AI assistance (Claude) and was checked locally against the original binary.
+
 ## Milestones
 1. One leaf function (`hash_djb2` 0x229010) translates, compiles and matches the original on test inputs. Done.
 2. All functions translate, compile and link; missing pieces become logged stubs. Done, see Status.
