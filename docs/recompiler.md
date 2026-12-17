@@ -80,6 +80,20 @@ The seven findings of that run, all explained:
 
 Cases skipped because the recompiled code faulted are not checked at all: a translation error that makes the recompiled code fault where the original would not stays invisible to this test.
 
+### Aligned pointers and pointer-heavy redraws (2026-12-17)
+
+- Random pointers into scratch are now 16-byte aligned, which removes the six aligned-SSE artefacts above. With only that change: 680 functions never compared, 9,818 cases compared.
+- A function where no case got through after the normal redraws gets as many again, drawn pointer-heavy: four in five values are scratch pointers, the rest small integers. Most near-null faults came from a small integer as one link of a pointer chain (0x11090 faulted at address 6: an argument of 2 plus 4), not from globals still null as guessed above. Never compared 680 → 272 (162 near address 0, 110 at random addresses, 18 of them just past the end of scratch), cases compared 10,422, and 26 functions stopped by the watchdog. All 26 also hang when run alone, so no earlier function causes them; 16 are in XGRPH (0x263b60-0x26591b). Unverified: they are probably loops over random sizes.
+- When the original faults, the harness now names where: a vectored handler prints `native fault <code> at <eip> addr <address>`, and the runner adds it to the `FAULT` line. An unhandled-exception filter was tried first, but after the original of 0x137850 runs on random input, Windows no longer calls it. The cause was not found; the TEB is unchanged.
+- The runner lists the hanging functions on stderr next to the never-compared ones.
+
+Findings of three runs of the same build:
+- 0x196f60: the tan(pi/2) precision limit above.
+- 0x15320d is not a real entry point. It is the tail of 0x153200 after its `cmp`, its `pop ebx` takes the `ebx` that 0x153200 pushed, and nothing in the translated code enters it directly. Called alone, `ret 0xc` returns to an argument, and the original executes scratch (`native fault c0000005 at 30011bf0`), while the C function returns to its caller. Harness artefact.
+- 0x9a460 (one run in three): `[esi+8]` is incremented with `esi` built from random values. When it lands in host memory outside the restored ranges, the recompiled run's increment is still there when the original reads it (eax 0x6f vs 0x6e). It depends on the process layout and does not show when run alone.
+
+Originals on random input also write into host memory that the harness does not restore (0x9a460, 0x137850). This is one more source of run-to-run differences, besides the three layout-dependent functions above. Cases compared in the three runs: 10,415, 10,421 and 10,422; never compared: 272 each time.
+
 This work used AI assistance (Claude) and was checked locally against the original binary.
 
 ## Milestones

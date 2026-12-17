@@ -12,7 +12,9 @@ while True:
     out = p.stdout.splitlines()
     uncompared += [l for l in out if l.startswith("UNCOMPARED")]
     findings += [l for l in out if l.startswith("MISMATCH") or (l.startswith("HANG") and "original" in l)]
-    endless += sum(1 for l in out if l.startswith("HANG") and "recompiled" in l)
+    hangs = [l for l in out if l.startswith("HANG") and "recompiled" in l]
+    uncompared += hangs  # listed with the coverage gaps, counted apart
+    endless += len(hangs)
     m = re.search(r"(\d+) functions, (\d+) cases compared, (\d+) skipped", p.stdout)
     if m:
         total, compared, skipped = int(m[1]), compared + int(m[2]), skipped + int(m[3])
@@ -23,11 +25,13 @@ while True:
     idx, va, n_cmp, n_skip = last[-1].split()
     compared, skipped = compared + int(n_cmp), skipped + int(n_skip)  # counts before the function that ended the run
     if not any(va in l for l in out):
-        findings.append(f"FAULT {va}: original code faulted where the recompiled code did not (exit {p.returncode:#x})")
+        where = [l for l in p.stderr.splitlines() if l.startswith("native fault")]
+        findings.append(f"FAULT {va}: original code faulted where the recompiled code did not (exit {p.returncode:#x})"
+                        + (f", {where[-1]}" if where else ""))
     start = int(idx) + 1
-print("\n".join(uncompared), file=sys.stderr)  # functions where every case faulted: the coverage gaps
+print("\n".join(uncompared), file=sys.stderr)  # the coverage gaps: functions where every case faulted, and hangs
 print("\n".join(findings))
 print(f"{total} functions, {compared} cases compared, {skipped} skipped (recompiled code faulted), "
       f"{endless} functions skipped (recompiled code loops on random input), {len(findings)} functions with findings, "
-      f"{len(uncompared)} functions never compared")
+      f"{len(uncompared) - endless} functions never compared")
 sys.exit(1 if findings else 0)

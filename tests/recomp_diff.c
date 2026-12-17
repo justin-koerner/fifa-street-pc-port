@@ -35,10 +35,14 @@ static uint8_t snap_img[IMG_HI - IMG_LO]; /* the image as loaded: every function
 static uint32_t rng = 12345;
 static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
 
+static int ptr_heavy; /* extra draws when no case got through: a pointer chain needs every link to be a pointer */
+
 static uint32_t value(void) /* a plausible argument: pointer into scratch, small int, float or noise */
 {
-    switch (rnd() % 5) {
-    case 0: case 1: return (uint32_t)(uintptr_t)scratch + (rnd() % (SCRATCH - 0x1000) & ~3u);
+    uint32_t kind = rnd() % 5;
+    if (ptr_heavy && kind != 2) kind = 0;
+    switch (kind) {
+    case 0: case 1: return (uint32_t)(uintptr_t)scratch + (rnd() % (SCRATCH - 0x1000) & ~15u); /* 16: movaps/movntps need it */
     case 2: return rnd() % 16;
     case 3: { float f = (float)((int)(rnd() % 2001) - 1000) / 37.0f; uint32_t u; memcpy(&u, &f, 4); return u; }
     default: return rnd();
@@ -135,6 +139,20 @@ static DWORD start_tick(void)
     DWORD now = GetTickCount();
     return now ? now : MAXDWORD;
 }
+/* a fault in the original code ends the process: name where it happened before it does. A vectored
+   handler, because after random writes of some originals (0x137850) Windows skips the unhandled filter. */
+static LONG WINAPI native_fault(EXCEPTION_POINTERS *e)
+{
+    EXCEPTION_RECORD *x = e->ExceptionRecord;
+    if (strcmp(phase, "original")) return EXCEPTION_CONTINUE_SEARCH;
+    char s[64];
+    DWORD n = (DWORD)wsprintfA(s, "native fault %08lx at %08x addr %08x\n", x->ExceptionCode, (uint32_t)(uintptr_t)x->ExceptionAddress,
+                               x->ExceptionCode == EXCEPTION_ACCESS_VIOLATION ? (uint32_t)x->ExceptionInformation[1] : 0);
+    /* no CRT: random writes of the code under test may have broken its state */
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), s, n, &n, NULL);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 static DWORD WINAPI watchdog(void *arg)
 {
     (void)arg;
@@ -220,6 +238,7 @@ static int run(int argc, char **argv)
     uint32_t stack_top = (uint32_t)(uintptr_t)stack_lo + STACK - 0x100;
     save(snap_data, snap_scr, snap_stk);
     CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
+    AddVectoredExceptionHandler(1, native_fault);
 
     int nf = (int)(sizeof funcs / sizeof *funcs), bad_funcs = 0, compared = 0, skipped = 0;
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -244,6 +263,7 @@ static int run(int argc, char **argv)
         /* Same inputs and memory as a DIFF_ONLY run, whatever ran or restarted before: earlier
            functions may have written below .data, which the per-case restore does not cover. */
         rng = 12345;
+        ptr_heavy = 0;
         memcpy((void *)(uintptr_t)IMG_LO, snap_img, sizeof snap_img);
         fprintf(stderr, "%d %08x %d %d\n", fi, target, compared, skipped); /* the last line names the function if the run ends */
         fflush(stderr);
@@ -389,7 +409,9 @@ static int run(int argc, char **argv)
                 if (bounded) { printf("MISMATCH %08x case %d: recompiled code faulted\n", target, k); bad = 1; }
                 else {
                     skipped++;
-                    if (k >= 0 && ++redraws < MAX_REDRAWS * cases) k--; /* draw new random inputs for this case */
+                    /* draw new random inputs for this case; twice as often, pointer-heavy, while none got through */
+                    if (k >= 0 && ++redraws < MAX_REDRAWS * cases * (compared == compared_before ? 2 : 1)) k--;
+                    ptr_heavy = redraws >= MAX_REDRAWS * cases;
                 }
                 continue;
             }
