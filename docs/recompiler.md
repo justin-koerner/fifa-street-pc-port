@@ -111,6 +111,12 @@ Final run: 10,425 cases compared, 61,929 skipped and checked, 272 never compared
 - The writable library sections D3D, XGRPH, DSOUND and XPP (the pages 0x250000-0x278000 between read-only `.text` and `.rdata`) hold globals. The translated code writes 345 fixed addresses there, for example the D3D state from 0x261140. Like `.data`, they are now restored per case and compared (`library section data differs at <address>`). A temporary flipped byte at 0x261140 was reported. No new finding.
 - Final runs, before and after adding the library sections: 10,645 and 10,653 cases compared, 128 never compared (about 90 near address 0, the rest elsewhere), 27 loops, findings 0x196f60 and 0x15320d. A repeat of each gave the same findings and the same never-compared and looping functions, with 10,644 and 10,652 cases compared (the first repeat with a 20,000-character environment). With 0x15320d set up, the only finding left is 0x196f60 (10,652 compared, same never-compared and looping functions). All 27 loops are in the recompiled code. None is in a fault check: there, an original that runs on where the recompiled code faulted would be a divergence, not a loop.
 
+### Thread precision (2026-12-17)
+
+- The translation rounds every x87 result to binary64, that is 53 bits. The main thread matches: `_cinit` (0x15cb52) calls `_fpmath` (0x239988), which calls `_controlfp(_PC_53, _MCW_PC)` through 0x23cea5. Every `fldcw` in the XBE is in LIBCMT.
+- Other threads start with the Xbox kernel's control word, which is not in the XBE. A temporary hook in the runtime's x87 helpers logged which thread computes where. The run went from boot through a whole match to its end screen. Only the timer thread (0x244404) and the sound mixer (0x175050) did x87 arithmetic. Precision control affects only add, subtract, multiply, divide (including their integer and reversed forms) and square root, and every translated one of those goes through these helpers.
+- At those sites 64 instead of 53 bits could change at most the last bit of a float. In two sound path methods (0x22212b, 0x223042), a tick count converted to milliseconds could also truncate 1 ms apart. The other operations there are exact at either precision. This covers the code that run reached. Both threads get much of their code through function pointers. One sound path method the run did not reach, 0x2227e4, scales seven integers by a computed ratio, and those could also differ by 1.
+
 This work used AI assistance (Claude) and was checked locally against the original binary.
 
 ## Milestones
