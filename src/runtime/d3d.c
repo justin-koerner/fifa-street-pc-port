@@ -117,8 +117,7 @@ void ds_set_mix_bin_volumes(struct cpu *c);
 static void xpp_get_devices(struct cpu *c) { xpp_refresh_devices(); o_00270579(c); }
 static void xpp_get_device_changes(struct cpu *c) { xpp_refresh_devices(); o_0027059b(c); }
 
-/* fn == NULL: logging stub that returns 0 (ponytail: until the entry point is implemented);
-   pop < 0: fn runs the original itself, which pops its arguments */
+/* pop < 0: fn runs the original itself, which pops its arguments */
 struct entry { uint32_t addr; const char *name; int pop; void (*fn)(struct cpu *c); };
 static const struct entry entries[] = {
     {0x00251c50, "CDevice_KickOff", -1, kickoff},
@@ -173,8 +172,7 @@ void lib_call(struct cpu *c, uint32_t addr)
             fprintf(stderr, ") from %08x\n", RD32(c->esp));
         }
         if (e->pop < 0) { e->fn(c); return; }
-        if (e->fn) e->fn(c);
-        else c->eax = 0;
+        e->fn(c);
         c->esp += 4 + e->pop;
         return;
     }
