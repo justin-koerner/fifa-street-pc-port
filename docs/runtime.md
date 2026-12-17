@@ -244,7 +244,28 @@ with AI assistance. The MCPX interpolation filter itself remains unverified.
 Each voice goes to the speaker bins with
 the volumes from `SetMixBins` and `SetMixBinVolumes` (1/100 dB, -10000 silent); the game pans itself,
 e.g. the two halves of a stereo sound go to bins 0 and 1. Bins above 5 are effect sends and are dropped,
-the bin numbers are the XDK's speaker ids. The block goes to Windows audio (`waveOut`, 5.1, mixed down by
+the bin numbers are the XDK's speaker ids. What the game does with them (read from the XBE, 2026-12-17):
+- Every hardware voice is created with sends 0xb and 0xc at -10000.
+- 0x178870 sets bin 0xb of a hardware voice from its group's send level (group +0x64, a float per send,
+  copied from sound data at 0x1722ec) through the dB table at 0x2d3000. Software voices take the same
+  call into the translated software mixer (0x17bde0). At voice start it runs only while the reverb
+  index at 0x2d3cd0 is 0 or more. That index starts at -1, and its only writer (0x1787b0) stores -1
+  again. Nine other references reach 0x178870 (0x1711df, 0x173288, 0x173a43, 0x173ad7, 0x178e26,
+  0x178e41, 0x179540, 0x17cb77, 0x17d1a6); those read loop over the send count (0x2d3214, set to 2
+  at 0xc41eb). Whether any sound data holds a send level above 0 is not checked.
+- The one I3DL2 listener the game sets (0x1787a3, preset at 0x2d3850) has room, reflections and reverb
+  at -10000, which is silent.
+- The four gain effects of the downloaded DSP image (`SetEffectData` from 0x178825 and 0x17884d,
+  effects 1 to 4) are set only during init: the fade they follow (current 0x2f2e3c, target 0x2f2e40) is
+  written nowhere else, so it never moves.
+
+A seven-minute scripted run (`FS_PAD`, from boot through a whole match to its end screen, checked by
+`FS_GRAB` frames) logged every effect-bin entry of every `SetMixBinVolumes` call: there were none, so
+the hardware branch of 0x178870 never ran, including from the send-count loops, which the reverb index
+does not gate. The run also made no listener call and set the effect data only during init. The DSP image itself is not run. Its overall gain on the speaker bins and its reverb
+defaults (used if a send is ever raised before any listener call) are unknown.
+
+The block goes to Windows audio (`waveOut`, 5.1, mixed down by
 Windows). Buffer positions advance only in this thread, so the mixer, the movies and the end of a voice
 follow the sound card; without an audio device the thread keeps the same 10 ms clock with `Sleep`.
 The game's only amplitude envelope (`SetEG` at 0x174c75: sustain 0xff, all times 0) and the envelope release
