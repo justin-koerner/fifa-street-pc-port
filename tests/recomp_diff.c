@@ -311,8 +311,9 @@ static int run(int argc, char **argv)
         int clamp = target == 0x2c110 || target == 0x2c160;
         int nan_pair = target == 0x23d011 || target == 0x23d013 || target == 0x23d03b;
         operands = nan_pair || target == 0x23c8f4 ? 2 : target == 0x23be61 ? 1 : 0;
-        /* These two entries restore an existing frame before returning. */
-        unsigned frame = target == 0x1a49ea ? 36 : target == 0x21e500 ? 4 : 0;
+        /* These entries restore an existing frame before returning (0x15320d, the tail of 0x153200 after
+           its cmp, pops the ebx that 0x153200 pushed). */
+        unsigned frame = target == 0x1a49ea ? 36 : target == 0x21e500 || target == 0x15320d ? 4 : 0;
         int bounded = matrix || operands || pointers >= 0 || frame || clamp || target == 0x17e70 ||
                       target == 0x18e0c0 || target == 0x18d540 ||
                       target == 0x1a6a10 || target == 0x1c03dd || target == 0x21ae70 ||
@@ -387,6 +388,11 @@ static int run(int argc, char **argv)
                 WR32(sp + 16, k & 1);
             } else if (target == 0x21e500) {
                 in_r[2] = base;
+            } else if (target == 0x15320d) {
+                /* Object in ECX, flag byte target in EAX, 32-byte name source as the first argument. */
+                in_r[1] = base;
+                in_r[0] = base + 256;
+                WR32(sp, base + 512);
             } else if (target == 0x1c03dd) {
                 in_r[1] = base;
                 WR32(0x2f1fa8, 1 + RD32(base + 32) % 1000000); /* initialized timer frequency */
