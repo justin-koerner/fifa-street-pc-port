@@ -27,10 +27,13 @@ static const uint32_t funcs[] = {
 #define STACK 0x10000u
 #define MAX_REDRAWS 10     /* per requested case: random inputs drawn again after a fault in the recompiled code */
 #define DATA_END 0x30925cu /* end of .data with its zero-filled tail */
+#define LIB_LO 0x250000u   /* D3D, XGRPH, DSOUND, XPP: writable sections with globals (D3D state at 0x261140 and on), */
+#define LIB_HI 0x278000u   /* the pages between read-only .text and .rdata: restored and compared like .data */
+#define STATE (LIB_HI - LIB_LO + DATA_HI - DATA_LO)
 
 static uint8_t *scratch, *stack_lo;
-static uint8_t snap_data[DATA_HI - DATA_LO], snap_scr[SCRATCH], snap_stk[STACK];
-static uint8_t rec_data[DATA_HI - DATA_LO], rec_scr[SCRATCH], rec_stk[STACK];
+static uint8_t snap_data[STATE], snap_scr[SCRATCH], snap_stk[STACK];
+static uint8_t rec_data[STATE], rec_scr[SCRATCH], rec_stk[STACK];
 static uint8_t snap_img[IMG_HI - IMG_LO]; /* the image as loaded: every function starts from it */
 
 static uint32_t rng = 12345;
@@ -187,11 +190,13 @@ static DWORD WINAPI watchdog(void *arg)
 
 static void save(uint8_t *d, uint8_t *s, uint8_t *k)
 {
-    memcpy(d, (void *)(uintptr_t)DATA_LO, sizeof snap_data); memcpy(s, scratch, SCRATCH); memcpy(k, stack_lo, STACK);
+    memcpy(d, (void *)(uintptr_t)LIB_LO, LIB_HI - LIB_LO); memcpy(d + LIB_HI - LIB_LO, (void *)(uintptr_t)DATA_LO, DATA_HI - DATA_LO);
+    memcpy(s, scratch, SCRATCH); memcpy(k, stack_lo, STACK);
 }
 static void restore(uint8_t *d, uint8_t *s, uint8_t *k)
 {
-    memcpy((void *)(uintptr_t)DATA_LO, d, sizeof snap_data); memcpy(scratch, s, SCRATCH); memcpy(stack_lo, k, STACK);
+    memcpy((void *)(uintptr_t)LIB_LO, d, LIB_HI - LIB_LO); memcpy((void *)(uintptr_t)DATA_LO, d + LIB_HI - LIB_LO, DATA_HI - DATA_LO);
+    memcpy(scratch, s, SCRATCH); memcpy(stack_lo, k, STACK);
 }
 
 static double st0_native(void)
@@ -467,8 +472,7 @@ static int run(int argc, char **argv)
                 }
                 continue;
             }
-            save(rec_data, rec_scr, rec_stk);
-            restore(dd0, s0, k0);
+            save(rec_data, rec_scr, rec_stk);            restore(dd0, s0, k0);
             phase = "original";
             case_start = start_tick();
             native_call(); /* a fault here ends the process: the recompiled code did not fault */
@@ -479,7 +483,11 @@ static int run(int argc, char **argv)
             else if (out_r[0] != cc.eax) sprintf(why, "eax %08x vs %08x", out_r[0], cc.eax);
             else if (out_esp != cc.esp) sprintf(why, "esp delta %d vs %d", (int)(out_esp - sp), (int)(cc.esp - sp));
             else if (out_r[3] != cc.ebx || out_r[5] != cc.ebp || out_r[6] != cc.esi || out_r[7] != cc.edi) sprintf(why, "callee-saved register");
-            else if (memcmp(rec_data, (void *)(uintptr_t)DATA_LO, sizeof rec_data)) sprintf(why, ".data differs");
+            else if (memcmp(rec_data, (void *)(uintptr_t)LIB_LO, LIB_HI - LIB_LO)) {
+                int o = 0; while (rec_data[o] == ((uint8_t *)(uintptr_t)LIB_LO)[o]) o++;
+                sprintf(why, "library section data differs at %08x", LIB_LO + o);
+            }
+            else if (memcmp(rec_data + LIB_HI - LIB_LO, (void *)(uintptr_t)DATA_LO, DATA_HI - DATA_LO)) sprintf(why, ".data differs");
             else if (memcmp(rec_scr, scratch, SCRATCH)) {
                 int o = 0; while (rec_scr[o] == scratch[o]) o++;
                 uint32_t wn, wr, a = o & ~3; /* the aligned word too: a float result shows its value */
