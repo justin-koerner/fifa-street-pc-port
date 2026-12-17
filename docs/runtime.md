@@ -171,7 +171,9 @@ available as `o_<address>`.
     up by guest address. The surface clip (0x200/0x204: x or y in the low 16 bits, width or height in the
     high, as xemu reads them) becomes the D3D8 viewport, and a surface keeps its texture when a later clip on
     it is smaller: after a match the replay draws letterboxed (clip y 115, height 346) into the same frame
-    buffer that was cleared at full height, and a new texture per size lost the picture (black screen).
+    buffer that was cleared at full height, and a new texture per size lost the picture (black screen). The
+    same holds for width: the player editor's head view clips the anti-aliased 1280x576 surface to 1164x476 and
+    back every frame, which left the head editor black until 2026-12-17.
   - blend, depth, stencil, alpha test, cull and colour-mask registers become D3D8 render states (NV2A takes GL
     enums; the stencil method offsets are from xemu). The match uses stencil to clear and to draw a strip only
     once per pixel (NOTEQUAL 1, then REPLACE).

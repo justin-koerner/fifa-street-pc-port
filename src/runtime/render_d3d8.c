@@ -106,7 +106,9 @@ static struct target *find(struct target *list, unsigned n, uint32_t addr, unsig
     struct target *slot = NULL;
     for (unsigned i = 0; i < n; i++) {
         if (list[i].surf && list[i].addr == addr) {
-            if (list[i].w == w && list[i].h >= h) return &list[i]; /* a smaller clip on the same surface */
+            /* a smaller clip on the same surface (the player editor's head view clips the 1280x576 surface to
+               1164x476 and back every frame; recreating it then cleared the scene) */
+            if (list[i].w >= w && list[i].h >= h) return &list[i];
             D3D8CALL0(list[i].surf, ULONG, UNK_Release);
             if (list[i].tex) D3D8CALL0(list[i].tex, ULONG, UNK_Release);
             memset(&list[i], 0, sizeof list[i]);
