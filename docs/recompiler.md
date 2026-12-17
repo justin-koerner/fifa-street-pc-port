@@ -94,6 +94,16 @@ Findings of three runs of the same build:
 
 Originals on random input also write into host memory that the harness does not restore (0x9a460, 0x137850). This is one more source of run-to-run differences, besides the three layout-dependent functions above. Cases compared in the three runs: 10,415, 10,421 and 10,422; never compared: 272 each time.
 
+### Fault check (2026-12-17)
+
+Cases where the recompiled code faults used to be skipped unchecked. Now the original runs on the same input as well. When it returns, that is a finding: `recompiled code faulted (code, addr), the original returned`. A fault in the original cannot be caught by `__try`, because the guest stack lies above the frames that would catch it, and Windows refuses that unwind (`0xc0000029`). So the vectored handler moves the original to a stub in `native_call` instead, which restores the host stack and registers. A hang there counts as a loop on random input.
+
+- Positive control (temporary change, not kept): with the recompiled result forced to "faulted" on 0x9a460, the check reported the original returning in 6 of 62 draws, about the rate at which that function runs through normally.
+- Full runs: no translation finding. One artefact, now excluded: 0x9a4b0 touched a guard page of a host thread's stack (`0x80000001`). The page loses its guard on that first touch, so the original then passes. Faults with that code are not checked.
+- Not covered: a fault the original handles with its own SEH counts as a fault, so such a case is not reported.
+
+Final run: 10,425 cases compared, 61,929 skipped and checked, 272 never compared, 26 loops; findings 0x196f60 and 0x15320d, both explained above. `recomp-test.cmd` still passes.
+
 This work used AI assistance (Claude) and was checked locally against the original binary.
 
 ## Milestones

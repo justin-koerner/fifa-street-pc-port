@@ -1,6 +1,7 @@
 """Runs recomp_diff.exe over all testable functions, restarting after a function that ends the run
 (a fault in the original code only, or a hang), and prints one summary.
-A hang in the recompiled code is a loop that never ends on the random input; it counts as skipped.
+A hang in the recompiled code, or in the original after the recompiled code faulted, is a loop that never
+ends on the random input; it counts as skipped.
 Usage: python tests/recomp_diff_run.py <recomp_diff.exe> <default.xbe> [cases per function]"""
 import re, subprocess, sys
 
@@ -12,7 +13,7 @@ while True:
     out = p.stdout.splitlines()
     uncompared += [l for l in out if l.startswith("UNCOMPARED")]
     findings += [l for l in out if l.startswith("MISMATCH") or (l.startswith("HANG") and "original" in l)]
-    hangs = [l for l in out if l.startswith("HANG") and "recompiled" in l]
+    hangs = [l for l in out if l.startswith("HANG") and "original" not in l]  # recompiled code or fault check
     uncompared += hangs  # listed with the coverage gaps, counted apart
     endless += len(hangs)
     m = re.search(r"(\d+) functions, (\d+) cases compared, (\d+) skipped", p.stdout)
@@ -32,6 +33,6 @@ while True:
 print("\n".join(uncompared), file=sys.stderr)  # the coverage gaps: functions where every case faulted, and hangs
 print("\n".join(findings))
 print(f"{total} functions, {compared} cases compared, {skipped} skipped (recompiled code faulted), "
-      f"{endless} functions skipped (recompiled code loops on random input), {len(findings)} functions with findings, "
+      f"{endless} functions skipped (loop on random input), {len(findings)} functions with findings, "
       f"{len(uncompared) - endless} functions never compared")
 sys.exit(1 if findings else 0)

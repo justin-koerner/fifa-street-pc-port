@@ -54,7 +54,7 @@ static uint32_t in_r[8], out_r[8], target, saved_esp, out_esp;
 static uint8_t fpu_out[108];
 static uint16_t initial_fcw, host_fcw;
 static int operands;
-static uint32_t entry_sp, return_pc;
+static uint32_t entry_sp, return_pc, recover_pc;
 static double operand0, operand1;
 
 static __declspec(naked) void native_call(void)
@@ -64,6 +64,15 @@ static __declspec(naked) void native_call(void)
         jne execute
         mov eax, offset returned
         mov return_pc, eax
+        mov eax, offset recover
+        mov recover_pc, eax
+        ret
+    recover: /* native_fault sends a fault of the original here during a fault check */
+        mov esp, saved_esp
+        fninit
+        fldcw host_fcw
+        cld
+        popad
         ret
     execute:
         pushad
@@ -139,11 +148,18 @@ static DWORD start_tick(void)
     DWORD now = GetTickCount();
     return now ? now : MAXDWORD;
 }
+static volatile int native_faulted;
+
 /* a fault in the original code ends the process: name where it happened before it does. A vectored
    handler, because after random writes of some originals (0x137850) Windows skips the unhandled filter. */
 static LONG WINAPI native_fault(EXCEPTION_POINTERS *e)
 {
     EXCEPTION_RECORD *x = e->ExceptionRecord;
+    if (!strcmp(phase, "fault check")) { /* not an SEH unwind: the guest stack lies above the frames that would catch it */
+        native_faulted = 1;
+        e->ContextRecord->Eip = recover_pc;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
     if (strcmp(phase, "original")) return EXCEPTION_CONTINUE_SEARCH;
     char s[64];
     DWORD n = (DWORD)wsprintfA(s, "native fault %08lx at %08x addr %08x\n", x->ExceptionCode, (uint32_t)(uintptr_t)x->ExceptionAddress,
@@ -409,6 +425,21 @@ static int run(int argc, char **argv)
                 if (bounded) { printf("MISMATCH %08x case %d: recompiled code faulted\n", target, k); bad = 1; }
                 else {
                     skipped++;
+                    /* does the original return where the recompiled code faulted? */
+                    restore(dd0, s0, k0);
+                    phase = "fault check";
+                    case_start = start_tick();
+                    native_faulted = 0;
+                    native_call();
+                    case_start = 0;
+                    phase = "";
+                    /* a guard page (a host thread's stack) loses its guard on the first touch, so the original passes */
+                    if (!native_faulted && fault_code != STATUS_GUARD_PAGE_VIOLATION) {
+                        printf("MISMATCH %08x case %d: recompiled code faulted (code %08lx addr %08x), the original returned\n",
+                               target, k, fault_code, fault_addr);
+                        bad = 1;
+                        continue;
+                    }
                     /* draw new random inputs for this case; twice as often, pointer-heavy, while none got through */
                     if (k >= 0 && ++redraws < MAX_REDRAWS * cases * (compared == compared_before ? 2 : 1)) k--;
                     ptr_heavy = redraws >= MAX_REDRAWS * cases;
